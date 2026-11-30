@@ -198,6 +198,9 @@ function syncSourceSnapshotsEveryTwoMinutes_(){
     if(!fgts||!fgts.ok||!jo||!jo.ok)throw new Error('Source snapshot refresh did not return both complete datasets.');
     writeSourceSnapshot_('FGTS Monitoring',fgts);
     writeSourceSnapshot_('J.O Register',jo);
+    const cache=CacheService.getScriptCache();
+    cache.remove('qaqc_module_v3_FGTS_Monitoring');
+    cache.remove('qaqc_module_v3_J_O_Register');
     props.setProperty('qaqc_source_snapshot_last_sync',String(now));
   }catch(e){console.error('QAQC source snapshot sync failed: '+String(e&&e.message||e));}
   finally{lock.releaseLock();}
@@ -372,7 +375,7 @@ function getModuleData(moduleName, searchText, pageNumber, pageSize, returnAll, 
   if(!loadedFromCache){
     result.records=sortModuleRecordsNewestFirst_(moduleName,result.records||[]);
     if(!query){
-      writeModuleCache_(cacheKey,result,120);
+      writeModuleCache_(cacheKey,result,(moduleName==='J.O Register'||moduleName==='FGTS Monitoring')?120:20);
       if(moduleName==='J.O Register'||moduleName==='FGTS Monitoring')writeSourceSnapshot_(moduleName,result);
     }
   }
