@@ -132,13 +132,25 @@ function writeModuleCache_(key,value,ttlSeconds){
 }
 
 // Persistent source snapshots live in the QAQC database spreadsheet, not CacheService.
-// This keeps the last complete FGTS/J.O dataset available after script-cache expiry.
+// The archive is append-only: source deletions/changes never erase the last known good records.
 const SOURCE_SNAPSHOT_SHEET_='QAQC Source Cache';
+const SOURCE_ARCHIVE_SHEET_='QAQC Source Archive';
 function ensureSourceSnapshotSheet_(){
   const ss=SpreadsheetApp.openById(DATABASE_ID);
   let sh=ss.getSheetByName(SOURCE_SNAPSHOT_SHEET_);
   if(!sh){sh=ss.insertSheet(SOURCE_SNAPSHOT_SHEET_);sh.getRange(1,1,1,4).setValues([['Module','Record JSON','Synced At','Record Index']]);sh.setFrozenRows(1);}
   return sh;
+}
+function ensureSourceArchiveSheet_(){
+  const ss=SpreadsheetApp.openById(DATABASE_ID);
+  let sh=ss.getSheetByName(SOURCE_ARCHIVE_SHEET_);
+  if(!sh){sh=ss.insertSheet(SOURCE_ARCHIVE_SHEET_);sh.getRange(1,1,1,6).setValues([['Module','Record JSON','Archived At','Reason','Original Snapshot Synced At','Record Key']]);sh.setFrozenRows(1);}
+  return sh;
+}
+function sourceRecordKey_(moduleName,record){
+  if(moduleName==='J.O Register')return String(record&&record['Record ID']||'').trim()||JSON.stringify(record||{});
+  const fields=['S.O. no.','Item no.','FGTS no.','QC-In Charge','Date Received','Date Finish','Qty','Client','Panel Name','Category'];
+  return JSON.stringify(fields.map(name=>String(record&&record[name]!==undefined?record[name]:'').trim().toUpperCase()));
 }
 function readSourceSnapshot_(moduleName){
   try{
@@ -155,17 +167,48 @@ function readSourceSnapshot_(moduleName){
     return {ok:true,records:records,fields:fields,_snapshot:true,_syncedAt:syncedAt};
   }catch(e){return null;}
 }
+function archiveRemovedSourceRecords_(moduleName,oldRecords,newRecords,syncedAt,forcedReason){
+  const archive=ensureSourceArchiveSheet_(),last=archive.getLastRow(),existing=new Set();
+  if(last>1)archive.getRange(2,6,last-1,1).getDisplayValues().forEach(r=>existing.add(String(r[0]||'')));
+  const currentByKey=new Map();
+  (newRecords||[]).forEach(record=>currentByKey.set(sourceRecordKey_(moduleName,record),JSON.stringify(record||{})));
+  const now=new Date(),rows=[];
+  (oldRecords||[]).forEach(record=>{
+    const key=sourceRecordKey_(moduleName,record),oldJson=JSON.stringify(record||{}),currentJson=currentByKey.get(key);
+    if(currentJson===oldJson)return;
+    const reason=forcedReason||(currentJson===undefined?'Removed from source':'Changed in source');
+    const signature=moduleName+'|'+key+'|'+oldJson;
+    if(existing.has(signature))return;
+    rows.push([moduleName,oldJson,now,reason,syncedAt||'',signature]);
+    existing.add(signature);
+  });
+  if(rows.length)archive.getRange(archive.getLastRow()+1,1,rows.length,6).setValues(rows);
+  return rows.length;
+}
 function writeSourceSnapshot_(moduleName,result){
-  if(!result||!result.ok||!Array.isArray(result.records))return;
-  const sh=ensureSourceSnapshotSheet_(),last=sh.getLastRow(),stamp=new Date(),kept=[];
+  if(!result||!result.ok||!Array.isArray(result.records))return false;
+  const sh=ensureSourceSnapshotSheet_(),last=sh.getLastRow(),stamp=new Date(),kept=[],oldRecords=[];
+  let oldSyncedAt=null;
   if(last>1){
-    sh.getRange(2,1,last-1,4).getValues().forEach(row=>{if(String(row[0])!==moduleName)kept.push(row);});
-    sh.getRange(2,1,last-1,4).clearContent();
+    sh.getRange(2,1,last-1,4).getValues().forEach(row=>{
+      if(String(row[0])!==moduleName){kept.push(row);return;}
+      oldSyncedAt=row[2]||oldSyncedAt;
+      try{const parsed=JSON.parse(String(row[1]||'{}'));if(Number(row[3])!==0)oldRecords.push(parsed);}catch(e){}
+    });
   }
-  const rows=kept.concat([[moduleName,JSON.stringify({fields:result.fields||[]}),stamp,0]]);
   const ordered=sortModuleRecordsNewestFirst_(moduleName,result.records||[]);
+  // An unexpectedly empty source must never wipe a previously populated snapshot.
+  if(oldRecords.length>0&&ordered.length===0){
+    archiveRemovedSourceRecords_(moduleName,oldRecords,[],oldSyncedAt);
+    console.error('QAQC source snapshot protected: '+moduleName+' returned zero records; existing snapshot was retained.');
+    return false;
+  }
+  archiveRemovedSourceRecords_(moduleName,oldRecords,ordered,oldSyncedAt);
+  if(last>1)sh.getRange(2,1,last-1,4).clearContent();
+  const rows=kept.concat([[moduleName,JSON.stringify({fields:result.fields||[]}),stamp,0]]);
   ordered.forEach((record,index)=>rows.push([moduleName,JSON.stringify(record),stamp,index+1]));
   if(rows.length)sh.getRange(2,1,rows.length,4).setValues(rows);
+  return true;
 }
 function invalidateSourceSnapshots_(names){
   try{
@@ -177,10 +220,17 @@ function invalidateSourceSnapshots_(names){
     const keys=Object.keys(affected);if(!keys.length)return;
     const sh=SpreadsheetApp.openById(DATABASE_ID).getSheetByName(SOURCE_SNAPSHOT_SHEET_);
     if(!sh||sh.getLastRow()<2)return;
-    const last=sh.getLastRow(),rows=sh.getRange(2,1,last-1,4).getValues().filter(r=>!affected[String(r[0])]);
-    sh.getRange(2,1,last-1,4).clearContent();
-    if(rows.length)sh.getRange(2,1,rows.length,4).setValues(rows);
-  }catch(e){}
+    const last=sh.getLastRow(),all=sh.getRange(2,1,last-1,4).getValues(),byModule={};
+    all.forEach(r=>{
+      const module=String(r[0]||'');if(!affected[module])return;
+      if(!byModule[module])byModule[module]={records:[],syncedAt:null};
+      byModule[module].syncedAt=r[2]||byModule[module].syncedAt;
+      try{const parsed=JSON.parse(String(r[1]||'{}'));if(Number(r[3])!==0)byModule[module].records.push(parsed);}catch(e){}
+    });
+    // Keep the current snapshot available as an offline fallback. The scheduled
+    // background sync refreshes it with the latest source data on its next run.
+    Object.keys(byModule).forEach(module=>archiveRemovedSourceRecords_(module,byModule[module].records,[],byModule[module].syncedAt,'Snapshot invalidated; retained as recovery copy'));
+  }catch(e){console.error('QAQC source snapshot archive during invalidation failed: '+String(e&&e.message||e));}
 }
 function ensureSourceSnapshotTrigger_(){
   const exists=ScriptApp.getProjectTriggers().some(t=>t.getHandlerFunction()==='syncSourceSnapshotsEveryTwoMinutes_');
@@ -196,8 +246,9 @@ function syncSourceSnapshotsEveryTwoMinutes_(){
     const fgts=getFGTSMonitoringRecords_('',true);
     const jo=getExternalJORecords_('');
     if(!fgts||!fgts.ok||!jo||!jo.ok)throw new Error('Source snapshot refresh did not return both complete datasets.');
-    writeSourceSnapshot_('FGTS Monitoring',fgts);
-    writeSourceSnapshot_('J.O Register',jo);
+    const fgtsSaved=writeSourceSnapshot_('FGTS Monitoring',fgts);
+    const joSaved=writeSourceSnapshot_('J.O Register',jo);
+    if(!fgtsSaved||!joSaved)throw new Error('At least one source snapshot was protected from an empty-source overwrite; existing data was retained.');
     const cache=CacheService.getScriptCache();
     cache.remove('qaqc_module_v3_FGTS_Monitoring');
     cache.remove('qaqc_module_v3_J_O_Register');
