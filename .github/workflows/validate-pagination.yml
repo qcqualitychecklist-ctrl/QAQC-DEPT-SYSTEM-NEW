@@ -5,6 +5,7 @@ on:
     branches:
       - 'feature/gmail-style-pagination'
       - 'fix/module-dashboard-switch-loading'
+      - 'feature/fgts-jo-source-cache-2min'
     paths:
       - 'Backend/**'
       - 'Frontend/**'

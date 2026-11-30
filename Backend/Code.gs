@@ -130,8 +130,88 @@ function readModuleCache_(key){
 function writeModuleCache_(key,value,ttlSeconds){
   try{const packed=Utilities.base64Encode(Utilities.gzip(Utilities.newBlob(JSON.stringify(value),'application/json')).getBytes());if(packed.length<95000)CacheService.getScriptCache().put(key,packed,Math.max(1,Number(ttlSeconds)||20));}catch(e){}
 }
+
+// Persistent source snapshots live in the QAQC database spreadsheet, not CacheService.
+// This keeps the last complete FGTS/J.O dataset available after script-cache expiry.
+const SOURCE_SNAPSHOT_SHEET_='QAQC Source Cache';
+function ensureSourceSnapshotSheet_(){
+  const ss=SpreadsheetApp.openById(DATABASE_ID);
+  let sh=ss.getSheetByName(SOURCE_SNAPSHOT_SHEET_);
+  if(!sh){sh=ss.insertSheet(SOURCE_SNAPSHOT_SHEET_);sh.getRange(1,1,1,4).setValues([['Module','Record JSON','Synced At','Record Index']]);sh.setFrozenRows(1);}
+  return sh;
+}
+function readSourceSnapshot_(moduleName){
+  try{
+    const sh=SpreadsheetApp.openById(DATABASE_ID).getSheetByName(SOURCE_SNAPSHOT_SHEET_);
+    if(!sh||sh.getLastRow()<2)return null;
+    const values=sh.getRange(2,1,sh.getLastRow()-1,4).getValues(),records=[];
+    let syncedAt=null,fields=[];
+    values.forEach(r=>{
+      if(String(r[0])!==moduleName)return;
+      syncedAt=r[2]||syncedAt;
+      try{const parsed=JSON.parse(String(r[1]||'{}'));if(Number(r[3])===0){fields=parsed.fields||[];}else records.push(parsed);}catch(e){}
+    });
+    if(!syncedAt)return null;
+    return {ok:true,records:records,fields:fields,_snapshot:true,_syncedAt:syncedAt};
+  }catch(e){return null;}
+}
+function writeSourceSnapshot_(moduleName,result){
+  if(!result||!result.ok||!Array.isArray(result.records))return;
+  const sh=ensureSourceSnapshotSheet_(),last=sh.getLastRow(),stamp=new Date(),kept=[];
+  if(last>1){
+    sh.getRange(2,1,last-1,4).getValues().forEach(row=>{if(String(row[0])!==moduleName)kept.push(row);});
+    sh.getRange(2,1,last-1,4).clearContent();
+  }
+  const rows=kept.concat([[moduleName,JSON.stringify({fields:result.fields||[]}),stamp,0]]);
+  const ordered=sortModuleRecordsNewestFirst_(moduleName,result.records||[]);
+  ordered.forEach((record,index)=>rows.push([moduleName,JSON.stringify(record),stamp,index+1]));
+  if(rows.length)sh.getRange(2,1,rows.length,4).setValues(rows);
+}
+function invalidateSourceSnapshots_(names){
+  try{
+    const affected={};
+    names.forEach(name=>{
+      if(name==='J.O Register')affected['J.O Register']=true;
+      if(name==='FGTS Monitoring'||name==='Transfer Monitoring'){affected['FGTS Monitoring']=true;affected['J.O Register']=true;}
+    });
+    const keys=Object.keys(affected);if(!keys.length)return;
+    const sh=SpreadsheetApp.openById(DATABASE_ID).getSheetByName(SOURCE_SNAPSHOT_SHEET_);
+    if(!sh||sh.getLastRow()<2)return;
+    const last=sh.getLastRow(),rows=sh.getRange(2,1,last-1,4).getValues().filter(r=>!affected[String(r[0])]);
+    sh.getRange(2,1,last-1,4).clearContent();
+    if(rows.length)sh.getRange(2,1,rows.length,4).setValues(rows);
+  }catch(e){}
+}
+function ensureSourceSnapshotTrigger_(){
+  const exists=ScriptApp.getProjectTriggers().some(t=>t.getHandlerFunction()==='syncSourceSnapshotsEveryTwoMinutes_');
+  if(!exists)ScriptApp.newTrigger('syncSourceSnapshotsEveryTwoMinutes_').timeBased().everyMinutes(1).create();
+}
+function syncSourceSnapshotsEveryTwoMinutes_(){
+  const lock=LockService.getScriptLock();if(!lock.tryLock(1000))return;
+  try{
+    const props=PropertiesService.getScriptProperties(),last=Number(props.getProperty('qaqc_source_snapshot_last_sync')||0),now=Date.now();
+    if(now-last<115000)return;
+    // Refresh the derived allocation table first, then build both source-backed views.
+    syncFGTSTransferAllocations_();
+    const fgts=getFGTSMonitoringRecords_('',true);
+    const jo=getExternalJORecords_('');
+    if(!fgts||!fgts.ok||!jo||!jo.ok)throw new Error('Source snapshot refresh did not return both complete datasets.');
+    writeSourceSnapshot_('FGTS Monitoring',fgts);
+    writeSourceSnapshot_('J.O Register',jo);
+    const cache=CacheService.getScriptCache();
+    cache.remove('qaqc_module_v3_FGTS_Monitoring');
+    cache.remove('qaqc_module_v3_J_O_Register');
+    props.setProperty('qaqc_source_snapshot_last_sync',String(now));
+  }catch(e){console.error('QAQC source snapshot sync failed: '+String(e&&e.message||e));}
+  finally{lock.releaseLock();}
+}
 function invalidateModuleCache_(){
-  try{const cache=CacheService.getScriptCache(),names=arguments.length?Array.from(arguments):['Transfer Monitoring','J.O Register','FGTS Monitoring'];names.forEach(name=>{const key=String(name).replace(/[^a-z0-9]/gi,'_');cache.remove('qaqc_module_v2_'+key);cache.remove('qaqc_module_v3_'+key);});if(!arguments.length||names.some(name=>['Transfer Monitoring','FGTS Monitoring'].includes(String(name))))cache.remove('qaqc_fgts_report_source_v1');}catch(e){}
+  try{
+    const cache=CacheService.getScriptCache(),names=arguments.length?Array.from(arguments):['Transfer Monitoring','J.O Register','FGTS Monitoring'];
+    names.forEach(name=>{const key=String(name).replace(/[^a-z0-9]/gi,'_');cache.remove('qaqc_module_v2_'+key);cache.remove('qaqc_module_v3_'+key);});
+    if(!arguments.length||names.some(name=>['Transfer Monitoring','FGTS Monitoring'].includes(String(name))))cache.remove('qaqc_fgts_report_source_v1');
+    invalidateSourceSnapshots_(names);
+  }catch(e){}
 }
 
 function getSystemStatus() {
@@ -277,6 +357,10 @@ function getModuleData(moduleName, searchText, pageNumber, pageSize, returnAll, 
     result=readModuleCache_(cacheKey);
     loadedFromCache=!!(result&&result.ok);
   }
+  if(!result&&!query&&!forceRefresh&&(moduleName==='J.O Register'||moduleName==='FGTS Monitoring')){
+    result=readSourceSnapshot_(moduleName);
+    loadedFromCache=!!(result&&result.ok);
+  }
   if(!result){
     if(moduleName==='Transfer Monitoring')result=getTransferRecords(query);
     else if(moduleName==='J.O Register')result=getExternalJORecords_(query);
@@ -290,8 +374,12 @@ function getModuleData(moduleName, searchText, pageNumber, pageSize, returnAll, 
   if(!result||!result.ok)return result;
   if(!loadedFromCache){
     result.records=sortModuleRecordsNewestFirst_(moduleName,result.records||[]);
-    if(!query)writeModuleCache_(cacheKey,result);
+    if(!query){
+      writeModuleCache_(cacheKey,result,(moduleName==='J.O Register'||moduleName==='FGTS Monitoring')?120:20);
+      if(moduleName==='J.O Register'||moduleName==='FGTS Monitoring')writeSourceSnapshot_(moduleName,result);
+    }
   }
+  if(!query&&(moduleName==='J.O Register'||moduleName==='FGTS Monitoring')){try{ensureSourceSnapshotTrigger_();}catch(e){}}
   if(returnAll===true)return result;
   const page=Math.max(1,parseInt(pageNumber,10)||1);
   const size=Math.min(100,Math.max(1,parseInt(pageSize,10)||50));

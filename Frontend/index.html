@@ -2797,7 +2797,7 @@ function loadRecords(useCache=false,silent=false){
  if(loading&&!silent)loading.classList.add('show');
  records=modulePartialCache[cacheKey]||[];recordsLoadedFully=false;
  if(!silent)renderTable();
- callServer('getModuleData',[requestedModule,'',1,PAGE_SIZE,false,requestedModule==='J.O Register'],first=>{
+ callServer('getModuleData',[requestedModule,'',1,PAGE_SIZE,false,false],first=>{
   if(token!==moduleLoadTokens[requestedModule])return;
   if(!first||!first.ok){
    moduleLoadInFlight[cacheKey]=false;
@@ -2809,7 +2809,7 @@ function loadRecords(useCache=false,silent=false){
    records=modulePartialCache[cacheKey];recordsLoadedFully=false;renderTable();
   }
   // Complete results are cached even if the user switches modules before this request finishes.
-  callServer('getModuleData',[requestedModule,'',1,PAGE_SIZE,true,requestedModule==='J.O Register'],all=>{
+  callServer('getModuleData',[requestedModule,'',1,PAGE_SIZE,true,false],all=>{
    if(token!==moduleLoadTokens[requestedModule])return;
    moduleLoadInFlight[cacheKey]=false;
    if(!all||!all.ok){
