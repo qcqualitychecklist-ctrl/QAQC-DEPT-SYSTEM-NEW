@@ -360,6 +360,10 @@ function getModuleData(moduleName, searchText, pageNumber, pageSize, returnAll, 
   if(!result&&!query&&!forceRefresh&&(moduleName==='J.O Register'||moduleName==='FGTS Monitoring')){
     result=readSourceSnapshot_(moduleName);
     loadedFromCache=!!(result&&result.ok);
+    if(loadedFromCache&&result._snapshot){
+      result={ok:true,records:result.records||[],fields:result.fields||[]};
+      writeModuleCache_(cacheKey,result,120);
+    }
   }
   if(!result){
     if(moduleName==='Transfer Monitoring')result=getTransferRecords(query);
