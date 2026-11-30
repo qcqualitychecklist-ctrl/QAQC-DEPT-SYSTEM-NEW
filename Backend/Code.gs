@@ -163,7 +163,8 @@ function writeSourceSnapshot_(moduleName,result){
     sh.getRange(2,1,last-1,4).clearContent();
   }
   const rows=kept.concat([[moduleName,JSON.stringify({fields:result.fields||[]}),stamp,0]]);
-  (result.records||[]).forEach((record,index)=>rows.push([moduleName,JSON.stringify(record),stamp,index+1]));
+  const ordered=sortModuleRecordsNewestFirst_(moduleName,result.records||[]);
+  ordered.forEach((record,index)=>rows.push([moduleName,JSON.stringify(record),stamp,index+1]));
   if(rows.length)sh.getRange(2,1,rows.length,4).setValues(rows);
 }
 function invalidateSourceSnapshots_(names){
