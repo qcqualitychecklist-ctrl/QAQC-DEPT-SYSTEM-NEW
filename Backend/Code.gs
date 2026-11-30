@@ -167,7 +167,7 @@ function readSourceSnapshot_(moduleName){
     return {ok:true,records:records,fields:fields,_snapshot:true,_syncedAt:syncedAt};
   }catch(e){return null;}
 }
-function archiveRemovedSourceRecords_(moduleName,oldRecords,newRecords,syncedAt){
+function archiveRemovedSourceRecords_(moduleName,oldRecords,newRecords,syncedAt,forcedReason){
   const archive=ensureSourceArchiveSheet_(),last=archive.getLastRow(),existing=new Set();
   if(last>1)archive.getRange(2,6,last-1,1).getDisplayValues().forEach(r=>existing.add(String(r[0]||'')));
   const currentByKey=new Map();
@@ -176,7 +176,7 @@ function archiveRemovedSourceRecords_(moduleName,oldRecords,newRecords,syncedAt)
   (oldRecords||[]).forEach(record=>{
     const key=sourceRecordKey_(moduleName,record),oldJson=JSON.stringify(record||{}),currentJson=currentByKey.get(key);
     if(currentJson===oldJson)return;
-    const reason=currentJson===undefined?'Removed from source':'Changed in source';
+    const reason=forcedReason||(currentJson===undefined?'Removed from source':'Changed in source');
     const signature=moduleName+'|'+key+'|'+oldJson;
     if(existing.has(signature))return;
     rows.push([moduleName,oldJson,now,reason,syncedAt||'',signature]);
@@ -220,10 +220,18 @@ function invalidateSourceSnapshots_(names){
     const keys=Object.keys(affected);if(!keys.length)return;
     const sh=SpreadsheetApp.openById(DATABASE_ID).getSheetByName(SOURCE_SNAPSHOT_SHEET_);
     if(!sh||sh.getLastRow()<2)return;
-    const last=sh.getLastRow(),rows=sh.getRange(2,1,last-1,4).getValues().filter(r=>!affected[String(r[0])]);
+    const last=sh.getLastRow(),all=sh.getRange(2,1,last-1,4).getValues(),rows=[],byModule={};
+    all.forEach(r=>{
+      const module=String(r[0]||'');
+      if(!affected[module]){rows.push(r);return;}
+      if(!byModule[module])byModule[module]={records:[],syncedAt:null};
+      byModule[module].syncedAt=r[2]||byModule[module].syncedAt;
+      try{const parsed=JSON.parse(String(r[1]||'{}'));if(Number(r[3])!==0)byModule[module].records.push(parsed);}catch(e){}
+    });
+    Object.keys(byModule).forEach(module=>archiveRemovedSourceRecords_(module,byModule[module].records,[],byModule[module].syncedAt,'Snapshot invalidated for refresh'));
     sh.getRange(2,1,last-1,4).clearContent();
     if(rows.length)sh.getRange(2,1,rows.length,4).setValues(rows);
-  }catch(e){}
+  }catch(e){console.error('QAQC source snapshot archive during invalidation failed: '+String(e&&e.message||e));}
 }
 function ensureSourceSnapshotTrigger_(){
   const exists=ScriptApp.getProjectTriggers().some(t=>t.getHandlerFunction()==='syncSourceSnapshotsEveryTwoMinutes_');
