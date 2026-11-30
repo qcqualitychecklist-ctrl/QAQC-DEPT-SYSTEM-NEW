@@ -144,31 +144,27 @@ function readSourceSnapshot_(moduleName){
   try{
     const sh=SpreadsheetApp.openById(DATABASE_ID).getSheetByName(SOURCE_SNAPSHOT_SHEET_);
     if(!sh||sh.getLastRow()<2)return null;
-    const values=sh.getRange(2,1,sh.getLastRow()-1,4).getValues(),records=[],fields=[];
-    let syncedAt=null;
+    const values=sh.getRange(2,1,sh.getLastRow()-1,4).getValues(),records=[];
+    let syncedAt=null,fields=[];
     values.forEach(r=>{
       if(String(r[0])!==moduleName)return;
-      try{records.push(JSON.parse(String(r[1]||'{}')));syncedAt=r[2]||syncedAt;}catch(e){}
+      syncedAt=r[2]||syncedAt;
+      try{const parsed=JSON.parse(String(r[1]||'{}'));if(Number(r[3])===0){fields=parsed.fields||[];}else records.push(parsed);}catch(e){}
     });
-    if(!records.length&& !syncedAt)return null;
+    if(!syncedAt)return null;
     return {ok:true,records:records,fields:fields,_snapshot:true,_syncedAt:syncedAt};
   }catch(e){return null;}
 }
 function writeSourceSnapshot_(moduleName,result){
   if(!result||!result.ok||!Array.isArray(result.records))return;
-  const sh=ensureSourceSnapshotSheet_(),last=sh.getLastRow();
+  const sh=ensureSourceSnapshotSheet_(),last=sh.getLastRow(),stamp=new Date(),kept=[];
   if(last>1){
-    const modules=sh.getRange(2,1,last-1,1).getDisplayValues();
-    for(let i=modules.length-1;i>=0;i--)if(String(modules[i][0])===moduleName)sh.deleteRow(i+2);
+    sh.getRange(2,1,last-1,4).getValues().forEach(row=>{if(String(row[0])!==moduleName)kept.push(row);});
+    sh.getRange(2,1,last-1,4).clearContent();
   }
-  const records=result.records||[],stamp=new Date();
-  if(records.length){
-    const rows=records.map((record,index)=>[moduleName,JSON.stringify(record),stamp,index+1]);
-    const chunk=500;
-    for(let i=0;i<rows.length;i+=chunk)sh.getRange(sh.getLastRow()+1,1,Math.min(chunk,rows.length-i),4).setValues(rows.slice(i,i+chunk));
-  }else{
-    sh.appendRow([moduleName,'{}',stamp,0]);
-  }
+  const rows=kept.concat([[moduleName,JSON.stringify({fields:result.fields||[]}),stamp,0]]);
+  (result.records||[]).forEach((record,index)=>rows.push([moduleName,JSON.stringify(record),stamp,index+1]));
+  if(rows.length)sh.getRange(2,1,rows.length,4).setValues(rows);
 }
 function invalidateSourceSnapshots_(names){
   try{
@@ -180,8 +176,9 @@ function invalidateSourceSnapshots_(names){
     const keys=Object.keys(affected);if(!keys.length)return;
     const sh=SpreadsheetApp.openById(DATABASE_ID).getSheetByName(SOURCE_SNAPSHOT_SHEET_);
     if(!sh||sh.getLastRow()<2)return;
-    const modules=sh.getRange(2,1,sh.getLastRow()-1,1).getDisplayValues();
-    for(let i=modules.length-1;i>=0;i--)if(affected[String(modules[i][0])])sh.deleteRow(i+2);
+    const last=sh.getLastRow(),rows=sh.getRange(2,1,last-1,4).getValues().filter(r=>!affected[String(r[0])]);
+    sh.getRange(2,1,last-1,4).clearContent();
+    if(rows.length)sh.getRange(2,1,rows.length,4).setValues(rows);
   }catch(e){}
 }
 function ensureSourceSnapshotTrigger_(){
