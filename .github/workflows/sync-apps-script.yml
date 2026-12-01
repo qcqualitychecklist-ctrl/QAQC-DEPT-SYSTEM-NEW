@@ -33,7 +33,7 @@ jobs:
           fi
 
       - name: Validate backend JavaScript syntax
-        run: node --check Backend/Code.gs
+        run: node --check < Backend/Code.gs
 
       - name: Validate frontend JavaScript syntax
         run: |
