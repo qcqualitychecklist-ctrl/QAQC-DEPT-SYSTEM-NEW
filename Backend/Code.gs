@@ -159,21 +159,27 @@ function sourceRecordKey_(moduleName,record){
   const identity=[fgts,so,item,qc,received];
   return identity.some(Boolean)?JSON.stringify(identity):JSON.stringify(record||{});
 }
-function sourceRecordPermanentlyDeleted_(moduleName,key){
+function getPermanentlyDeletedSourceKeys_(moduleName){
+  const keys=new Set();
   try{
     const sh=SpreadsheetApp.openById(DATABASE_ID).getSheetByName(SOURCE_ARCHIVE_SHEET_);
-    if(!sh||sh.getLastRow()<2)return false;
+    if(!sh||sh.getLastRow()<2)return keys;
     const rows=sh.getRange(2,1,sh.getLastRow()-1,6).getDisplayValues();
-    const prefix=moduleName+'|'+key+'|PERMANENT';
-    return rows.some(r=>String(r[0])===moduleName&&String(r[3])==='Permanently deleted in QAQC'&&String(r[5])===prefix);
-  }catch(e){return false;}
+    rows.forEach(r=>{
+      if(String(r[0])===moduleName&&String(r[3])==='Permanently deleted in QAQC'){
+        const marker=String(r[5]||''),prefix=moduleName+'|';
+        if(marker.startsWith(prefix)&&marker.endsWith('|PERMANENT'))keys.add(marker.slice(prefix.length,-'|PERMANENT'.length));
+      }
+    });
+  }catch(e){console.error('Unable to read permanent deletion markers: '+String(e&&e.message||e));}
+  return keys;
 }
 function readSourceSnapshot_(moduleName){
   try{
     const ss=SpreadsheetApp.openById(DATABASE_ID);
     const sh=ss.getSheetByName(SOURCE_SNAPSHOT_SHEET_);
     if(!sh||sh.getLastRow()<2)return null;
-    const values=sh.getRange(2,1,sh.getLastRow()-1,4).getValues(),records=[],activeKeys=new Set();
+    const values=sh.getRange(2,1,sh.getLastRow()-1,4).getValues(),records=[],activeKeys=new Set(),deletedKeys=getPermanentlyDeletedSourceKeys_(moduleName);
     let syncedAt=null,fields=[];
     values.forEach(r=>{
       if(String(r[0])!==moduleName)return;
@@ -181,7 +187,7 @@ function readSourceSnapshot_(moduleName){
       try{
         const parsed=JSON.parse(String(r[1]||'{}'));
         if(Number(r[3])===0)fields=parsed.fields||[];
-        else {const key=sourceRecordKey_(moduleName,parsed);if(!sourceRecordPermanentlyDeleted_(moduleName,key)){records.push(parsed);activeKeys.add(key);}}
+        else {const key=sourceRecordKey_(moduleName,parsed);if(!deletedKeys.has(key)){records.push(parsed);activeKeys.add(key);}}
       }catch(e){}
     });
     if(!syncedAt)return null;
@@ -195,7 +201,7 @@ function readSourceSnapshot_(moduleName){
         if(String(r[0])!==moduleName||String(r[3])!=='Removed from source')return;
         try{
           const archived=JSON.parse(String(r[1]||'{}')),key=sourceRecordKey_(moduleName,archived);
-          if(!sourceRecordPermanentlyDeleted_(moduleName,key)&&!activeKeys.has(key)){records.push(archived);activeKeys.add(key);}
+          if(!deletedKeys.has(key)&&!activeKeys.has(key)){records.push(archived);activeKeys.add(key);}
         }catch(e){}
       });
     }
@@ -222,7 +228,7 @@ function archiveRemovedSourceRecords_(moduleName,oldRecords,newRecords,syncedAt,
 }
 function writeSourceSnapshot_(moduleName,result){
   if(!result||!result.ok||!Array.isArray(result.records))return false;
-  const sh=ensureSourceSnapshotSheet_(),last=sh.getLastRow(),stamp=new Date(),kept=[],oldRecords=[];
+  const sh=ensureSourceSnapshotSheet_(),last=sh.getLastRow(),stamp=new Date(),kept=[],oldRecords=[],deletedKeys=getPermanentlyDeletedSourceKeys_(moduleName);
   let oldSyncedAt=null;
   if(last>1){
     sh.getRange(2,1,last-1,4).getValues().forEach(row=>{
@@ -231,7 +237,7 @@ function writeSourceSnapshot_(moduleName,result){
       try{const parsed=JSON.parse(String(row[1]||'{}'));if(Number(row[3])!==0)oldRecords.push(parsed);}catch(e){}
     });
   }
-  const ordered=sortModuleRecordsNewestFirst_(moduleName,result.records||[]).filter(record=>!sourceRecordPermanentlyDeleted_(moduleName,sourceRecordKey_(moduleName,record)));
+  const ordered=sortModuleRecordsNewestFirst_(moduleName,result.records||[]).filter(record=>!deletedKeys.has(sourceRecordKey_(moduleName,record)));
   // An unexpectedly empty source must never wipe a previously populated snapshot.
   if(oldRecords.length>0&&ordered.length===0){
     archiveRemovedSourceRecords_(moduleName,oldRecords,[],oldSyncedAt);
