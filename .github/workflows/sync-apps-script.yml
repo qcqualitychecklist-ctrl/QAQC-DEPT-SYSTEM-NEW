@@ -32,6 +32,9 @@ jobs:
             exit 1
           fi
 
+      - name: Validate backend JavaScript syntax
+        run: node --check Backend/Code.gs
+
       - name: Validate frontend JavaScript syntax
         run: |
           node <<'NODE'
