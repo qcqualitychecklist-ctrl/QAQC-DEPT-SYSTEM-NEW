@@ -267,19 +267,25 @@ function syncSourceSnapshotsEveryTwoMinutes_(){
   try{
     const props=PropertiesService.getScriptProperties(),last=Number(props.getProperty('qaqc_source_snapshot_last_sync')||0),now=Date.now();
     if(now-last<115000)return;
-    // Refresh the derived allocation table first, then build both source-backed views.
     syncFGTSTransferAllocations_();
-    const fgts=getFGTSMonitoringRecords_('',true);
-    const jo=getExternalJORecords_('');
-    if(!fgts||!fgts.ok||!jo||!jo.ok)throw new Error('Source snapshot refresh did not return both complete datasets.');
-    const fgtsSaved=writeSourceSnapshot_('FGTS Monitoring',fgts);
-    const joSaved=writeSourceSnapshot_('J.O Register',jo);
-    if(!fgtsSaved||!joSaved)throw new Error('At least one source snapshot was protected from an empty-source overwrite; existing data was retained.');
     const cache=CacheService.getScriptCache();
-    cache.remove('qaqc_module_v3_FGTS_Monitoring');
-    cache.remove('qaqc_module_v3_J_O_Register');
-    props.setProperty('qaqc_source_snapshot_last_sync',String(now));
-  }catch(e){console.error('QAQC source snapshot sync failed: '+String(e&&e.message||e));}
+    let savedAny=false;
+    // Sync each source independently. One deleted/unavailable spreadsheet must
+    // not block collection of new records from the other source.
+    try{
+      const fgts=getFGTSMonitoringRecords_('',true);
+      if(fgts&&fgts.ok&&writeSourceSnapshot_('FGTS Monitoring',fgts)){
+        cache.remove('qaqc_module_v3_FGTS_Monitoring');savedAny=true;
+      }
+    }catch(e){console.error('FGTS source sync skipped; retained QAQC records were preserved: '+String(e&&e.message||e));}
+    try{
+      const jo=getExternalJORecords_('');
+      if(jo&&jo.ok&&writeSourceSnapshot_('J.O Register',jo)){
+        cache.remove('qaqc_module_v3_J_O_Register');savedAny=true;
+      }
+    }catch(e){console.error('J.O source sync skipped; retained QAQC records were preserved: '+String(e&&e.message||e));}
+    if(savedAny)props.setProperty('qaqc_source_snapshot_last_sync',String(now));
+  }catch(e){console.error('QAQC source snapshot sync failed; retained records were preserved: '+String(e&&e.message||e));}
   finally{lock.releaseLock();}
 }
 function invalidateModuleCache_(){
@@ -1287,19 +1293,27 @@ function getExternalJORecords_(searchText) {
   };
 
   // External FGTS Monitoring is the primary record source for FGTS allocations.
-  const fgtsSS=SpreadsheetApp.openById(FGTS_SOURCE_ID);
-  const fgtsSheet=fgtsSS.getSheets().find(s=>s.getSheetId()===FGTS_SOURCE_GID);
-  if(!fgtsSheet)throw new Error('Could not find FGTS source sheet tab gid '+FGTS_SOURCE_GID+'.');
-  if(fgtsSheet.getLastRow()>=FGTS_SOURCE_START_ROW){
-    const fgtsRows=fgtsSheet.getRange(FGTS_SOURCE_START_ROW,1,fgtsSheet.getLastRow()-FGTS_SOURCE_START_ROW+1,14).getValues();
-    fgtsRows.forEach((r,i)=>{
-      const so=String(r[4]||'').trim(),item=String(r[6]||'').trim();
-      if(!so||!item)return;
-      if(!String(r[9]||'').trim()&&!String(r[10]||'').trim()&&!String(r[8]||'').trim())return;
-      const key=fgtsJobKey_(so,item);
-      addAllocation(key,r[9],r[10],r[8],r[3],'FGTS-ROW-'+(FGTS_SOURCE_START_ROW+i));
-    });
+  // If that spreadsheet has been removed, use its retained QAQC snapshot so
+  // the J.O source can continue refreshing independently.
+  let fgtsRows=[];
+  try{
+    const fgtsSS=SpreadsheetApp.openById(FGTS_SOURCE_ID);
+    const fgtsSheet=fgtsSS.getSheets().find(s=>s.getSheetId()===FGTS_SOURCE_GID);
+    if(!fgtsSheet)throw new Error('Could not find FGTS source sheet tab gid '+FGTS_SOURCE_GID+'.');
+    if(fgtsSheet.getLastRow()>=FGTS_SOURCE_START_ROW)
+      fgtsRows=fgtsSheet.getRange(FGTS_SOURCE_START_ROW,1,fgtsSheet.getLastRow()-FGTS_SOURCE_START_ROW+1,14).getValues();
+  }catch(sourceError){
+    const retained=readSourceSnapshot_('FGTS Monitoring');
+    if(retained&&retained.records)fgtsRows=retained.records.map(r=>[null,null,r['Date Received'],r['Date Finish'],r['S.O. no.'],r.Client,r['Item no.'],r['Panel Name'],r.Qty,r['FGTS no.'],r['QC-In Charge']]);
+    else console.error('J.O source sync could not read FGTS source or its retained snapshot: '+String(sourceError&&sourceError.message||sourceError));
   }
+  fgtsRows.forEach((r,i)=>{
+    const so=String(r[4]||'').trim(),item=String(r[6]||'').trim();
+    if(!so||!item)return;
+    if(!String(r[9]||'').trim()&&!String(r[10]||'').trim()&&!String(r[8]||'').trim())return;
+    const key=fgtsJobKey_(so,item);
+    addAllocation(key,r[9],r[10],r[8],r[3],'FGTS-ROW-'+i);
+  });
 
   // Include internal allocations as well, but skip any allocation already
   // represented by the same FGTS/QC/Qty/finish-date combination above.
@@ -1397,13 +1411,35 @@ function getFGTSMonitoringRecords_(searchText, skipAllocationSync) {
   const fgtsSS=SpreadsheetApp.openById(FGTS_SOURCE_ID),fgtsSheet=fgtsSS.getSheets().find(s=>s.getSheetId()===FGTS_SOURCE_GID);
   if(!fgtsSheet)throw new Error('Could not find FGTS source sheet tab gid '+FGTS_SOURCE_GID+'.');
   const last=fgtsSheet.getLastRow(),rows=last>=FGTS_SOURCE_START_ROW?fgtsSheet.getRange(FGTS_SOURCE_START_ROW,1,last-FGTS_SOURCE_START_ROW+1,14).getValues():[];
-  const joSS=SpreadsheetApp.openById(JO_SOURCE_ID),joSheet=joSS.getSheets().find(s=>s.getSheetId()===JO_SOURCE_GID),classByJob={},joRows=[];
+  const classByJob={},joRows=[];
   const classificationStartRow=Math.min(2272,JO_SOURCE_START_ROW);
-  if(joSheet&&joSheet.getLastRow()>=classificationStartRow){
-    joRows.push(...joSheet.getRange(classificationStartRow,1,joSheet.getLastRow()-classificationStartRow+1,14).getDisplayValues());
-    joRows.forEach(r=>{const so=String(r[1]||'').trim(),item=String(r[8]||'').trim();if(!so||!item)return;const key=fgtsJobKey_(so,item);if(!classByJob[key]&&String(r[6]||'').trim())classByJob[key]=String(r[6]).trim();});
+  try{
+    const joSS=SpreadsheetApp.openById(JO_SOURCE_ID),joSheet=joSS.getSheets().find(s=>s.getSheetId()===JO_SOURCE_GID);
+    if(joSheet&&joSheet.getLastRow()>=classificationStartRow)
+      joRows.push(...joSheet.getRange(classificationStartRow,1,joSheet.getLastRow()-classificationStartRow+1,14).getDisplayValues());
+    joRows.forEach(r=>{
+      const so=String(r[1]||'').trim(),item=String(r[8]||'').trim();
+      if(!so||!item)return;
+      const key=fgtsJobKey_(so,item);
+      if(!classByJob[key]&&String(r[6]||'').trim())classByJob[key]=String(r[6]).trim();
+    });
     const db=SpreadsheetApp.openById(DATABASE_ID),overrideSheet=db.getSheetByName(JO_OVERRIDE_SHEET);
-    if(overrideSheet&&overrideSheet.getLastRow()>1)overrideSheet.getDataRange().getDisplayValues().slice(1).forEach(o=>{const m=String(o[0]||'').match(/^SRC-(\d+)$/),classification=String(o[2]||'').trim();if(!m||!classification)return;const idx=Number(m[1])-classificationStartRow;if(idx<0||idx>=joRows.length)return;const r=joRows[idx],so=String(r[1]||'').trim(),item=String(r[8]||'').trim();if(so&&item)classByJob[fgtsJobKey_(so,item)]=classification;});
+    if(overrideSheet&&overrideSheet.getLastRow()>1)overrideSheet.getDataRange().getDisplayValues().slice(1).forEach(o=>{
+      const m=String(o[0]||'').match(/^SRC-(\\d+)$/),classification=String(o[2]||'').trim();
+      if(!m||!classification)return;
+      const idx=Number(m[1])-classificationStartRow;
+      if(idx<0||idx>=joRows.length)return;
+      const r=joRows[idx],so=String(r[1]||'').trim(),item=String(r[8]||'').trim();
+      if(so&&item)classByJob[fgtsJobKey_(so,item)]=classification;
+    });
+  }catch(sourceError){
+    const retained=readSourceSnapshot_('J.O Register');
+    (retained&&retained.records||[]).forEach(r=>{
+      const so=String(r.S_O||r['S.O']||'').trim(),item=String(r['Item No.']||'').trim();
+      const classification=String(r.CLASSIFICATION||'').trim();
+      if(so&&item&&classification)classByJob[fgtsJobKey_(so,item)]=classification;
+    });
+    console.error('FGTS classification is using retained J.O records: '+String(sourceError&&sourceError.message||sourceError));
   }
   rows.forEach(r=>{
     const so=String(r[4]||'').trim(),item=String(r[6]||'').trim(),received=joDate_(formatCell_(r[2])),finished=joDate_(formatCell_(r[3]));
