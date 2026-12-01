@@ -436,55 +436,53 @@ function getModuleData(moduleName, searchText, pageNumber, pageSize, returnAll, 
   const cacheKey='qaqc_module_v3_'+moduleName.replace(/[^a-z0-9]/gi,'_');
   let result=null,loadedFromCache=false,sourceError=null;
 
-  if(!query&&(!forceRefresh||isSourceModule)&&moduleName!=='PDI Monitoring'){
+  // Keep the fast #699 behavior: serve the already prepared cache first,
+  // including silent-refresh requests from the frontend.
+  if(!query&&moduleName!=='PDI Monitoring'){
     result=readModuleCache_(cacheKey);
     loadedFromCache=!!(result&&result.ok);
   }
 
-  // J.O and FGTS always have a durable database-backed copy. Attempt a live
-  // refresh when requested, but never let a missing/deleted source prevent
-  // users from opening, searching, or refreshing their retained records.
+  // For J.O and FGTS, the permanent QAQC snapshot is the fast read source.
+  // Do not reopen and scan the external spreadsheets on every page refresh.
+  // The background trigger below continues collecting source changes.
   if(isSourceModule&&!loadedFromCache){
-    try{
-      result=moduleName==='J.O Register'?getExternalJORecords_(query):getFGTSMonitoringRecords_(query);
-      if(result&&result.ok&&!query){
-        result.records=sortModuleRecordsNewestFirst_(moduleName,result.records||[]);
+    const saved=readSourceSnapshot_(moduleName);
+    if(saved&&saved.ok){
+      result={ok:true,records:saved.records||[],fields:saved.fields||[]};
+      if(query){
+        const q=query.toLowerCase();
+        result.records=result.records.filter(record=>Object.values(record||{}).join(' ').toLowerCase().includes(q));
+      }else{
         writeModuleCache_(cacheKey,result,600);
       }
-    }catch(err){
-      sourceError=String(err&&err.message||err);
-      result=null;
-    }
-    if(!result||!result.ok){
-      const saved=readSourceSnapshot_(moduleName);
-      if(saved&&saved.ok){
-        result={ok:true,records:saved.records||[],fields:saved.fields||[],_snapshot:true};
-        if(query){
-          const q=query.toLowerCase();
-          result.records=result.records.filter(record=>Object.values(record||{}).join(' ').toLowerCase().includes(q));
-        }
-        loadedFromCache=true;
-      }else if(sourceError){
-        return {ok:false,message:'Original source is unavailable and no saved QAQC snapshot was found. '+sourceError};
-      }
+      loadedFromCache=true;
     }
   }
 
+  // Only do a live source read if no cache or permanent snapshot exists yet.
   if(!result){
-    if(moduleName==='Transfer Monitoring')result=getTransferRecords(query);
-    else if(moduleName==='J.O Register')result=getExternalJORecords_(query);
-    else if(moduleName==='Rework Monitoring')result=getReworkRecords_(query);
-    else if(moduleName==='Punchlist Monitoring')result=getPunchlistRecords_(query);
-    else if(moduleName==='NCR Monitoring')result=getNcrRecords_(query);
-    else if(moduleName==='Complaint Monitoring')result=getComplaintRecords_(query);
-    else if(moduleName==='PDI Monitoring')result=getPdiRecords_(query);
-    else result=getFGTSMonitoringRecords_(query);
+    try{
+      if(moduleName==='Transfer Monitoring')result=getTransferRecords(query);
+      else if(moduleName==='J.O Register')result=getExternalJORecords_(query);
+      else if(moduleName==='Rework Monitoring')result=getReworkRecords_(query);
+      else if(moduleName==='Punchlist Monitoring')result=getPunchlistRecords_(query);
+      else if(moduleName==='NCR Monitoring')result=getNcrRecords_(query);
+      else if(moduleName==='Complaint Monitoring')result=getComplaintRecords_(query);
+      else if(moduleName==='PDI Monitoring')result=getPdiRecords_(query);
+      else result=getFGTSMonitoringRecords_(query);
+    }catch(err){
+      sourceError=String(err&&err.message||err);
+      if(!isSourceModule)throw err;
+      return {ok:false,message:'Original source is unavailable and no saved QAQC snapshot was found. '+sourceError};
+    }
   }
+
   if(!result||!result.ok)return result;
   if(!loadedFromCache){
     result.records=sortModuleRecordsNewestFirst_(moduleName,result.records||[]);
     if(!query){
-      writeModuleCache_(cacheKey,result,(moduleName==='J.O Register'||moduleName==='FGTS Monitoring')?600:20);
+      writeModuleCache_(cacheKey,result,isSourceModule?600:20);
       if(isSourceModule)writeSourceSnapshot_(moduleName,result);
     }
   }
