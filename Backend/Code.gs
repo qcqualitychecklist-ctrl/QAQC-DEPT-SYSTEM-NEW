@@ -149,21 +149,47 @@ function ensureSourceArchiveSheet_(){
 }
 function sourceRecordKey_(moduleName,record){
   if(moduleName==='J.O Register')return String(record&&record['Record ID']||'').trim()||JSON.stringify(record||{});
-  const fields=['S.O. no.','Item no.','FGTS no.','QC-In Charge','Date Received','Date Finish','Qty','Client','Panel Name','Category'];
-  return JSON.stringify(fields.map(name=>String(record&&record[name]!==undefined?record[name]:'').trim().toUpperCase()));
+  // Use identifying fields only. Date Finish, Qty, Client, Remarks and Category
+  // are editable values and must not create a second identity when changed.
+  const fgts=String(record&&record['FGTS no.']||'').trim().toUpperCase();
+  const so=String(record&&record['S.O. no.']||'').trim().toUpperCase();
+  const item=String(record&&record['Item no.']||'').trim().toUpperCase();
+  const qc=String(record&&record['QC-In Charge']||'').trim().toUpperCase();
+  const received=String(record&&record['Date Received']||'').trim().toUpperCase();
+  const identity=[fgts,so,item,qc,received];
+  return identity.some(Boolean)?JSON.stringify(identity):JSON.stringify(record||{});
 }
 function readSourceSnapshot_(moduleName){
   try{
-    const sh=SpreadsheetApp.openById(DATABASE_ID).getSheetByName(SOURCE_SNAPSHOT_SHEET_);
+    const ss=SpreadsheetApp.openById(DATABASE_ID);
+    const sh=ss.getSheetByName(SOURCE_SNAPSHOT_SHEET_);
     if(!sh||sh.getLastRow()<2)return null;
-    const values=sh.getRange(2,1,sh.getLastRow()-1,4).getValues(),records=[];
+    const values=sh.getRange(2,1,sh.getLastRow()-1,4).getValues(),records=[],activeKeys=new Set();
     let syncedAt=null,fields=[];
     values.forEach(r=>{
       if(String(r[0])!==moduleName)return;
       syncedAt=r[2]||syncedAt;
-      try{const parsed=JSON.parse(String(r[1]||'{}'));if(Number(r[3])===0){fields=parsed.fields||[];}else records.push(parsed);}catch(e){}
+      try{
+        const parsed=JSON.parse(String(r[1]||'{}'));
+        if(Number(r[3])===0)fields=parsed.fields||[];
+        else {records.push(parsed);activeKeys.add(sourceRecordKey_(moduleName,parsed));}
+      }catch(e){}
     });
     if(!syncedAt)return null;
+
+    // Deleted source rows remain part of the permanent Monitoring dataset.
+    // Only true removals are restored; old revisions of edited rows stay in
+    // the archive for history and are not duplicated in the active view.
+    const archive=ss.getSheetByName(SOURCE_ARCHIVE_SHEET_);
+    if(archive&&archive.getLastRow()>1){
+      archive.getRange(2,1,archive.getLastRow()-1,6).getValues().forEach(r=>{
+        if(String(r[0])!==moduleName||String(r[3])!=='Removed from source')return;
+        try{
+          const archived=JSON.parse(String(r[1]||'{}')),key=sourceRecordKey_(moduleName,archived);
+          if(!activeKeys.has(key)){records.push(archived);activeKeys.add(key);}
+        }catch(e){}
+      });
+    }
     return {ok:true,records:records,fields:fields,_snapshot:true,_syncedAt:syncedAt};
   }catch(e){return null;}
 }
@@ -241,19 +267,25 @@ function syncSourceSnapshotsEveryTwoMinutes_(){
   try{
     const props=PropertiesService.getScriptProperties(),last=Number(props.getProperty('qaqc_source_snapshot_last_sync')||0),now=Date.now();
     if(now-last<115000)return;
-    // Refresh the derived allocation table first, then build both source-backed views.
     syncFGTSTransferAllocations_();
-    const fgts=getFGTSMonitoringRecords_('',true);
-    const jo=getExternalJORecords_('');
-    if(!fgts||!fgts.ok||!jo||!jo.ok)throw new Error('Source snapshot refresh did not return both complete datasets.');
-    const fgtsSaved=writeSourceSnapshot_('FGTS Monitoring',fgts);
-    const joSaved=writeSourceSnapshot_('J.O Register',jo);
-    if(!fgtsSaved||!joSaved)throw new Error('At least one source snapshot was protected from an empty-source overwrite; existing data was retained.');
     const cache=CacheService.getScriptCache();
-    cache.remove('qaqc_module_v3_FGTS_Monitoring');
-    cache.remove('qaqc_module_v3_J_O_Register');
-    props.setProperty('qaqc_source_snapshot_last_sync',String(now));
-  }catch(e){console.error('QAQC source snapshot sync failed: '+String(e&&e.message||e));}
+    let savedAny=false;
+    // Sync each source independently. One deleted/unavailable spreadsheet must
+    // not block collection of new records from the other source.
+    try{
+      const fgts=getFGTSMonitoringRecords_('',true);
+      if(fgts&&fgts.ok&&writeSourceSnapshot_('FGTS Monitoring',fgts)){
+        cache.remove('qaqc_module_v3_FGTS_Monitoring');savedAny=true;
+      }
+    }catch(e){console.error('FGTS source sync skipped; retained QAQC records were preserved: '+String(e&&e.message||e));}
+    try{
+      const jo=getExternalJORecords_('');
+      if(jo&&jo.ok&&writeSourceSnapshot_('J.O Register',jo)){
+        cache.remove('qaqc_module_v3_J_O_Register');savedAny=true;
+      }
+    }catch(e){console.error('J.O source sync skipped; retained QAQC records were preserved: '+String(e&&e.message||e));}
+    if(savedAny)props.setProperty('qaqc_source_snapshot_last_sync',String(now));
+  }catch(e){console.error('QAQC source snapshot sync failed; retained records were preserved: '+String(e&&e.message||e));}
   finally{lock.releaseLock();}
 }
 function invalidateModuleCache_(){
@@ -400,22 +432,45 @@ function getFGTSReportData(selectedYear, comparisonYear, selectedPeriod, fromMon
 function getModuleData(moduleName, searchText, pageNumber, pageSize, returnAll, forceRefresh) {
   if (!['Transfer Monitoring','J.O Register','FGTS Monitoring','Rework Monitoring','Punchlist Monitoring','NCR Monitoring','Complaint Monitoring','PDI Monitoring'].includes(moduleName)) throw new Error('Unsupported monitoring module: '+moduleName+'.');
   const query=String(searchText||'').trim();
-  // v3 stores the records already sorted, avoiding a full-array sort on the
-  // immediate follow-up request used by the first-50 loading flow.
+  const isSourceModule=moduleName==='J.O Register'||moduleName==='FGTS Monitoring';
   const cacheKey='qaqc_module_v3_'+moduleName.replace(/[^a-z0-9]/gi,'_');
-  let result=null,loadedFromCache=false;
+  let result=null,loadedFromCache=false,sourceError=null;
+
   if(!query&&!forceRefresh&&moduleName!=='PDI Monitoring'){
     result=readModuleCache_(cacheKey);
     loadedFromCache=!!(result&&result.ok);
   }
-  if(!result&&!query&&!forceRefresh&&(moduleName==='J.O Register'||moduleName==='FGTS Monitoring')){
-    result=readSourceSnapshot_(moduleName);
-    loadedFromCache=!!(result&&result.ok);
-    if(loadedFromCache&&result._snapshot){
-      result={ok:true,records:result.records||[],fields:result.fields||[]};
-      writeModuleCache_(cacheKey,result,120);
+
+  // J.O and FGTS always have a durable database-backed copy. Attempt a live
+  // refresh when requested, but never let a missing/deleted source prevent
+  // users from opening, searching, or refreshing their retained records.
+  if(isSourceModule&&!loadedFromCache){
+    try{
+      result=moduleName==='J.O Register'?getExternalJORecords_(query):getFGTSMonitoringRecords_(query);
+      if(result&&result.ok&&!query){
+        result.records=sortModuleRecordsNewestFirst_(moduleName,result.records||[]);
+        writeSourceSnapshot_(moduleName,result);
+        writeModuleCache_(cacheKey,result,120);
+      }
+    }catch(err){
+      sourceError=String(err&&err.message||err);
+      result=null;
+    }
+    if(!result||!result.ok){
+      const saved=readSourceSnapshot_(moduleName);
+      if(saved&&saved.ok){
+        result={ok:true,records:saved.records||[],fields:saved.fields||[],_snapshot:true};
+        if(query){
+          const q=query.toLowerCase();
+          result.records=result.records.filter(record=>Object.values(record||{}).join(' ').toLowerCase().includes(q));
+        }
+        loadedFromCache=true;
+      }else if(sourceError){
+        return {ok:false,message:'Original source is unavailable and no saved QAQC snapshot was found. '+sourceError};
+      }
     }
   }
+
   if(!result){
     if(moduleName==='Transfer Monitoring')result=getTransferRecords(query);
     else if(moduleName==='J.O Register')result=getExternalJORecords_(query);
@@ -431,21 +486,19 @@ function getModuleData(moduleName, searchText, pageNumber, pageSize, returnAll, 
     result.records=sortModuleRecordsNewestFirst_(moduleName,result.records||[]);
     if(!query){
       writeModuleCache_(cacheKey,result,(moduleName==='J.O Register'||moduleName==='FGTS Monitoring')?120:20);
-      if(moduleName==='J.O Register'||moduleName==='FGTS Monitoring')writeSourceSnapshot_(moduleName,result);
+      if(isSourceModule)writeSourceSnapshot_(moduleName,result);
     }
   }
-  if(!query&&(moduleName==='J.O Register'||moduleName==='FGTS Monitoring')){try{ensureSourceSnapshotTrigger_();}catch(e){}}
+  if(isSourceModule){try{ensureSourceSnapshotTrigger_();}catch(e){}}
   if(returnAll===true)return result;
   const page=Math.max(1,parseInt(pageNumber,10)||1);
   const size=Math.min(100,Math.max(1,parseInt(pageSize,10)||50));
-  const total=result.records.length;
-  const start=(page-1)*size;
+  const total=result.records.length,start=(page-1)*size;
   return Object.assign({},result,{
     records:result.records.slice(start,start+size),
     pagination:{page:page,pageSize:size,totalRecords:total,totalPages:Math.max(1,Math.ceil(total/size))}
   });
 }
-
 
 function reworkDateOnlyUtc_(value) {
   if(value instanceof Date && !isNaN(value.getTime())) return Date.UTC(value.getFullYear(),value.getMonth(),value.getDate());
@@ -1240,19 +1293,27 @@ function getExternalJORecords_(searchText) {
   };
 
   // External FGTS Monitoring is the primary record source for FGTS allocations.
-  const fgtsSS=SpreadsheetApp.openById(FGTS_SOURCE_ID);
-  const fgtsSheet=fgtsSS.getSheets().find(s=>s.getSheetId()===FGTS_SOURCE_GID);
-  if(!fgtsSheet)throw new Error('Could not find FGTS source sheet tab gid '+FGTS_SOURCE_GID+'.');
-  if(fgtsSheet.getLastRow()>=FGTS_SOURCE_START_ROW){
-    const fgtsRows=fgtsSheet.getRange(FGTS_SOURCE_START_ROW,1,fgtsSheet.getLastRow()-FGTS_SOURCE_START_ROW+1,14).getValues();
-    fgtsRows.forEach((r,i)=>{
-      const so=String(r[4]||'').trim(),item=String(r[6]||'').trim();
-      if(!so||!item)return;
-      if(!String(r[9]||'').trim()&&!String(r[10]||'').trim()&&!String(r[8]||'').trim())return;
-      const key=fgtsJobKey_(so,item);
-      addAllocation(key,r[9],r[10],r[8],r[3],'FGTS-ROW-'+(FGTS_SOURCE_START_ROW+i));
-    });
+  // If that spreadsheet has been removed, use its retained QAQC snapshot so
+  // the J.O source can continue refreshing independently.
+  let fgtsRows=[];
+  try{
+    const fgtsSS=SpreadsheetApp.openById(FGTS_SOURCE_ID);
+    const fgtsSheet=fgtsSS.getSheets().find(s=>s.getSheetId()===FGTS_SOURCE_GID);
+    if(!fgtsSheet)throw new Error('Could not find FGTS source sheet tab gid '+FGTS_SOURCE_GID+'.');
+    if(fgtsSheet.getLastRow()>=FGTS_SOURCE_START_ROW)
+      fgtsRows=fgtsSheet.getRange(FGTS_SOURCE_START_ROW,1,fgtsSheet.getLastRow()-FGTS_SOURCE_START_ROW+1,14).getValues();
+  }catch(sourceError){
+    const retained=readSourceSnapshot_('FGTS Monitoring');
+    if(retained&&retained.records)fgtsRows=retained.records.map(r=>[null,null,r['Date Received'],r['Date Finish'],r['S.O. no.'],r.Client,r['Item no.'],r['Panel Name'],r.Qty,r['FGTS no.'],r['QC-In Charge']]);
+    else console.error('J.O source sync could not read FGTS source or its retained snapshot: '+String(sourceError&&sourceError.message||sourceError));
   }
+  fgtsRows.forEach((r,i)=>{
+    const so=String(r[4]||'').trim(),item=String(r[6]||'').trim();
+    if(!so||!item)return;
+    if(!String(r[9]||'').trim()&&!String(r[10]||'').trim()&&!String(r[8]||'').trim())return;
+    const key=fgtsJobKey_(so,item);
+    addAllocation(key,r[9],r[10],r[8],r[3],'FGTS-ROW-'+i);
+  });
 
   // Include internal allocations as well, but skip any allocation already
   // represented by the same FGTS/QC/Qty/finish-date combination above.
@@ -1350,13 +1411,35 @@ function getFGTSMonitoringRecords_(searchText, skipAllocationSync) {
   const fgtsSS=SpreadsheetApp.openById(FGTS_SOURCE_ID),fgtsSheet=fgtsSS.getSheets().find(s=>s.getSheetId()===FGTS_SOURCE_GID);
   if(!fgtsSheet)throw new Error('Could not find FGTS source sheet tab gid '+FGTS_SOURCE_GID+'.');
   const last=fgtsSheet.getLastRow(),rows=last>=FGTS_SOURCE_START_ROW?fgtsSheet.getRange(FGTS_SOURCE_START_ROW,1,last-FGTS_SOURCE_START_ROW+1,14).getValues():[];
-  const joSS=SpreadsheetApp.openById(JO_SOURCE_ID),joSheet=joSS.getSheets().find(s=>s.getSheetId()===JO_SOURCE_GID),classByJob={},joRows=[];
+  const classByJob={},joRows=[];
   const classificationStartRow=Math.min(2272,JO_SOURCE_START_ROW);
-  if(joSheet&&joSheet.getLastRow()>=classificationStartRow){
-    joRows.push(...joSheet.getRange(classificationStartRow,1,joSheet.getLastRow()-classificationStartRow+1,14).getDisplayValues());
-    joRows.forEach(r=>{const so=String(r[1]||'').trim(),item=String(r[8]||'').trim();if(!so||!item)return;const key=fgtsJobKey_(so,item);if(!classByJob[key]&&String(r[6]||'').trim())classByJob[key]=String(r[6]).trim();});
+  try{
+    const joSS=SpreadsheetApp.openById(JO_SOURCE_ID),joSheet=joSS.getSheets().find(s=>s.getSheetId()===JO_SOURCE_GID);
+    if(joSheet&&joSheet.getLastRow()>=classificationStartRow)
+      joRows.push(...joSheet.getRange(classificationStartRow,1,joSheet.getLastRow()-classificationStartRow+1,14).getDisplayValues());
+    joRows.forEach(r=>{
+      const so=String(r[1]||'').trim(),item=String(r[8]||'').trim();
+      if(!so||!item)return;
+      const key=fgtsJobKey_(so,item);
+      if(!classByJob[key]&&String(r[6]||'').trim())classByJob[key]=String(r[6]).trim();
+    });
     const db=SpreadsheetApp.openById(DATABASE_ID),overrideSheet=db.getSheetByName(JO_OVERRIDE_SHEET);
-    if(overrideSheet&&overrideSheet.getLastRow()>1)overrideSheet.getDataRange().getDisplayValues().slice(1).forEach(o=>{const m=String(o[0]||'').match(/^SRC-(\d+)$/),classification=String(o[2]||'').trim();if(!m||!classification)return;const idx=Number(m[1])-classificationStartRow;if(idx<0||idx>=joRows.length)return;const r=joRows[idx],so=String(r[1]||'').trim(),item=String(r[8]||'').trim();if(so&&item)classByJob[fgtsJobKey_(so,item)]=classification;});
+    if(overrideSheet&&overrideSheet.getLastRow()>1)overrideSheet.getDataRange().getDisplayValues().slice(1).forEach(o=>{
+      const m=String(o[0]||'').match(/^SRC-(\d+)$/),classification=String(o[2]||'').trim();
+      if(!m||!classification)return;
+      const idx=Number(m[1])-classificationStartRow;
+      if(idx<0||idx>=joRows.length)return;
+      const r=joRows[idx],so=String(r[1]||'').trim(),item=String(r[8]||'').trim();
+      if(so&&item)classByJob[fgtsJobKey_(so,item)]=classification;
+    });
+  }catch(sourceError){
+    const retained=readSourceSnapshot_('J.O Register');
+    (retained&&retained.records||[]).forEach(r=>{
+      const so=String(r.S_O||r['S.O']||'').trim(),item=String(r['Item No.']||'').trim();
+      const classification=String(r.CLASSIFICATION||'').trim();
+      if(so&&item&&classification)classByJob[fgtsJobKey_(so,item)]=classification;
+    });
+    console.error('FGTS classification is using retained J.O records: '+String(sourceError&&sourceError.message||sourceError));
   }
   rows.forEach(r=>{
     const so=String(r[4]||'').trim(),item=String(r[6]||'').trim(),received=joDate_(formatCell_(r[2])),finished=joDate_(formatCell_(r[3]));
