@@ -149,21 +149,47 @@ function ensureSourceArchiveSheet_(){
 }
 function sourceRecordKey_(moduleName,record){
   if(moduleName==='J.O Register')return String(record&&record['Record ID']||'').trim()||JSON.stringify(record||{});
-  const fields=['S.O. no.','Item no.','FGTS no.','QC-In Charge','Date Received','Date Finish','Qty','Client','Panel Name','Category'];
-  return JSON.stringify(fields.map(name=>String(record&&record[name]!==undefined?record[name]:'').trim().toUpperCase()));
+  // Use identifying fields only. Date Finish, Qty, Client, Remarks and Category
+  // are editable values and must not create a second identity when changed.
+  const fgts=String(record&&record['FGTS no.']||'').trim().toUpperCase();
+  const so=String(record&&record['S.O. no.']||'').trim().toUpperCase();
+  const item=String(record&&record['Item no.']||'').trim().toUpperCase();
+  const qc=String(record&&record['QC-In Charge']||'').trim().toUpperCase();
+  const received=String(record&&record['Date Received']||'').trim().toUpperCase();
+  const identity=[fgts,so,item,qc,received];
+  return identity.some(Boolean)?JSON.stringify(identity):JSON.stringify(record||{});
 }
 function readSourceSnapshot_(moduleName){
   try{
-    const sh=SpreadsheetApp.openById(DATABASE_ID).getSheetByName(SOURCE_SNAPSHOT_SHEET_);
+    const ss=SpreadsheetApp.openById(DATABASE_ID);
+    const sh=ss.getSheetByName(SOURCE_SNAPSHOT_SHEET_);
     if(!sh||sh.getLastRow()<2)return null;
-    const values=sh.getRange(2,1,sh.getLastRow()-1,4).getValues(),records=[];
+    const values=sh.getRange(2,1,sh.getLastRow()-1,4).getValues(),records=[],activeKeys=new Set();
     let syncedAt=null,fields=[];
     values.forEach(r=>{
       if(String(r[0])!==moduleName)return;
       syncedAt=r[2]||syncedAt;
-      try{const parsed=JSON.parse(String(r[1]||'{}'));if(Number(r[3])===0){fields=parsed.fields||[];}else records.push(parsed);}catch(e){}
+      try{
+        const parsed=JSON.parse(String(r[1]||'{}'));
+        if(Number(r[3])===0)fields=parsed.fields||[];
+        else {records.push(parsed);activeKeys.add(sourceRecordKey_(moduleName,parsed));}
+      }catch(e){}
     });
     if(!syncedAt)return null;
+
+    // Deleted source rows remain part of the permanent Monitoring dataset.
+    // Only true removals are restored; old revisions of edited rows stay in
+    // the archive for history and are not duplicated in the active view.
+    const archive=ss.getSheetByName(SOURCE_ARCHIVE_SHEET_);
+    if(archive&&archive.getLastRow()>1){
+      archive.getRange(2,1,archive.getLastRow()-1,6).getValues().forEach(r=>{
+        if(String(r[0])!==moduleName||String(r[3])!=='Removed from source')return;
+        try{
+          const archived=JSON.parse(String(r[1]||'{}')),key=sourceRecordKey_(moduleName,archived);
+          if(!activeKeys.has(key)){records.push(archived);activeKeys.add(key);}
+        }catch(e){}
+      });
+    }
     return {ok:true,records:records,fields:fields,_snapshot:true,_syncedAt:syncedAt};
   }catch(e){return null;}
 }
@@ -400,22 +426,45 @@ function getFGTSReportData(selectedYear, comparisonYear, selectedPeriod, fromMon
 function getModuleData(moduleName, searchText, pageNumber, pageSize, returnAll, forceRefresh) {
   if (!['Transfer Monitoring','J.O Register','FGTS Monitoring','Rework Monitoring','Punchlist Monitoring','NCR Monitoring','Complaint Monitoring','PDI Monitoring'].includes(moduleName)) throw new Error('Unsupported monitoring module: '+moduleName+'.');
   const query=String(searchText||'').trim();
-  // v3 stores the records already sorted, avoiding a full-array sort on the
-  // immediate follow-up request used by the first-50 loading flow.
+  const isSourceModule=moduleName==='J.O Register'||moduleName==='FGTS Monitoring';
   const cacheKey='qaqc_module_v3_'+moduleName.replace(/[^a-z0-9]/gi,'_');
-  let result=null,loadedFromCache=false;
+  let result=null,loadedFromCache=false,sourceError=null;
+
   if(!query&&!forceRefresh&&moduleName!=='PDI Monitoring'){
     result=readModuleCache_(cacheKey);
     loadedFromCache=!!(result&&result.ok);
   }
-  if(!result&&!query&&!forceRefresh&&(moduleName==='J.O Register'||moduleName==='FGTS Monitoring')){
-    result=readSourceSnapshot_(moduleName);
-    loadedFromCache=!!(result&&result.ok);
-    if(loadedFromCache&&result._snapshot){
-      result={ok:true,records:result.records||[],fields:result.fields||[]};
-      writeModuleCache_(cacheKey,result,120);
+
+  // J.O and FGTS always have a durable database-backed copy. Attempt a live
+  // refresh when requested, but never let a missing/deleted source prevent
+  // users from opening, searching, or refreshing their retained records.
+  if(isSourceModule&&!loadedFromCache){
+    try{
+      result=moduleName==='J.O Register'?getExternalJORecords_(query):getFGTSMonitoringRecords_(query);
+      if(result&&result.ok&&!query){
+        result.records=sortModuleRecordsNewestFirst_(moduleName,result.records||[]);
+        writeSourceSnapshot_(moduleName,result);
+        writeModuleCache_(cacheKey,result,120);
+      }
+    }catch(err){
+      sourceError=String(err&&err.message||err);
+      result=null;
+    }
+    if(!result||!result.ok){
+      const saved=readSourceSnapshot_(moduleName);
+      if(saved&&saved.ok){
+        result={ok:true,records:saved.records||[],fields:saved.fields||[],_snapshot:true};
+        if(query){
+          const q=query.toLowerCase();
+          result.records=result.records.filter(record=>Object.values(record||{}).join(' ').toLowerCase().includes(q));
+        }
+        loadedFromCache=true;
+      }else if(sourceError){
+        return {ok:false,message:'Original source is unavailable and no saved QAQC snapshot was found. '+sourceError};
+      }
     }
   }
+
   if(!result){
     if(moduleName==='Transfer Monitoring')result=getTransferRecords(query);
     else if(moduleName==='J.O Register')result=getExternalJORecords_(query);
@@ -431,21 +480,19 @@ function getModuleData(moduleName, searchText, pageNumber, pageSize, returnAll, 
     result.records=sortModuleRecordsNewestFirst_(moduleName,result.records||[]);
     if(!query){
       writeModuleCache_(cacheKey,result,(moduleName==='J.O Register'||moduleName==='FGTS Monitoring')?120:20);
-      if(moduleName==='J.O Register'||moduleName==='FGTS Monitoring')writeSourceSnapshot_(moduleName,result);
+      if(isSourceModule)writeSourceSnapshot_(moduleName,result);
     }
   }
-  if(!query&&(moduleName==='J.O Register'||moduleName==='FGTS Monitoring')){try{ensureSourceSnapshotTrigger_();}catch(e){}}
+  if(isSourceModule){try{ensureSourceSnapshotTrigger_();}catch(e){}}
   if(returnAll===true)return result;
   const page=Math.max(1,parseInt(pageNumber,10)||1);
   const size=Math.min(100,Math.max(1,parseInt(pageSize,10)||50));
-  const total=result.records.length;
-  const start=(page-1)*size;
+  const total=result.records.length,start=(page-1)*size;
   return Object.assign({},result,{
     records:result.records.slice(start,start+size),
     pagination:{page:page,pageSize:size,totalRecords:total,totalPages:Math.max(1,Math.ceil(total/size))}
   });
 }
-
 
 function reworkDateOnlyUtc_(value) {
   if(value instanceof Date && !isNaN(value.getTime())) return Date.UTC(value.getFullYear(),value.getMonth(),value.getDate());
