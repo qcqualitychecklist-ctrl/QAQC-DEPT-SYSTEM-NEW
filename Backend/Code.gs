@@ -159,6 +159,15 @@ function sourceRecordKey_(moduleName,record){
   const identity=[fgts,so,item,qc,received];
   return identity.some(Boolean)?JSON.stringify(identity):JSON.stringify(record||{});
 }
+function sourceRecordPermanentlyDeleted_(moduleName,key){
+  try{
+    const sh=SpreadsheetApp.openById(DATABASE_ID).getSheetByName(SOURCE_ARCHIVE_SHEET_);
+    if(!sh||sh.getLastRow()<2)return false;
+    const rows=sh.getRange(2,1,sh.getLastRow()-1,6).getDisplayValues();
+    const prefix=moduleName+'|'+key+'|PERMANENT';
+    return rows.some(r=>String(r[0])===moduleName&&String(r[3])==='Permanently deleted in QAQC'&&String(r[5])===prefix);
+  }catch(e){return false;}
+}
 function readSourceSnapshot_(moduleName){
   try{
     const ss=SpreadsheetApp.openById(DATABASE_ID);
@@ -172,7 +181,7 @@ function readSourceSnapshot_(moduleName){
       try{
         const parsed=JSON.parse(String(r[1]||'{}'));
         if(Number(r[3])===0)fields=parsed.fields||[];
-        else {records.push(parsed);activeKeys.add(sourceRecordKey_(moduleName,parsed));}
+        else {const key=sourceRecordKey_(moduleName,parsed);if(!sourceRecordPermanentlyDeleted_(moduleName,key)){records.push(parsed);activeKeys.add(key);}}
       }catch(e){}
     });
     if(!syncedAt)return null;
@@ -186,7 +195,7 @@ function readSourceSnapshot_(moduleName){
         if(String(r[0])!==moduleName||String(r[3])!=='Removed from source')return;
         try{
           const archived=JSON.parse(String(r[1]||'{}')),key=sourceRecordKey_(moduleName,archived);
-          if(!activeKeys.has(key)){records.push(archived);activeKeys.add(key);}
+          if(!sourceRecordPermanentlyDeleted_(moduleName,key)&&!activeKeys.has(key)){records.push(archived);activeKeys.add(key);}
         }catch(e){}
       });
     }
@@ -222,7 +231,7 @@ function writeSourceSnapshot_(moduleName,result){
       try{const parsed=JSON.parse(String(row[1]||'{}'));if(Number(row[3])!==0)oldRecords.push(parsed);}catch(e){}
     });
   }
-  const ordered=sortModuleRecordsNewestFirst_(moduleName,result.records||[]);
+  const ordered=sortModuleRecordsNewestFirst_(moduleName,result.records||[]).filter(record=>!sourceRecordPermanentlyDeleted_(moduleName,sourceRecordKey_(moduleName,record)));
   // An unexpectedly empty source must never wipe a previously populated snapshot.
   if(oldRecords.length>0&&ordered.length===0){
     archiveRemovedSourceRecords_(moduleName,oldRecords,[],oldSyncedAt);
@@ -427,6 +436,37 @@ function getFGTSReportData(selectedYear, comparisonYear, selectedPeriod, fromMon
     selectedYears.forEach(y=>halves.forEach(h=>{const x=build(y,h);periodBuckets.push(Object.assign({},x,{key:y+'-'+h,label:(h==='H1'?'1st Half ':'2nd Half ')+y,year:y,periodType:'Half Year',periodIndex:h==='H1'?1:2}));}));
   }
   return Object.assign({ok:true,year,comparisonYear:compare,years,period,comparisonPeriod:periodB,comparison,yearlyTrend,yearRangeData,periodBuckets,reportMode,rangeStartYear:firstYear,rangeEndYear:lastYear},primary);
+}
+
+function deleteRetainedSourceRecord(moduleName,record){
+  if(!['J.O Register','FGTS Monitoring'].includes(String(moduleName)))throw new Error('Only J.O Register and FGTS Monitoring records can be deleted here.');
+  if(!record||typeof record!=='object')throw new Error('No record was supplied.');
+  const key=sourceRecordKey_(moduleName,record);
+  if(!key)throw new Error('Unable to identify this record.');
+  const lock=LockService.getScriptLock();lock.waitLock(15000);
+  try{
+    const ss=SpreadsheetApp.openById(DATABASE_ID),snapshot=ss.getSheetByName(SOURCE_SNAPSHOT_SHEET_),archive=ensureSourceArchiveSheet_();
+    if(snapshot&&snapshot.getLastRow()>1){
+      const rows=snapshot.getRange(2,1,snapshot.getLastRow()-1,4).getValues(),kept=[];
+      rows.forEach(row=>{
+        if(String(row[0])!==moduleName){kept.push(row);return;}
+        try{
+          const parsed=JSON.parse(String(row[1]||'{}'));
+          if(Number(row[3])===0||sourceRecordKey_(moduleName,parsed)!==key)kept.push(row);
+        }catch(e){kept.push(row);}
+      });
+      snapshot.getRange(2,1,Math.max(snapshot.getLastRow()-1,1),4).clearContent();
+      if(kept.length)snapshot.getRange(2,1,kept.length,4).setValues(kept);
+    }
+    const tombstoneKey=moduleName+'|'+key+'|PERMANENT';
+    const exists=archive.getLastRow()>1&&archive.getRange(2,1,archive.getLastRow()-1,6).getDisplayValues().some(r=>String(r[0])===moduleName&&String(r[3])==='Permanently deleted in QAQC'&&String(r[5])===tombstoneKey);
+    if(!exists)archive.appendRow([moduleName,JSON.stringify(record),new Date(),'Permanently deleted in QAQC','',tombstoneKey]);
+    const cache=CacheService.getScriptCache();
+    cache.remove('qaqc_module_v3_'+moduleName.replace(/[^a-z0-9]/gi,'_'));
+    cache.remove('qaqc_module_v2_'+moduleName.replace(/[^a-z0-9]/gi,'_'));
+    if(moduleName==='FGTS Monitoring')cache.remove('qaqc_fgts_report_source_v1');
+    return {ok:true,message:'Record permanently deleted from QAQC active records. Other retained records are unchanged.'};
+  }finally{lock.releaseLock();}
 }
 
 function getModuleData(moduleName, searchText, pageNumber, pageSize, returnAll, forceRefresh) {
