@@ -273,6 +273,15 @@ function invalidateSourceSnapshots_(names){
     Object.keys(byModule).forEach(module=>archiveRemovedSourceRecords_(module,byModule[module].records,[],byModule[module].syncedAt,'Snapshot invalidated; retained as recovery copy'));
   }catch(e){console.error('QAQC source snapshot archive during invalidation failed: '+String(e&&e.message||e));}
 }
+// Public one-time setup entry point. Run this from the Apps Script editor to
+// authorize and install the background snapshot trigger; private helpers ending
+// in an underscore are intentionally hidden from the Run dropdown.
+function installSourceSnapshotTrigger(){
+  ensureSourceSnapshotTrigger_();
+  const installed=ScriptApp.getProjectTriggers().some(t=>t.getHandlerFunction()==='syncSourceSnapshotsEveryTwoMinutes_');
+  if(!installed)throw new Error('The source snapshot trigger was not installed. Check Apps Script authorization and trigger permissions.');
+  return {ok:true,message:'Source snapshot trigger installed successfully.'};
+}
 function ensureSourceSnapshotTrigger_(){
   const exists=ScriptApp.getProjectTriggers().some(t=>t.getHandlerFunction()==='syncSourceSnapshotsEveryTwoMinutes_');
   if(!exists)ScriptApp.newTrigger('syncSourceSnapshotsEveryTwoMinutes_').timeBased().everyMinutes(1).create();
