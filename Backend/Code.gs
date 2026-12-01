@@ -1425,7 +1425,7 @@ function getFGTSMonitoringRecords_(searchText, skipAllocationSync) {
     });
     const db=SpreadsheetApp.openById(DATABASE_ID),overrideSheet=db.getSheetByName(JO_OVERRIDE_SHEET);
     if(overrideSheet&&overrideSheet.getLastRow()>1)overrideSheet.getDataRange().getDisplayValues().slice(1).forEach(o=>{
-      const m=String(o[0]||'').match(/^SRC-(\\d+)$/),classification=String(o[2]||'').trim();
+      const m=String(o[0]||'').match(/^SRC-(\d+)$/),classification=String(o[2]||'').trim();
       if(!m||!classification)return;
       const idx=Number(m[1])-classificationStartRow;
       if(idx<0||idx>=joRows.length)return;
