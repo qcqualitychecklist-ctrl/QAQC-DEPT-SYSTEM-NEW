@@ -436,7 +436,7 @@ function getModuleData(moduleName, searchText, pageNumber, pageSize, returnAll, 
   const cacheKey='qaqc_module_v3_'+moduleName.replace(/[^a-z0-9]/gi,'_');
   let result=null,loadedFromCache=false,sourceError=null;
 
-  if(!query&&!forceRefresh&&moduleName!=='PDI Monitoring'){
+  if(!query&&(!forceRefresh||isSourceModule)&&moduleName!=='PDI Monitoring'){
     result=readModuleCache_(cacheKey);
     loadedFromCache=!!(result&&result.ok);
   }
@@ -449,8 +449,7 @@ function getModuleData(moduleName, searchText, pageNumber, pageSize, returnAll, 
       result=moduleName==='J.O Register'?getExternalJORecords_(query):getFGTSMonitoringRecords_(query);
       if(result&&result.ok&&!query){
         result.records=sortModuleRecordsNewestFirst_(moduleName,result.records||[]);
-        writeSourceSnapshot_(moduleName,result);
-        writeModuleCache_(cacheKey,result,120);
+        writeModuleCache_(cacheKey,result,600);
       }
     }catch(err){
       sourceError=String(err&&err.message||err);
@@ -485,7 +484,7 @@ function getModuleData(moduleName, searchText, pageNumber, pageSize, returnAll, 
   if(!loadedFromCache){
     result.records=sortModuleRecordsNewestFirst_(moduleName,result.records||[]);
     if(!query){
-      writeModuleCache_(cacheKey,result,(moduleName==='J.O Register'||moduleName==='FGTS Monitoring')?120:20);
+      writeModuleCache_(cacheKey,result,(moduleName==='J.O Register'||moduleName==='FGTS Monitoring')?600:20);
       if(isSourceModule)writeSourceSnapshot_(moduleName,result);
     }
   }
