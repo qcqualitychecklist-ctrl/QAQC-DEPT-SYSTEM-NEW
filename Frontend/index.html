@@ -2966,7 +2966,7 @@ const ALLOCATION_FIELDS=[['Date Finished','date',false],['FGTS No.','text',true]
 const PAGE_SIZE=50;
 let tablePage=1,recordsLoadedFully=false;
 let qcRowCounter=0,searchLoadTimer=null,editingSingleAllocation=false;
-let transferDraftRows=[],transferDraftCounter=0;
+let transferDraftRows=[],transferDraftCounter=0,transferInlineEditId='';
 let currentPage='Transfer Monitoring',records=[],joRecords=[],activeTransfer=null,allocations=[],activeTransferFields=TRANSFER_FIELDS,freeFormTransfer=false,statusTimer=null,recordCache={},searchByModule={},loadRequestToken=0,moduleLoadTokens={},moduleLoadInFlight={},modulePartialCache={},joSilentRefreshTimer=null,joSilentRefreshBusy=false;
 function el(id){return document.getElementById(id)}
 function showStatus(ok,title,detail){const box=el('status');if(!box)return;const t=String(title||'').toLowerCase();const d=String(detail||'').toLowerCase();const isDelete=t.includes('delet')||d.includes('deleted');const isEdit=t.includes('edit')||t.includes('updated')||t.includes('changes saved')||t.includes('status updated');box.className='status '+(ok?(isDelete?'bad':isEdit?'edit':'good'):'bad');box.replaceChildren();const b=document.createElement('strong');b.textContent=title||'Notification';const s=document.createElement('span');s.textContent=detail||'';box.append(b,s);box.classList.add('show');if(statusTimer)clearTimeout(statusTimer);statusTimer=setTimeout(()=>box.classList.remove('show'),4000)}
@@ -3262,7 +3262,7 @@ el('thead').innerHTML='';el('tbody').innerHTML='';const hr=document.createElemen
 el('count').textContent=recordsLoadedFully?(filteredCount?'Showing '+(pageStart+1)+'–'+Math.min(pageStart+PAGE_SIZE,filteredCount)+' of '+filteredCount+' records':'0 records'):'Showing '+Math.min(records.length,PAGE_SIZE)+' records · loading remaining records…';
 renderPagination(filteredCount);
 if(!pageRows.length){if(currentPage==='Transfer Monitoring'&&transferDraftRows.length){renderTransferDraftRows(heads);return}const tr=document.createElement('tr'),td=document.createElement('td');td.colSpan=heads.length;if(recordsLoadedFully){td.className='empty';td.textContent='No records found.'}else{td.innerHTML='<div class="loading-state"><span class="loading-spinner" aria-hidden="true"></span><span>Loading records, please wait…</span></div>'}tr.appendChild(td);el('tbody').appendChild(tr);if(currentPage==='Transfer Monitoring')renderTransferDraftRows(heads);return}
-pageRows.forEach(rec=>{const tr=document.createElement('tr');heads.forEach(h=>{const td=document.createElement('td');if(h==='Action'){td.className='actioncell';if(!isFGTS&&!isJO){td.append(button('Edit','small primary',()=>openEdit(rec)),document.createTextNode(' '),button('Delete','small danger',()=>removeTransfer(rec)))}else if(isJO)td.append(button('Edit','small',()=>openEditJO(rec)),document.createTextNode(' '),button('Delete','small danger',()=>deleteRetainedRecordFromUI('J.O Register',rec)));else if(isFGTS)td.append(button('Delete','small danger',()=>deleteRetainedRecordFromUI('FGTS Monitoring',rec)))}
+pageRows.forEach(rec=>{if(currentPage==='Transfer Monitoring'&&transferInlineEditId===String(rec['Record ID']||'')){renderTransferInlineEditRow(rec,heads);return}const tr=document.createElement('tr');heads.forEach(h=>{const td=document.createElement('td');if(h==='Action'){td.className='actioncell';if(!isFGTS&&!isJO){td.append(button('Edit','small primary',()=>{transferInlineEditId=String(rec['Record ID']||'');renderTable()}),document.createTextNode(' '),button('Delete','small danger',()=>removeTransfer(rec)))}else if(isJO)td.append(button('Edit','small',()=>openEditJO(rec)),document.createTextNode(' '),button('Delete','small danger',()=>deleteRetainedRecordFromUI('J.O Register',rec)));else if(isFGTS)td.append(button('Delete','small danger',()=>deleteRetainedRecordFromUI('FGTS Monitoring',rec)))}
 else if(!isJO&&!isRework&&h==='Status'){const s=document.createElement('select');[...STATUS_OPTIONS,...(rec.Status==='Passed'?['Passed']:[])].forEach(v=>{const o=document.createElement('option');o.value=v;o.textContent=v;s.appendChild(o)});s.value=rec.Status||'Ongoing';s.className='status-select transfer-status-pill '+statusClass(rec.Status);s.onchange=()=>{if(s.value==='Passed'){alert('Passed will be set automatically only when Done Qty meets the required Qty.');s.value=rec.Status||'Ongoing';return}if(rec.Status==='Passed'&&['Ongoing','For line up'].includes(s.value)){const next=s.value;s.value='Passed';showDesignedConfirm('Change Transfer Status?','This transfer is already Passed. Changing it to '+next+' will remove all saved QC allocation details. Continue?','Yes',()=>{s.disabled=true;callServer('reopenPassedTransfer',[rec['Record ID'],next],r=>{s.disabled=false;if(!r||r.ok===false){showStatus(false,'Status update failed',r&&r.message||'Unable to change transfer status.');return}delete recordCache['Transfer Monitoring::'];showStatus(true,'Status updated',r.message||next);refreshCurrentModuleQuietly('Transfer Monitoring');refreshFgtsRecordsSilently()},err=>{s.disabled=false;showStatus(false,'Status update failed',err&&err.message||String(err))})});return}if(rec.Status==='Ongoing'&&s.value==='For line up'){s.value='Ongoing';showDesignedConfirm('Change Transfer Status?','This transfer is already Ongoing. Are you sure you want to change it to For line up?','Yes',()=>{s.disabled=true;quickStatus(rec,'For line up','',()=>{s.disabled=false},()=>{s.disabled=false;s.value='Ongoing'})});return}if(s.value==='Hold'){openHoldStatusForm(rec,s);return}quickStatus(rec,s.value,'')};td.appendChild(s)}
 else if(!isJO&&!isFGTS&&h==='Reminders'){if(rec.Reminders){const p=document.createElement('span');p.className='pill delay';p.textContent=String(rec.Reminders).replace(/^DELAYED/i,'Delayed');td.appendChild(p)}}
 else{let value=(isJO&&h==='Date Completion')?(rec['Date Served']??''):(rec[h]??'');if((isFGTS&&(h==='Classification'||h==='Category'))||(isJO&&h==='CLASSIFICATION')){value=normalizeFgtsLabel(value);const badge=document.createElement('span');badge.className='fgts-category-badge';if(h==='Classification'||h==='CLASSIFICATION'){badge.classList.add('classification-'+value.toLowerCase().replace(/[^a-z0-9]+/g,'-'));}else{badge.classList.add('category-'+value.toLowerCase().replace(/[^a-z0-9]+/g,'-'));if(value.toLowerCase()==='other'||value.toLowerCase()==='others')badge.classList.add('category-other');}badge.textContent=value;badge.title=value;td.appendChild(badge)}else{td.textContent=value}if(isJO){if(String(value)!=='')td.title=String(value);if(h==='Status'||h==='Timeliness'){td.textContent='';const p=document.createElement('span');p.className='pill';p.textContent=String(value);if(h==='Status')p.classList.add(value==='Finished'?'finished':value==='Partial'?'partial':value==='Cancelled'?'cancelled':'not-served');else p.classList.add(value==='Delayed'?'delay':value==='On Time'?'passed':'hold');p.title=String(value);td.appendChild(p)}}else if(!isFGTS&&!isRework&&h==='Status')td.className='pill '+statusClass(rec[h]);if(String(value)!=='')td.title=String(value)}tr.appendChild(td)});el('tbody').appendChild(tr)});if(currentPage==='Transfer Monitoring')renderTransferDraftRows(heads);applyMonitoringStatusColumnWidth()}
@@ -3289,6 +3289,83 @@ function addTransferDraftRow(){
  const first=el('tbody').querySelector('.transfer-draft-row input');
  if(first)first.focus();
 }
+function renderTransferInlineEditRow(rec,heads){
+ const tr=document.createElement('tr');tr.className='transfer-inline-edit-row';tr.dataset.recordId=String(rec['Record ID']||'');
+ const editable=['Date Received','Time Received','Section','Transfer No.','J.O','Item No.','Mounting','Qty','Location','Status','QC In Charge','FGTS No.','Date Finished','Category','Status Remark','Remarks'];
+ const addInput=(td,field,type)=>{
+  const input=document.createElement(field==='Remarks'||field==='Status Remark'?'textarea':'input');
+  if(input.tagName==='INPUT')input.type=type||'text';
+  input.className='transfer-inline-edit-input';input.dataset.inlineField=field;
+  input.value=String(rec[field]??'');input.title=field;
+  if(type==='number'){input.min='0.01';input.step='any'}
+  td.appendChild(input);return input;
+ };
+ heads.forEach(h=>{
+  const td=document.createElement('td');td.className='transfer-inline-edit-cell';
+  if(h==='Action'){
+   td.className='actioncell transfer-inline-edit-actions';
+   const save=button('Save','small primary',()=>saveTransferInlineEdit(rec,tr));
+   const cancel=button('Cancel','small',()=>{transferInlineEditId='';renderTable()});
+   td.append(save,document.createTextNode(' '),cancel);
+  }else if(h==='Transfer ID'){
+   td.textContent=rec['Transfer ID']||'';
+  }else if(h==='Done Qty'){
+   td.textContent=rec['Done Qty']??0;
+  }else if(h==='Reminders'){
+   td.textContent=rec.Reminders||'—';td.title=rec.Reminders||'';
+  }else if(h==='Status'){
+   const select=document.createElement('select');select.className='transfer-inline-edit-input';select.dataset.inlineField='Status';
+   [...STATUS_OPTIONS,...(rec.Status==='Passed'?['Passed']:[])].forEach(value=>{const option=document.createElement('option');option.value=value;option.textContent=value;select.appendChild(option)});
+   select.value=rec.Status||'Ongoing';td.appendChild(select);
+  }else if(editable.includes(h)){
+   const type=h==='Date Received'||h==='Date Finished'?'date':h==='Time Received'?'time':h==='Qty'?'number':'text';
+   const input=addInput(td,h,type);
+   if(['S.O','Client','Panel Name'].includes(h)){input.readOnly=true;input.classList.add('transfer-auto-field')}
+  }else{
+   td.textContent=rec[h]??'';
+  }
+  tr.appendChild(td);
+ });
+ el('tbody').appendChild(tr);
+ const jo=tr.querySelector('[data-inline-field="J.O"]'),item=tr.querySelector('[data-inline-field="Item No."]');
+ const so=tr.querySelector('[data-inline-field="S.O"]'),client=tr.querySelector('[data-inline-field="Client"]'),panel=tr.querySelector('[data-inline-field="Panel Name"]');
+ const lookupPanel=()=>{
+  if(!jo||!item||!so||!panel)return;
+  const j=jo.value.trim(),it=item.value.trim();if(!j||!it||!so.value.trim()){panel.value='';return}
+  callServer('getTransferItemDetails',[j,so.value.trim(),it],result=>{
+   const matches=result&&Array.isArray(result.matches)?result.matches:[];
+   if(matches.length===1)panel.value=matches[0].panelName||'';
+   else if(matches.length>1)showStatus(false,'Multiple item matches','Verify the Item No. before saving this row.');
+   else showStatus(false,'Item not found','No matching Panel Name was found for this J.O. and Item No.');
+  },()=>{});
+ };
+ if(jo)jo.addEventListener('change',()=>{
+  const value=jo.value.trim();so.value='';client.value='';panel.value='';
+  if(!value)return;
+  callServer('getTransferJOOptions',[value],result=>{
+   const matches=result&&Array.isArray(result.matches)?result.matches:[];
+   if(matches.length){so.value=matches[0].so||'';client.value=matches[0].client||'';lookupPanel()}
+   else showStatus(false,'J.O. not found','No matching J.O. Number was found in the J.O. Register.');
+  },()=>{});
+ });
+ if(item)item.addEventListener('change',lookupPanel);
+}
+function saveTransferInlineEdit(rec,row){
+ const payload={...rec,'Record ID':String(rec['Record ID']||'')};
+ row.querySelectorAll('[data-inline-field]').forEach(input=>{payload[input.dataset.inlineField]=String(input.value??'').trim()});
+ if(!payload['Date Received']||!payload['J.O']||!payload['Item No.']||!payload.Qty||Number(payload.Qty)<=0){
+  showStatus(false,'Check required fields','Date Received, J.O., Item No., and Qty greater than zero are required.');return;
+ }
+ const buttons=[...row.querySelectorAll('button')];buttons.forEach(button=>button.disabled=true);
+ callServer('saveRecord',['Transfer Monitoring',payload],result=>{
+  transferInlineEditId='';showStatus(true,'Transfer updated',result&&result.message||'Transfer row updated successfully.');
+  loadRecords(false,true);refreshFgtsRecordsSilently();
+ },error=>{
+  buttons.forEach(button=>button.disabled=false);
+  showStatus(false,'Unable to update transfer',error&&error.message||String(error));
+ });
+}
+
 function renderTransferDraftRows(heads){
  if(!transferDraftRows.length)return;
  const body=el('tbody');
@@ -6742,4 +6819,30 @@ button.action-icon-btn svg{width:17px!important;height:17px!important;display:bl
   color:#fff!important;
   stroke:#fff!important;
 }
+
+/* Transfer Monitoring: compact spreadsheet-style editing of existing rows. */
+#monitoringPanel table.transfer-monitoring-table .transfer-inline-edit-row td{height:auto!important;min-height:54px!important;padding:5px 4px!important;background:#f3f7ff!important;vertical-align:middle!important}
+#monitoringPanel table.transfer-monitoring-table .transfer-inline-edit-input{display:block;width:100%;min-width:74px;max-width:190px;min-height:32px;padding:5px 6px;border:1px solid #9db6d8;border-radius:5px;background:#fff;color:#142b4a;font:11px Arial,sans-serif;box-sizing:border-box}
+#monitoringPanel table.transfer-monitoring-table textarea.transfer-inline-edit-input{min-height:42px;resize:vertical}
+#monitoringPanel table.transfer-monitoring-table .transfer-inline-edit-input:focus{outline:2px solid #78a8eb;outline-offset:1px}
+#monitoringPanel table.transfer-monitoring-table .transfer-inline-edit-actions{min-width:118px!important}
+#monitoringPanel table.transfer-monitoring-table .transfer-inline-edit-actions button{margin:2px!important}
+.system-topbar{height:48px!important;min-height:48px!important;padding:1px 16px!important;gap:10px!important}
+.system-topbar-logo{height:32px!important;max-height:32px!important;width:148px!important}
+.system-brand-divider{height:27px!important}
+.system-topbar-title h1{font-size:17px!important;line-height:1.05!important}
+.system-topbar-title p{font-size:9px!important;line-height:1.1!important;margin-top:2px!important}
+.system-topbar-right{gap:9px!important}
+.system-global-search{height:31px!important}
+.system-notification-button{width:31px!important;height:31px!important}
+.system-account-trigger,.system-account-avatar{width:32px!important;height:32px!important;min-width:32px!important;max-width:32px!important;flex-basis:32px!important}
+@media(max-width:700px){
+ .system-topbar{height:auto!important;min-height:48px!important;padding:3px 8px!important}
+ .system-topbar-logo{width:112px!important;height:29px!important;max-height:29px!important}
+ .system-topbar-title h1{font-size:14px!important}
+ .system-topbar-title p{font-size:8px!important}
+ .system-global-search{height:29px!important}
+ .system-account-trigger,.system-account-avatar{width:30px!important;height:30px!important;min-width:30px!important;max-width:30px!important;flex-basis:30px!important}
+}
+
 </style>
