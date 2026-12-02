@@ -1902,7 +1902,7 @@ function validateTransferEditQuantity_(input,recordId,transferSheet) {
  if(prior+qty>original)throw new Error('Cannot save edit: total transfer Qty ('+(prior+qty)+') exceeds the original J.O Register Qty ('+original+') for this J.O. and Item No.');
 }
 function resolveTransferAutofillFields_(input){
- const normalize=value=>String(value==null?'':value).replace(/\\u00a0/g,' ').trim().replace(/\\s+/g,' ').toUpperCase();
+ const normalize=value=>String(value==null?'':value).replace(/\u00a0/g,' ').trim().replace(/\s+/g,' ').toUpperCase();
  const jo=normalize(input['J.O']),item=normalize(input['Item No.']);
  if(!jo||!item)return;
  const source=SpreadsheetApp.openById(JO_SOURCE_ID),sheet=source.getSheets().find(s=>s.getSheetId()===JO_SOURCE_GID);
@@ -2008,6 +2008,7 @@ function saveTransferRowsBatch(rows) {
  const normalize=value=>String(value==null?'':value).replace(/\u00a0/g,' ').trim().replace(/\s+/g,' ').toUpperCase();
  const sourceByJobItem=new Map();sourceRows.forEach(src=>{const key=normalize(src[0])+'|'+normalize(src[8]);if(!sourceByJobItem.has(key))sourceByJobItem.set(key,[]);sourceByJobItem.get(key).push(src)});
  rows.forEach((row,i)=>{
+  if(String(row.Status||'')==='Passed')throw new Error('A new transfer cannot be marked Passed before QC allocations are completed.');
   if(!String(row['Date Received']||'').trim())throw new Error('Date Received is required for row '+(i+1)+'.');
   if(!String(row['J.O']||'').trim())throw new Error('J.O. is required for row '+(i+1)+'.');
   if(!String(row['Item No.']||'').trim())throw new Error('Item No. is required for row '+(i+1)+'.');
