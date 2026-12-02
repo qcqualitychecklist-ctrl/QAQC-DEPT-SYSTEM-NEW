@@ -3446,7 +3446,7 @@ function renderTransferDraftRows(heads){
    tr.appendChild(td);
   });
   const anchor=draft.afterRecordId?body.querySelector('tr[data-record-id="'+CSS.escape(String(draft.afterRecordId))+'"]'):null;
-  if(anchor){let insertAfter=anchor;body.querySelectorAll('tr.transfer-draft-row').forEach(existing=>{if(existing.dataset.afterRecordId===String(draft.afterRecordId)&&existing.compareDocumentPosition(insertAfter)&Node.DOCUMENT_POSITION_PRECEDING)insertAfter=existing});insertAfter.insertAdjacentElement('afterend',tr)}else body.appendChild(tr);
+  if(anchor){let insertAfter=anchor;body.querySelectorAll('tr.transfer-draft-row').forEach(existing=>{if(existing.dataset.afterRecordId===String(draft.afterRecordId))insertAfter=existing});insertAfter.insertAdjacentElement('afterend',tr)}else body.appendChild(tr);
   if(draft.afterRecordId)tr.dataset.afterRecordId=String(draft.afterRecordId);
  });
 }
