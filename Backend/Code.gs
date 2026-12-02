@@ -1855,20 +1855,24 @@ function validateTransferBatchQuantities_(items,sh) {
 
 
 function reserveTransferIds_(count,sh) {
- const lock=LockService.getScriptLock();lock.waitLock(10000);
- try {
-  const year='2027',propertyKey='QAQC_TRANSFER_ID_SEQ_'+year,props=PropertiesService.getScriptProperties();
-  let max=Number(props.getProperty(propertyKey)||0)||0;
-  if(sh&&sh.getLastRow()>1){
-   const idx=TRANSFER_HEADERS.indexOf('Transfer ID')+1;
-   sh.getRange(2,idx,sh.getLastRow()-1,1).getDisplayValues().forEach(row=>{
-    const parts=String(row[0]||'').trim().split('-');
-    if(parts.length===3&&parts[0]==='TID'&&parts[1]===year){const seq=Number(parts[2]);if(Number.isFinite(seq))max=Math.max(max,seq);}
-   });
-  }
-  const first=max+1;props.setProperty(propertyKey,String(max+count));
+ const year='2027',propertyKey='QAQC_TRANSFER_ID_SEQ_'+year,props=PropertiesService.getScriptProperties();
+ // Existing IDs are already tracked in Script Properties after the first reservation.
+ // Only do the one-time legacy-sheet scan when the counter has not been initialized.
+ let sheetMax=Number(props.getProperty(propertyKey)||0)||0;
+ if(!sheetMax&&sh&&sh.getLastRow()>1){
+  const idx=TRANSFER_HEADERS.indexOf('Transfer ID')+1,last=sh.getLastRow();
+  sh.getRange(2,idx,last-1,1).getDisplayValues().forEach(row=>{
+   const parts=String(row[0]||'').trim().split('-');
+   if(parts.length===3&&parts[0]==='TID'&&parts[1]===year){const seq=Number(parts[2]);if(Number.isFinite(seq))sheetMax=Math.max(sheetMax,seq);}
+  });
+ }
+ const lock=LockService.getScriptLock();
+ if(!lock.tryLock(2500))throw new Error('Transfer ID counter is busy. Please retry Save All in a moment.');
+ try{
+  const current=Number(props.getProperty(propertyKey)||0)||0,max=Math.max(current,sheetMax),first=max+1;
+  props.setProperty(propertyKey,String(max+count));
   return Array.from({length:count},(_,i)=>'TID-'+year+'-'+String(first+i).padStart(2,'0'));
- } finally {lock.releaseLock();}
+ }finally{lock.releaseLock();}
 }
 
 function validateTransferEditQuantity_(input,recordId,transferSheet) {
@@ -1897,6 +1901,21 @@ function validateTransferEditQuantity_(input,recordId,transferSheet) {
  });
  if(prior+qty>original)throw new Error('Cannot save edit: total transfer Qty ('+(prior+qty)+') exceeds the original J.O Register Qty ('+original+') for this J.O. and Item No.');
 }
+function resolveTransferAutofillFields_(input){
+ const normalize=value=>String(value==null?'':value).replace(/\u00a0/g,' ').trim().replace(/\s+/g,' ').toUpperCase();
+ const jo=normalize(input['J.O']),item=normalize(input['Item No.']);
+ if(!jo||!item)return;
+ const source=SpreadsheetApp.openById(JO_SOURCE_ID),sheet=source.getSheets().find(s=>s.getSheetId()===JO_SOURCE_GID);
+ if(!sheet)throw new Error('Could not find J.O Register source sheet.');
+ const last=sheet.getLastRow();if(last<JO_SOURCE_START_ROW)throw new Error('J.O. / Item No. was not found in the J.O Register.');
+ const rows=sheet.getRange(JO_SOURCE_START_ROW,1,last-JO_SOURCE_START_ROW+1,10).getDisplayValues().filter(r=>normalize(r[0])===jo&&normalize(r[8])===item);
+ if(!rows.length)throw new Error('J.O. '+input['J.O']+' / Item '+input['Item No.']+' was not found in the J.O Register.');
+ const so=String(rows[0][1]||'').trim(),client=String(rows[0][7]||'').trim();
+ if(rows.some(r=>normalize(r[1])!==normalize(so)||normalize(r[7])!==normalize(client)))throw new Error('This J.O. and Item No. match more than one S.O./Client. Please verify the J.O Register.');
+ const panels=[...new Set(rows.map(r=>String(r[9]||'').trim()).filter(Boolean))];
+ if(panels.length>1)throw new Error('More than one Panel Name matches this J.O. and Item No. Please verify the J.O Register.');
+ input['S.O']=so;input.Client=client;input['Panel Name']=panels[0]||'';
+}
 function saveTransfer(input) {
   if(!input)throw new Error('No transfer details received.');
   const ss=SpreadsheetApp.openById(DATABASE_ID),sh=ss.getSheetByName(TRANSFER_SHEET);
@@ -1912,6 +1931,7 @@ function saveTransfer(input) {
   const qtyChanged=!!old&&Number(old[13])!==qty;
   const joChanged=!!old&&normalizeTransferKey_(input['J.O'])!==normalizeTransferKey_(old[8]);
   const itemChanged=!!old&&normalizeTransferKey_(input['Item No.'])!==normalizeTransferKey_(old[11]);
+  if(old&&(joChanged||itemChanged))resolveTransferAutofillFields_(input);
   if(old&&(qtyChanged||joChanged||itemChanged))validateTransferEditQuantity_(input,id,sh);
   if(old&&(joChanged||itemChanged)){
     const headers=sh.getRange(1,1,1,sh.getLastColumn()).getDisplayValues()[0].map(String),joCol=headers.indexOf('J.O'),itemCol=headers.indexOf('Item No.'),idCol=headers.indexOf('Record ID'),parentCol=headers.indexOf('Remaining For Record ID');
@@ -1988,6 +2008,7 @@ function saveTransferRowsBatch(rows) {
  const normalize=value=>String(value==null?'':value).replace(/\u00a0/g,' ').trim().replace(/\s+/g,' ').toUpperCase();
  const sourceByJobItem=new Map();sourceRows.forEach(src=>{const key=normalize(src[0])+'|'+normalize(src[8]);if(!sourceByJobItem.has(key))sourceByJobItem.set(key,[]);sourceByJobItem.get(key).push(src)});
  rows.forEach((row,i)=>{
+  if(String(row.Status||'')==='Passed')throw new Error('A new transfer cannot be marked Passed before QC allocations are completed.');
   if(!String(row['Date Received']||'').trim())throw new Error('Date Received is required for row '+(i+1)+'.');
   if(!String(row['J.O']||'').trim())throw new Error('J.O. is required for row '+(i+1)+'.');
   if(!String(row['Item No.']||'').trim())throw new Error('Item No. is required for row '+(i+1)+'.');
@@ -2001,13 +2022,25 @@ function saveTransferRowsBatch(rows) {
   if(panels.length>1)throw new Error('Row '+(i+1)+': more than one Panel Name matches this J.O. and Item No. Please verify the J.O Register.');
   row['S.O']=so;row.Client=client;row['Panel Name']=panels[0]||'';
  });
- // Existing split/remaining rows are intentionally included: parent Qty represents
- // completed quantity and child Qty represents the outstanding balance, so their sum
- // preserves the original transfer quantity without double-counting the family.
- validateTransferBatchQuantities_(rows,sh);
+ // Validate against the source rows and existing transfer rows already indexed
+ // for this request. Avoid the second full J.O source read in the old validator.
+ const pendingByKey=new Map();
+ rows.forEach((row,i)=>{const key=normalize(row['J.O'])+'|'+normalize(row['Item No.']);pendingByKey.set(key,(pendingByKey.get(key)||0)+(Number(row.Qty)||0));});
+ const transferLast=sh.getLastRow(),priorByKey=new Map();
+ if(transferLast>1){
+  const existing=sh.getRange(2,1,transferLast-1,TRANSFER_HEADERS.length).getDisplayValues();
+  const joIx=TRANSFER_HEADERS.indexOf('J.O'),itemIx=TRANSFER_HEADERS.indexOf('Item No.'),qtyIx=TRANSFER_HEADERS.indexOf('Qty');
+  existing.forEach(r=>{const key=normalize(r[joIx])+'|'+normalize(r[itemIx]);if(key!=='|')priorByKey.set(key,(priorByKey.get(key)||0)+(Number(String(r[qtyIx]||'').replace(/,/g,''))||0));});
+ }
+ pendingByKey.forEach((pending,key)=>{
+  const matches=sourceByJobItem.get(key)||[],original=matches.reduce((sum,src)=>sum+(Number(String(src[3]||'').replace(/,/g,''))||0),0);
+  if(!original)throw new Error('J.O. / Item '+key.replace('|',' / ')+' was not found in the J.O Register.');
+  const total=(priorByKey.get(key)||0)+pending;
+  if(total>original)throw new Error('Cannot save: total transfer Qty ('+total+') exceeds the original J.O Register Qty ('+original+') for this J.O. and Item No.');
+ });
  const now=new Date(),ids=reserveTransferIds_(rows.length,sh),out=rows.map((row,i)=>{
   const recordId=Utilities.getUuid(),qty=Number(row.Qty)||0;
-  const input=Object.assign({},row,{'Record ID':recordId,'Created At':now,'Updated At':now,'Transfer ID':ids[i],'Status':'Ongoing','Done Qty':0,'Remaining Qty':qty,'QC In Charge':'','FGTS No.':'','Date Finished':'','Reminders':'','Allocation Pool Qty':qty,'Remaining For Record ID':''});
+  const input=Object.assign({},row,{'Record ID':recordId,'Created At':now,'Updated At':now,'Transfer ID':ids[i],'Status':String(row.Status||''),'Done Qty':0,'Remaining Qty':qty,'QC In Charge':'','FGTS No.':'','Date Finished':'','Reminders':'','Allocation Pool Qty':qty,'Remaining For Record ID':''});
   return TRANSFER_HEADERS.map(header=>input[header]??'');
  });
  sh.getRange(sh.getLastRow()+1,1,out.length,TRANSFER_HEADERS.length).setValues(out);
@@ -2209,24 +2242,27 @@ function deleteAllocation(recordId,allocationId) {
 
 function updateTransferStatusFast(recordId,nextStatus,remark){
  const id=String(recordId||'').trim(),status=String(nextStatus||'').trim();
- if(!id||!['Ongoing','For line up','Hold'].includes(status))throw new Error('A valid transfer and status are required.');
- const lock=LockService.getScriptLock();lock.waitLock(5000);
- try{
-  const ss=SpreadsheetApp.openById(DATABASE_ID),sh=ss.getSheetByName(TRANSFER_SHEET);
-  if(!sh||sh.getLastRow()<2)throw new Error('Transfer record not found.');
-  const headers=sh.getRange(1,1,1,sh.getLastColumn()).getDisplayValues()[0].map(v=>String(v||'').trim()),ix=name=>headers.indexOf(name);
-  const idCol=ix('Record ID'),statusCol=ix('Status'),remarkCol=ix('Status Remark'),updatedCol=ix('Updated At');
-  if(idCol<0||statusCol<0)throw new Error('Transfer status columns are missing.');
-  const match=sh.getRange(2,idCol+1,sh.getLastRow()-1,1).createTextFinder(id).matchEntireCell(true).findNext();
-  if(!match)throw new Error('Transfer record not found. Refresh and try again.');
-  const row=match.getRow(),current=String(sh.getRange(row,statusCol+1).getDisplayValue()||'');
-  if(current==='Passed')throw new Error('A Passed transfer must be reopened through the allocation confirmation.');
-  sh.getRange(row,statusCol+1).setValue(status);
-  if(remarkCol>=0)sh.getRange(row,remarkCol+1).setValue(String(remark||''));
-  if(updatedCol>=0)sh.getRange(row,updatedCol+1).setValue(new Date());
-  invalidateModuleCache_('Transfer Monitoring');
-  return {ok:true,recordId:id,status:status,message:'Status updated.'};
- }finally{lock.releaseLock();}
+ if(!id||!['Ongoing','For line up','Hold','Passed'].includes(status))throw new Error('A valid transfer and status are required.');
+ // This endpoint writes only one record's status fields. Avoid the project-wide
+ // ScriptLock so quick status changes do not queue behind unrelated workflows.
+ const ss=SpreadsheetApp.openById(DATABASE_ID),sh=ss.getSheetByName(TRANSFER_SHEET);
+ if(!sh||sh.getLastRow()<2)throw new Error('Transfer record not found.');
+ const headers=sh.getRange(1,1,1,sh.getLastColumn()).getDisplayValues()[0].map(v=>String(v||'').trim()),ix=name=>headers.indexOf(name);
+ const idCol=ix('Record ID'),statusCol=ix('Status'),remarkCol=ix('Status Remark'),updatedCol=ix('Updated At'),qtyCol=ix('Qty'),doneCol=ix('Done Qty');
+ if(idCol<0||statusCol<0)throw new Error('Transfer status columns are missing.');
+ const match=sh.getRange(2,idCol+1,sh.getLastRow()-1,1).createTextFinder(id).matchEntireCell(true).findNext();
+ if(!match)throw new Error('Transfer record not found. Refresh and try again.');
+ const row=match.getRow(),current=String(sh.getRange(row,statusCol+1).getDisplayValue()||'');
+ if(current==='Passed'&&status!=='Passed')throw new Error('A Passed transfer must be reopened through the allocation confirmation.');
+ if(status==='Passed'){
+  const qty=qtyCol>=0?Number(sh.getRange(row,qtyCol+1).getValue())||0:0,done=doneCol>=0?Number(sh.getRange(row,doneCol+1).getValue())||0:0;
+  if(qty<=0||done<qty)throw new Error('Passed is available only when Done Qty meets the required transfer Qty.');
+ }
+ sh.getRange(row,statusCol+1).setValue(status);
+ if(remarkCol>=0)sh.getRange(row,remarkCol+1).setValue(String(remark||''));
+ if(updatedCol>=0)sh.getRange(row,updatedCol+1).setValue(new Date());
+ invalidateModuleCache_('Transfer Monitoring');
+ return {ok:true,recordId:id,status:status,message:'Status updated.'};
 }
 
 function reopenPassedTransfer(recordId,nextStatus){
