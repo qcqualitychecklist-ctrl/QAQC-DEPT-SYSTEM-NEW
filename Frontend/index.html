@@ -3482,7 +3482,7 @@ function saveTransferDraftRows(){
   if(!result||result.ok!==true){showStatus(false,'Save not confirmed','The server did not confirm that the transfer rows were saved. Your draft rows are still here.');return}
   const saved=new Set(snapshotKeys);transferDraftRows=transferDraftRows.filter(d=>!saved.has(d.key));
   showStatus(true,'Transfers saved',result.message||('Saved '+payload.length+' transfer row(s).'));
-  loadRecords(false,true);refreshFgtsRecordsSilently();
+  refreshCurrentModuleQuietly('Transfer Monitoring');
  }).withFailureHandler(err=>{
   finish();
   showStatus(false,'Unable to save transfer rows',err&&err.message?err.message:String(err)+' — your draft rows were kept. Please correct the issue and try again.');
