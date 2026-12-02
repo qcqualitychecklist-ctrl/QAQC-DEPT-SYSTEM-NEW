@@ -1856,10 +1856,10 @@ function validateTransferBatchQuantities_(items,sh) {
 
 function reserveTransferIds_(count,sh) {
  const year='2027',propertyKey='QAQC_TRANSFER_ID_SEQ_'+year,props=PropertiesService.getScriptProperties();
- // Scan existing IDs before taking the global script lock. The lock now protects
- // only the short property increment, not a potentially large spreadsheet read.
- let sheetMax=0;
- if(sh&&sh.getLastRow()>1){
+ // Existing IDs are already tracked in Script Properties after the first reservation.
+ // Only do the one-time legacy-sheet scan when the counter has not been initialized.
+ let sheetMax=Number(props.getProperty(propertyKey)||0)||0;
+ if(!sheetMax&&sh&&sh.getLastRow()>1){
   const idx=TRANSFER_HEADERS.indexOf('Transfer ID')+1,last=sh.getLastRow();
   sh.getRange(2,idx,last-1,1).getDisplayValues().forEach(row=>{
    const parts=String(row[0]||'').trim().split('-');
