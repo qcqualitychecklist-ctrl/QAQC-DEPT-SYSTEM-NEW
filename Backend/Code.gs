@@ -1897,6 +1897,21 @@ function validateTransferEditQuantity_(input,recordId,transferSheet) {
  });
  if(prior+qty>original)throw new Error('Cannot save edit: total transfer Qty ('+(prior+qty)+') exceeds the original J.O Register Qty ('+original+') for this J.O. and Item No.');
 }
+function updateTransferStatusFast(recordId,status,remark){
+ const ss=SpreadsheetApp.openById(DATABASE_ID),sh=ss.getSheetByName(TRANSFER_SHEET);
+ if(!sh)throw new Error('Transfer database not found.');
+ const last=sh.getLastRow();if(last<2)throw new Error('Transfer record not found.');
+ const match=sh.getRange(2,1,last-1,1).createTextFinder(String(recordId)).matchEntireCell(true).findNext();
+ if(!match)throw new Error('Transfer record not found.');
+ const headers=sh.getRange(1,1,1,sh.getLastColumn()).getDisplayValues()[0].map(String);
+ const statusCol=headers.indexOf('Status')+1,remarkCol=headers.indexOf('Status Remark')+1,updatedCol=headers.indexOf('Updated At')+1;
+ if(status==='Passed')throw new Error('Passed is set automatically when Done Qty meets Qty.');
+ sh.getRange(match.getRow(),statusCol).setValue(status);
+ if(remarkCol>0&&remark!==undefined)sh.getRange(match.getRow(),remarkCol).setValue(remark);
+ if(updatedCol>0)sh.getRange(match.getRow(),updatedCol).setValue(new Date());
+ invalidateModuleCache_('Transfer Monitoring');return {ok:true,message:'Status updated.'};
+}
+
 function saveTransfer(input) {
   if(!input)throw new Error('No transfer details received.');
   const ss=SpreadsheetApp.openById(DATABASE_ID),sh=ss.getSheetByName(TRANSFER_SHEET);
