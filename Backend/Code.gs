@@ -1908,17 +1908,22 @@ function saveTransfer(input) {
   if(!isFinite(qty)||qty<=0)throw new Error('Qty must be greater than zero.');
   if(old)input.Qty=qty;
   const recordId=id||Utilities.getUuid(),transferId=old?String(old[3]):reserveTransferIds_(1,sh)[0];
-  if(old){
-    validateTransferEditQuantity_(input,id,sh);
+  const normalizeTransferKey_=v=>String(v||'').trim().replace(/\s+/g,' ').toUpperCase();
+  const qtyChanged=!!old&&Number(old[13])!==qty;
+  const joChanged=!!old&&normalizeTransferKey_(input['J.O'])!==normalizeTransferKey_(old[8]);
+  const itemChanged=!!old&&normalizeTransferKey_(input['Item No.'])!==normalizeTransferKey_(old[11]);
+  if(old&&(qtyChanged||joChanged||itemChanged))validateTransferEditQuantity_(input,id,sh);
+  if(old&&(joChanged||itemChanged)){
     const headers=sh.getRange(1,1,1,sh.getLastColumn()).getDisplayValues()[0].map(String),joCol=headers.indexOf('J.O'),itemCol=headers.indexOf('Item No.'),idCol=headers.indexOf('Record ID'),parentCol=headers.indexOf('Remaining For Record ID');
-    const norm=v=>String(v||'').trim().replace(/\s+/g,' ').toUpperCase(),newJO=norm(input['J.O']),newItem=norm(input['Item No.']);
+    const newJO=normalizeTransferKey_(input['J.O']),newItem=normalizeTransferKey_(input['Item No.']);
     const all=sh.getDataRange().getValues(),family=new Set([id]);
     const parentId=parentCol>=0?String(old[parentCol]||''):'';if(parentId)family.add(parentId);
     for(let i=1;i<all.length;i++)if(String(all[i][parentCol]||'')===id)family.add(String(all[i][idCol]));
-    if(newJO&&newItem)for(let i=1;i<all.length;i++)if(!family.has(String(all[i][idCol]))&&!family.has(String(all[i][parentCol]||''))&&norm(all[i][joCol])===newJO&&norm(all[i][itemCol])===newItem)throw new Error('This J.O. and Item No. already exist in another transfer record.');
+    if(newJO&&newItem)for(let i=1;i<all.length;i++)if(!family.has(String(all[i][idCol]))&&!family.has(String(all[i][parentCol]||''))&&normalizeTransferKey_(all[i][joCol])===newJO&&normalizeTransferKey_(all[i][itemCol])===newItem)throw new Error('This J.O. and Item No. already exist in another transfer record.');
   }
-  const linkedAllocations=old?getAllocationRows_(id):[];
-  const alreadyAllocated=linkedAllocations.reduce((sum,a)=>sum+(Number(a[4])||0),0);
+  const needsAllocationRead=!!old&&(qtyChanged||String(input.Status||'')==='Passed');
+  const linkedAllocations=needsAllocationRead?getAllocationRows_(id):[];
+  const alreadyAllocated=needsAllocationRead?linkedAllocations.reduce((sum,a)=>sum+(Number(a[4])||0),0):(old?Number(old[16])||0:0);
   if(alreadyAllocated>qty)throw new Error('The new transfer Qty cannot be less than the already allocated quantity ('+alreadyAllocated+').');
   if(String(input.Status||'')==='Passed'&&alreadyAllocated<qty)throw new Error('Status cannot be Passed until Done Qty meets the required Qty.');
   const inputObj=Object.assign({},input,{'Transfer ID':transferId,'Done Qty':alreadyAllocated,'Remaining Qty':qty-alreadyAllocated,'QC In Charge':Object.prototype.hasOwnProperty.call(input,'QC In Charge')?input['QC In Charge']:(old?old[18]:[...new Set(linkedAllocations.map(a=>String(a[2]||'').trim()).filter(Boolean))].join(', ')),'FGTS No.':Object.prototype.hasOwnProperty.call(input,'FGTS No.')?input['FGTS No.']:(old?old[19]:[...new Set(linkedAllocations.map(a=>String(a[3]||'').trim()).filter(Boolean))].join(', ')),'Date Finished':Object.prototype.hasOwnProperty.call(input,'Date Finished')?input['Date Finished']:(old?old[20]:latestFinishedDate_(linkedAllocations)),'Category':Object.prototype.hasOwnProperty.call(input,'Category')?input.Category:(old?old[TRANSFER_HEADERS.indexOf('Category')]:''),'Status Remark':Object.prototype.hasOwnProperty.call(input,'Status Remark')?input['Status Remark']:(old?old[21]:''),'Remarks':Object.prototype.hasOwnProperty.call(input,'Remarks')?input['Remarks']:(old?old[22]:''),'Reminders':Object.prototype.hasOwnProperty.call(input,'Reminders')?input.Reminders:(old?old[23]:''),'Allocation Pool Qty':qty,'Remaining For Record ID':old?String(old[TRANSFER_HEADERS.indexOf('Remaining For Record ID')]||''):''});
@@ -2003,7 +2008,7 @@ function saveTransferRowsBatch(rows) {
   return TRANSFER_HEADERS.map(header=>input[header]??'');
  });
  sh.getRange(sh.getLastRow()+1,1,out.length,TRANSFER_HEADERS.length).setValues(out);
- syncFGTSTransferAllocations_();
+ // New rows have no QC allocations yet, so the FGTS allocation projection does not need a full rebuild.
  invalidateModuleCache_('Transfer Monitoring','J.O Register','FGTS Monitoring');
  return {ok:true,count:out.length,message:'Saved '+out.length+' transfer row(s). Each row received a unique Transfer ID.'};
 }
