@@ -1719,10 +1719,10 @@ body.transfer-monitoring-active main>.intro{position:relative;top:auto;z-index:1
 body.transfer-monitoring-active main>.intro h2{margin:0 0 5px;color:#142b4a!important;font-size:27px;font-weight:800;line-height:1.15}
 body.transfer-monitoring-active main>.intro #pageDescription{display:block!important;margin:0;color:#142b4a!important;font-size:15px;line-height:1.35}
 body.transfer-monitoring-active #monitoringPanel{padding:0;background:#fff;border:0;border-radius:0;box-shadow:none}
-body.transfer-monitoring-active #dashboardCards.transfer-dashboard{grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:10px;margin:0 0 14px}
-body.transfer-monitoring-active #dashboardCards.transfer-dashboard .dash-card{min-height:82px;padding:14px 16px;border:1px solid #dce3eb;border-radius:10px;background:#fff;box-shadow:0 1px 3px #142b4a0b}
-body.transfer-monitoring-active #dashboardCards.transfer-dashboard .dash-label{font-size:15px;color:#142b4a;font-weight:700}
-body.transfer-monitoring-active #dashboardCards.transfer-dashboard .dash-value{font-size:31px;line-height:1.15;margin-top:5px;font-weight:800}
+body.transfer-monitoring-active .dashboard-cards.transfer-dashboard{grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:10px;margin:0 0 14px}
+body.transfer-monitoring-active .dashboard-cards.transfer-dashboard .dash-card{min-height:82px;padding:14px 16px;border:1px solid #dce3eb;border-radius:10px;background:#fff;box-shadow:0 1px 3px #142b4a0b}
+body.transfer-monitoring-active .dashboard-cards.transfer-dashboard .dash-label{font-size:15px;color:#142b4a;font-weight:700}
+body.transfer-monitoring-active .dashboard-cards.transfer-dashboard .dash-value{font-size:31px;line-height:1.15;margin-top:5px;font-weight:800}
 body.transfer-monitoring-active #recordFilters{grid-template-columns:repeat(4,minmax(150px,1fr)) auto;gap:10px;align-items:end;margin:0 0 10px;padding:12px 10px;border:1px solid #e2e8f0;border-radius:9px;background:#fff}
 body.transfer-monitoring-active #recordFilters .field label{font-size:13px;color:#142b4a;margin-bottom:5px}
 body.transfer-monitoring-active #recordFilters input,body.transfer-monitoring-active #recordFilters select{height:38px;padding:7px 10px;border:1px solid #cbd5e1;border-radius:7px;font-size:13px}
@@ -1744,14 +1744,14 @@ body.transfer-monitoring-active #monitoringPanel table.transfer-monitoring-table
 body.transfer-monitoring-active #monitoringPanel table.transfer-monitoring-table .transfer-draft-actions button{width:30px;height:30px;min-width:30px;padding:0;border-radius:50%;font-size:18px;line-height:1;background:#dc2626;color:#fff;border-color:#dc2626}
 body.transfer-monitoring-active #monitoringPanel .hint{margin-top:12px;padding:12px;border:1px solid #e2e8f0;border-radius:9px;background:#fff;color:#17345c;font-size:12px;font-weight:600}
 @media(max-width:900px){
- body.transfer-monitoring-active #dashboardCards.transfer-dashboard{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+ body.transfer-monitoring-active .dashboard-cards.transfer-dashboard{grid-template-columns:repeat(3,minmax(0,1fr))!important}
  body.transfer-monitoring-active #recordFilters{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 @media(max-width:600px){
  body.transfer-monitoring-active main{padding:12px 8px}
  body.transfer-monitoring-active main>.intro h2{font-size:21px}
  body.transfer-monitoring-active main>.intro #pageDescription{font-size:12px}
- body.transfer-monitoring-active #dashboardCards.transfer-dashboard{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ body.transfer-monitoring-active .dashboard-cards.transfer-dashboard{grid-template-columns:repeat(2,minmax(0,1fr))!important}
  body.transfer-monitoring-active #recordFilters{grid-template-columns:1fr}
  body.transfer-monitoring-active #monitoringPanel>.toolbar{justify-content:flex-start;flex-wrap:wrap}
 }
