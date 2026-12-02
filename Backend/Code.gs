@@ -1946,7 +1946,9 @@ function saveTransfer(input) {
   }
   syncRemainingTransferRow_(recordId);
   if(!old){const last=sh.getLastRow();sh.getRange(last,TRANSFER_HEADERS.indexOf('Allocation Pool Qty')+1).setValue(qty);}
-  syncFGTSTransferAllocations_();
+  const allocationRelevant=['J.O','S.O','Client','Item No.','Panel Name','Qty','Status'];
+  const needsAllocationSync=!old||allocationRelevant.some(name=>String(old[TRANSFER_HEADERS.indexOf(name)]??'')!==String(inputObj[name]??''));
+  if(needsAllocationSync)syncFGTSTransferAllocations_();
   invalidateModuleCache_('Transfer Monitoring','J.O Register','FGTS Monitoring');
   return {ok:true,recordId:recordId,transferId:transferId,message:row>0?'Transfer updated.':'Transfer saved.'};
 }
