@@ -3291,7 +3291,7 @@ function addTransferDraftRow(){
 }
 function renderTransferInlineEditRow(rec,heads){
  const tr=document.createElement('tr');tr.className='transfer-inline-edit-row';tr.dataset.recordId=String(rec['Record ID']||'');
- const editable=['Date Received','Time Received','Section','Transfer No.','J.O','Item No.','Qty','Location','Status','QC In Charge','FGTS No.','Date Finished','Category','Status Remark','Remarks'];
+ const editable=['Date Received','Time Received','Section','Transfer No.','J.O','Item No.','Mounting','Qty','Location','Status','QC In Charge','FGTS No.','Date Finished','Category','Status Remark','Remarks'];
  const addInput=(td,field,type)=>{
   const input=document.createElement(field==='Remarks'||field==='Status Remark'?'textarea':'input');
   if(input.tagName==='INPUT')input.type=type||'text';
