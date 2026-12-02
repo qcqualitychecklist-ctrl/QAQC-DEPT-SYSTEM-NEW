@@ -3413,7 +3413,7 @@ function renderTransferDraftRows(heads){
    if(h==='Transfer ID'||h==='Ref. No.'){const s=document.createElement('span');s.className='transfer-draft-auto';s.textContent='AUTO';s.title='Generated automatically when saved';td.appendChild(s)}
    else if(h==='Date Received')addInput(h,'date','Date', {required:true});
    else if(h==='Time Received')addInput(h,'time','Time');
-   else if(h==='Section')addInput(h,'text','Section');
+   else if(h==='Section'){const select=createTransferFieldSelect(h,'',true);select.className+=' transfer-draft-input';select.dataset.field=h;select.addEventListener('change',()=>{draft.values[h]=select.value});td.appendChild(select)}
    else if(h==='Transfer No.')addInput(h,'text','Transfer No.');
    else if(h==='J.O'){
     const input=addInput(h,'text','J.O', {required:true,onInput:()=>{
