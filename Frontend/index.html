@@ -3029,13 +3029,20 @@ function renderTransferDraftRows(heads){
    else if(h==='Section')addInput(h,'text','Section');
    else if(h==='Transfer No.')addInput(h,'text','Transfer No.');
    else if(h==='J.O'){
-    const input=addInput(h,'text','J.O', {required:true});
+    const input=addInput(h,'text','J.O', {required:true,onInput:()=>{
+     draft._joRequest=(draft._joRequest||0)+1;draft._itemRequest=(draft._itemRequest||0)+1;
+     draft.values['S.O']='';draft.values.Client='';draft.values['Panel Name']='';
+     ['S.O','Client','Panel Name'].forEach(field=>{const target=tr.querySelector('[data-field="'+field+'"]');if(target)target.value=''});
+    }});
     const lookup=()=>lookupTransferDraftJO(draft,tr,input);
     input.addEventListener('change',lookup);input.addEventListener('blur',lookup);
    }
    else if(h==='S.O'||h==='Client'||h==='Panel Name')addInput(h,'text','Auto-filled',{readonly:true});
    else if(h==='Item No.'){
-    const input=addInput(h,'text','Item No.',{required:true});
+    const input=addInput(h,'text','Item No.',{required:true,onInput:()=>{
+     draft._itemRequest=(draft._itemRequest||0)+1;draft.values['Panel Name']='';
+     const panel=tr.querySelector('[data-field="Panel Name"]');if(panel)panel.value='';
+    }});
     const lookup=()=>lookupTransferDraftItem(draft,tr);
     input.addEventListener('change',lookup);input.addEventListener('blur',lookup);
    }
