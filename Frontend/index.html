@@ -3009,7 +3009,7 @@ function renderTransferDraftRows(heads){
  if(!transferDraftRows.length)return;
  const body=el('tbody');
  transferDraftRows.forEach(draft=>{
-  const tr=document.createElement('tr');tr.className='transfer-draft-row';
+  const tr=document.createElement('tr');tr.className='transfer-draft-row';tr.dataset.draftKey=draft.key;
   heads.forEach(h=>{
    const td=document.createElement('td');td.className='transfer-draft-cell';
    const addInput=(field,type,placeholder,opts={})=>{
@@ -3055,42 +3055,59 @@ function renderTransferDraftRows(heads){
  });
 }
 function lookupTransferDraftJO(draft,row,input){
- const jo=input.value.trim();if(!jo){draft.values['S.O']='';draft.values.Client='';const so=row.querySelector('[data-field="S.O"]'),client=row.querySelector('[data-field="Client"]');if(so)so.value='';if(client)client.value='';return}
+ const jo=input.value.trim(),token=(draft._joRequest||0)+1;draft._joRequest=token;
+ draft._itemRequest=(draft._itemRequest||0)+1;
+ draft.values['J.O']=jo;draft.values['S.O']='';draft.values.Client='';draft.values['Panel Name']='';
+ const so=row.querySelector('[data-field="S.O"]'),client=row.querySelector('[data-field="Client"]'),panel=row.querySelector('[data-field="Panel Name"]');
+ if(so)so.value='';if(client)client.value='';if(panel)panel.value='';
+ if(!jo)return;
  callServer('getTransferJOOptions',[jo],r=>{
+  if(draft._joRequest!==token||String(row.querySelector('[data-field="J.O"]')?.value||'').trim()!==jo)return;
   const matches=r&&Array.isArray(r.matches)?r.matches:[];
   if(!matches.length){showStatus(false,'J.O. not found','No matching J.O. Number was found in the J.O. Register.');return}
   draft.values['S.O']=matches[0].so||'';draft.values.Client=matches[0].client||'';
-  const so=row.querySelector('[data-field="S.O"]'),client=row.querySelector('[data-field="Client"]');
   if(so)so.value=draft.values['S.O'];if(client)client.value=draft.values.Client;
   lookupTransferDraftItem(draft,row);
  });
 }
 function lookupTransferDraftItem(draft,row){
- const jo=String(draft.values['J.O']||row.querySelector('[data-field="J.O"]')?.value||'').trim();
- const so=String(draft.values['S.O']||row.querySelector('[data-field="S.O"]')?.value||'').trim();
- const item=String(draft.values['Item No.']||row.querySelector('[data-field="Item No."]')?.value||'').trim();
+ const jo=String(row.querySelector('[data-field="J.O"]')?.value||'').trim();
+ const so=String(row.querySelector('[data-field="S.O"]')?.value||'').trim();
+ const item=String(row.querySelector('[data-field="Item No."]')?.value||'').trim();
+ const token=(draft._itemRequest||0)+1;draft._itemRequest=token;
+ draft.values['Item No.']=item;draft.values['Panel Name']='';
+ const panel=row.querySelector('[data-field="Panel Name"]');if(panel)panel.value='';
  if(!jo||!so||!item)return;
+ const requestKey=[jo,so,item].join('|').toUpperCase();
  callServer('getTransferItemDetails',[jo,so,item],r=>{
+  const currentKey=[row.querySelector('[data-field="J.O"]')?.value||'',row.querySelector('[data-field="S.O"]')?.value||'',row.querySelector('[data-field="Item No."]')?.value||''].map(v=>String(v).trim()).join('|').toUpperCase();
+  if(draft._itemRequest!==token||currentKey!==requestKey)return;
   const matches=r&&Array.isArray(r.matches)?r.matches:[];
-  if(matches.length===1){draft.values['Panel Name']=matches[0].panelName||'';const panel=row.querySelector('[data-field="Panel Name"]');if(panel)panel.value=draft.values['Panel Name']}
-  else if(matches.length>1)showStatus(false,'Multiple item matches','More than one matching Item No. was found. Verify the Panel Name.');
+  if(matches.length===1){draft.values['Panel Name']=matches[0].panelName||'';if(panel)panel.value=draft.values['Panel Name']}
+  else if(matches.length>1)showStatus(false,'Multiple item matches','More than one matching Panel Name was found. Verify the J.O. Register.');
+  else showStatus(false,'Item not found','No matching Panel Name was found for this J.O. and Item No.');
  });
 }
 function saveTransferDraftRows(){
  if(!transferDraftRows.length){showStatus(false,'No new rows','Click Add Row before saving.');return}
- const rows=[...el('tbody').querySelectorAll('.transfer-draft-row')];
- const payload=transferDraftRows.map((draft,i)=>{
-  const row=rows[i],values={...draft.values};
-  row.querySelectorAll('[data-field]').forEach(input=>values[input.dataset.field]=input.value.trim());
+ const btn=el('saveTransferRowsBtn');if(btn.disabled)return;
+ const drafts=[...transferDraftRows],snapshotKeys=drafts.map(d=>d.key);
+ const rowByKey=new Map([...el('tbody').querySelectorAll('.transfer-draft-row')].map(row=>[row.dataset.draftKey,row]));
+ const payload=drafts.map(draft=>{
+  const row=rowByKey.get(draft.key),values={...draft.values};
+  if(row)row.querySelectorAll('[data-field]').forEach(input=>values[input.dataset.field]=input.value.trim());
   return values;
  });
  for(let i=0;i<payload.length;i++){
   const r=payload[i];
   if(!r['Date Received']||!r['J.O']||!r['Item No.']||!r.Qty||Number(r.Qty)<=0){showStatus(false,'Check required fields','Date Received, J.O., Item No., and Qty are required for each new row.');return}
  }
- const btn=el('saveTransferRowsBtn');btn.disabled=true;btn.textContent='Saving...';
+ btn.disabled=true;btn.textContent='Saving...';
  google.script.run.withSuccessHandler(result=>{
-  btn.disabled=false;btn.textContent='Save All';transferDraftRows=[];showStatus(true,'Transfers saved',result.message||'New transfer rows saved.');loadRecords(false,true);refreshFgtsRecordsSilently();
+  btn.disabled=false;btn.textContent='Save All';
+  const saved=new Set(snapshotKeys);transferDraftRows=transferDraftRows.filter(d=>!saved.has(d.key));
+  showStatus(true,'Transfers saved',result.message||'New transfer rows saved.');
+  loadRecords(false,true);refreshFgtsRecordsSilently();
  }).withFailureHandler(err=>{
   btn.disabled=false;btn.textContent='Save All';showStatus(false,'Unable to save transfer rows',err&&err.message?err.message:String(err));
  }).saveTransferRowsBatch(payload);
