@@ -1756,6 +1756,55 @@ body.transfer-monitoring-active #monitoringPanel .hint{margin-top:12px;padding:1
  body.transfer-monitoring-active #monitoringPanel>.toolbar{justify-content:flex-start;flex-wrap:wrap}
 }
 
+
+/* Global top bar — match the supplied GEMCOR / QAQC reference header. */
+.system-topbar{
+ min-height:89px!important;height:89px!important;box-sizing:border-box;
+ padding:8px 22px!important;gap:20px!important;
+ background:#09264b!important;border-bottom:0!important;
+ box-shadow:none!important
+}
+.system-topbar-brand{gap:18px!important;align-items:center!important}
+.system-topbar-logo{width:205px!important;height:58px!important;max-height:58px!important;object-fit:contain!important;object-position:left center!important}
+.system-brand-divider{height:52px!important;width:2px!important;background:#e6edf7!important;opacity:.9!important}
+.system-topbar-title h1{font-size:23px!important;line-height:1.15!important;letter-spacing:.1px!important;color:#fff!important}
+.system-topbar-title p{font-size:13px!important;line-height:1.2!important;margin-top:4px!important;color:#e1eaf5!important}
+.system-topbar-right{gap:28px!important;align-items:center!important}
+.system-global-search{width:clamp(300px,28vw,460px)!important;height:50px!important;padding:0 16px!important;border:1px solid #d9e2ef!important;border-radius:12px!important;background:#fff!important;box-shadow:none!important}
+.system-global-search>span{font-size:0!important;width:20px;height:20px;flex:0 0 20px;position:relative}
+.system-global-search>span:before{content:"";position:absolute;width:11px;height:11px;border:2px solid #123d78;border-radius:50%;left:1px;top:1px}
+.system-global-search>span:after{content:"";position:absolute;width:7px;height:2px;background:#123d78;transform:rotate(48deg);left:12px;top:14px;border-radius:2px}
+.system-global-search input{font-size:15px!important;color:#18365e!important}
+.system-global-search input::placeholder{color:#7b8798!important}
+.system-notification-button{width:48px!important;height:48px!important;border-radius:50%!important;color:#fff!important;background:transparent!important;position:relative}
+.system-notification-button svg{width:34px!important;height:34px!important;stroke-width:1.8!important}
+.system-notification-button:hover{background:#ffffff18!important}
+.system-notification-button:after{content:"";position:absolute;right:3px;top:2px;width:10px;height:10px;border-radius:50%;background:#ef3038;border:2px solid #09264b;box-sizing:content-box}
+.system-notification-panel{color:#142b4a!important}
+.system-account-trigger{width:54px!important;height:54px!important;min-width:54px!important;max-width:54px!important;flex:0 0 54px!important;border:0!important;background:#08a84f!important;color:#fff!important;box-shadow:none!important}
+.system-account-trigger:hover{background:#079447!important}
+.system-account-avatar{width:54px!important;height:54px!important;flex:0 0 54px!important;background:transparent!important;color:#fff!important;font-size:19px!important;font-weight:800!important;letter-spacing:.2px}
+.system-account-avatar svg{display:none!important}
+.system-account-avatar:after{content:"QC"}
+@media(max-width:850px){
+ .system-topbar{height:auto!important;min-height:76px!important;padding:8px 12px!important;gap:10px!important}
+ .system-topbar-logo{width:145px!important;height:45px!important;max-height:45px!important}
+ .system-brand-divider{height:42px!important}
+ .system-topbar-title h1{font-size:17px!important}
+ .system-topbar-title p{font-size:10px!important}
+ .system-topbar-right{gap:10px!important}
+ .system-global-search{width:clamp(150px,30vw,280px)!important;height:40px!important}
+ .system-notification-button{width:40px!important;height:40px!important}
+ .system-account-trigger{width:42px!important;height:42px!important;min-width:42px!important;max-width:42px!important;flex-basis:42px!important}
+ .system-account-avatar{width:42px!important;height:42px!important;flex-basis:42px!important;font-size:15px!important}
+}
+@media(max-width:560px){
+ .system-topbar{flex-wrap:wrap!important}
+ .system-topbar-brand{flex:1 1 100%!important}
+ .system-topbar-right{width:100%!important;justify-content:flex-end!important}
+ .system-global-search{flex:1 1 auto!important;width:auto!important}
+}
+
 </style><style>#monitoringPanel .tablewrap table.pdi-table{min-width:2000px}#monitoringPanel .tablewrap table.pdi-table th:nth-child(15),#monitoringPanel .tablewrap table.pdi-table td:nth-child(15){width:125px;min-width:125px;max-width:125px}#monitoringPanel .tablewrap table.pdi-table th:nth-child(16),#monitoringPanel .tablewrap table.pdi-table td:nth-child(16){width:125px;min-width:125px;max-width:125px}#monitoringPanel .tablewrap table.pdi-table td.pdi-action-cell{overflow:visible;text-overflow:clip;text-align:center}#monitoringPanel .tablewrap table.pdi-table td.pdi-action-cell button{white-space:nowrap}.pdi-request-view-dialog{width:min(1160px,96vw);max-width:1160px;max-height:92vh;display:flex;flex-direction:column;overflow:hidden}.pdi-request-preview-body{overflow:auto;min-height:0;padding:12px 4px}.pdi-request-view-actions{position:sticky;bottom:0;flex:0 0 auto;justify-content:flex-end;padding:10px 0 2px;background:#fff;border-top:1px solid var(--line)}@media(max-width:700px){.pdi-request-view-dialog{width:96vw;max-height:94vh}.pdi-request-preview-body{padding:8px 2px}}#monitoringPanel .tablewrap table.pdi-table{min-width:2180px}#monitoringPanel .tablewrap table.pdi-table th:nth-child(3),#monitoringPanel .tablewrap table.pdi-table td:nth-child(3){width:165px;min-width:165px;max-width:165px}#monitoringPanel .tablewrap table.pdi-table th:nth-child(4),#monitoringPanel .tablewrap table.pdi-table td:nth-child(4){width:140px;min-width:140px;max-width:140px}#monitoringPanel .tablewrap table.pdi-table th:nth-child(5),#monitoringPanel .tablewrap table.pdi-table td:nth-child(5),#monitoringPanel .tablewrap table.pdi-table th:nth-child(6),#monitoringPanel .tablewrap table.pdi-table td:nth-child(6){width:90px;min-width:90px;max-width:90px}#monitoringPanel .tablewrap table.pdi-table th:nth-child(7),#monitoringPanel .tablewrap table.pdi-table td:nth-child(7){width:130px;min-width:130px;max-width:130px}#monitoringPanel .tablewrap table.pdi-table th:nth-child(8),#monitoringPanel .tablewrap table.pdi-table td:nth-child(8){width:105px;min-width:105px;max-width:105px}#monitoringPanel .tablewrap table.pdi-table th:nth-child(9),#monitoringPanel .tablewrap table.pdi-table td:nth-child(9){width:75px;min-width:75px;max-width:75px}#monitoringPanel .tablewrap table.pdi-table th:nth-child(10),#monitoringPanel .tablewrap table.pdi-table td:nth-child(10){width:145px;min-width:145px;max-width:145px}#monitoringPanel .tablewrap table.pdi-table th:nth-child(11),#monitoringPanel .tablewrap table.pdi-table td:nth-child(11){width:115px;min-width:115px;max-width:115px}#monitoringPanel .tablewrap table.pdi-table th:nth-child(12),#monitoringPanel .tablewrap table.pdi-table td:nth-child(12),#monitoringPanel .tablewrap table.pdi-table th:nth-child(13),#monitoringPanel .tablewrap table.pdi-table td:nth-child(13){width:220px;min-width:220px;max-width:220px}#monitoringPanel .tablewrap table.pdi-table th:nth-child(13){white-space:nowrap!important;width:260px;min-width:260px;max-width:260px}#monitoringPanel .tablewrap table.pdi-table th:nth-child(14),#monitoringPanel .tablewrap table.pdi-table td:nth-child(14){width:125px;min-width:125px;max-width:125px}#monitoringPanel .tablewrap table.pdi-table th:nth-child(15),#monitoringPanel .tablewrap table.pdi-table td:nth-child(15){width:100px;min-width:100px;max-width:100px}#monitoringPanel .tablewrap table.pdi-table th:nth-child(16),#monitoringPanel .tablewrap table.pdi-table td:nth-child(16){width:180px;min-width:180px;max-width:180px}#monitoringPanel .tablewrap table.pdi-table th:nth-child(1),#monitoringPanel .tablewrap table.pdi-table td:nth-child(1){width:120px;min-width:120px;max-width:120px}#monitoringPanel .tablewrap table.pdi-table th:nth-child(2),#monitoringPanel .tablewrap table.pdi-table td:nth-child(2){width:135px;min-width:135px;max-width:135px}#monitoringPanel .tablewrap table.pdi-table th:nth-child(17),#monitoringPanel .tablewrap table.pdi-table td:nth-child(17){width:125px;min-width:125px;max-width:125px}.pdi-ref-value{font-weight:800!important;font-size:14px!important;color:#142b4a!important}@media print{@page{size:A4 portrait;margin:8mm}.pdi-request-sheet{width:100%;max-width:none;margin:0;padding:0}.pdi-doc-top{grid-template-columns:minmax(0,1fr) 165px;gap:10px;margin-bottom:8px}.pdi-doc-logo{width:205px;height:55px}.pdi-meta-grid{gap:4px 4%;margin-bottom:8px}.pdi-meta-col{gap:2px}.pdi-field{min-height:18px;gap:5px}.pdi-field label{font-size:10px}.pdi-field .pdi-value{font-size:10px;min-height:16px}.pdi-doc-title{font-size:19px;padding:6px}.pdi-band{font-size:12px;margin-top:10px;padding:4px}.pdi-rep-grid{padding:7px 0 3px}.pdi-writing-box{min-height:70px;padding:6px}.pdi-writing-box.comments{min-height:60px}}</style><style>/* PDI only: keep the full Comments or Special Requests heading visible */#monitoringPanel .tablewrap table.pdi-table{min-width:2260px!important}#monitoringPanel .tablewrap table.pdi-table th:nth-child(13),#monitoringPanel .tablewrap table.pdi-table td:nth-child(13){width:340px!important;min-width:340px!important;max-width:340px!important;box-sizing:border-box}#monitoringPanel .tablewrap table.pdi-table th:nth-child(13){white-space:nowrap!important;overflow:visible!important;text-overflow:clip!important}/* Requested module layout refinements */
 #complaintModal #complaintItems .public-complaint-item{grid-template-columns:minmax(105px,.9fr) minmax(120px,1fr) 68px minmax(180px,1.35fr) auto!important}
 #complaintModal #complaintItems .public-complaint-item textarea{height:38px!important;min-height:38px!important;max-height:38px!important;resize:none!important;overflow:auto}
