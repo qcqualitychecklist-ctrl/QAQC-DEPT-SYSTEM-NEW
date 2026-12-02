@@ -1921,7 +1921,9 @@ function saveTransfer(input) {
     for(let i=1;i<all.length;i++)if(String(all[i][parentCol]||'')===id)family.add(String(all[i][idCol]));
     if(newJO&&newItem)for(let i=1;i<all.length;i++)if(!family.has(String(all[i][idCol]))&&!family.has(String(all[i][parentCol]||''))&&normalizeTransferKey_(all[i][joCol])===newJO&&normalizeTransferKey_(all[i][itemCol])===newItem)throw new Error('This J.O. and Item No. already exist in another transfer record.');
   }
-  const needsAllocationRead=!!old&&(qtyChanged||String(input.Status||'')==='Passed');
+  const fgtsProjectionFields=['Date Received','J.O','S.O','Client','Item No.','Panel Name','Date Finished','Remarks'];
+  const fgtsProjectionChanged=!!old&&fgtsProjectionFields.some(name=>String(input[name]??'')!==String(old[TRANSFER_HEADERS.indexOf(name)]??''));
+  const needsAllocationRead=!!old&&(qtyChanged||fgtsProjectionChanged||String(input.Status||'')==='Passed');
   const linkedAllocations=needsAllocationRead?getAllocationRows_(id):[];
   const alreadyAllocated=needsAllocationRead?linkedAllocations.reduce((sum,a)=>sum+(Number(a[4])||0),0):(old?Number(old[16])||0:0);
   if(alreadyAllocated>qty)throw new Error('The new transfer Qty cannot be less than the already allocated quantity ('+alreadyAllocated+').');
@@ -1934,8 +1936,8 @@ function saveTransfer(input) {
     // Transfer row metadata is directly editable. Keep existing QC allocation rows
     // untouched; allocation history remains the source for FGTS quantity accounting.
   }
-  if(old&&(linkedAllocations.length>0||Number(old[13])!==qty)){
-    syncRemainingTransferRow_(recordId);
+  if(old&&(linkedAllocations.length>0||qtyChanged)){
+    if(qtyChanged)syncRemainingTransferRow_(recordId);
     syncFGTSTransferAllocations_();
   }
   if(!old){const last=sh.getLastRow();sh.getRange(last,TRANSFER_HEADERS.indexOf('Allocation Pool Qty')+1).setValue(qty);}
