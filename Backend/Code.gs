@@ -1929,9 +1929,11 @@ function saveTransfer(input) {
     // Transfer row metadata is directly editable. Keep existing QC allocation rows
     // untouched; allocation history remains the source for FGTS quantity accounting.
   }
-  syncRemainingTransferRow_(recordId);
+  if(old&&(linkedAllocations.length>0||Number(old[13])!==qty)){
+    syncRemainingTransferRow_(recordId);
+    syncFGTSTransferAllocations_();
+  }
   if(!old){const last=sh.getLastRow();sh.getRange(last,TRANSFER_HEADERS.indexOf('Allocation Pool Qty')+1).setValue(qty);}
-  syncFGTSTransferAllocations_();
   invalidateModuleCache_('Transfer Monitoring','J.O Register','FGTS Monitoring');
   return {ok:true,recordId:recordId,transferId:transferId,message:row>0?'Transfer updated.':'Transfer saved.'};
 }
@@ -1976,13 +1978,14 @@ function saveTransferRowsBatch(rows) {
  if(!sourceSheet)throw new Error('Could not find J.O Register source sheet.');
  const sourceLast=sourceSheet.getLastRow(),sourceRows=sourceLast>=JO_SOURCE_START_ROW?sourceSheet.getRange(JO_SOURCE_START_ROW,1,sourceLast-JO_SOURCE_START_ROW+1,10).getDisplayValues():[];
  const normalize=value=>String(value==null?'':value).replace(/\u00a0/g,' ').trim().replace(/\s+/g,' ').toUpperCase();
+ const sourceByJobItem=new Map();sourceRows.forEach(src=>{const key=normalize(src[0])+'|'+normalize(src[8]);if(!sourceByJobItem.has(key))sourceByJobItem.set(key,[]);sourceByJobItem.get(key).push(src)});
  rows.forEach((row,i)=>{
   if(!String(row['Date Received']||'').trim())throw new Error('Date Received is required for row '+(i+1)+'.');
   if(!String(row['J.O']||'').trim())throw new Error('J.O. is required for row '+(i+1)+'.');
   if(!String(row['Item No.']||'').trim())throw new Error('Item No. is required for row '+(i+1)+'.');
   if(!isFinite(Number(row.Qty))||Number(row.Qty)<=0)throw new Error('Row '+(i+1)+' Qty must be greater than zero.');
   const jo=normalize(row['J.O']),item=normalize(row['Item No.']);
-  const matches=sourceRows.filter(src=>normalize(src[0])===jo&&normalize(src[8])===item);
+  const matches=sourceByJobItem.get(jo+'|'+item)||[];
   if(!matches.length)throw new Error('Row '+(i+1)+': J.O. '+row['J.O']+' / Item '+row['Item No.']+' was not found in the J.O Register.');
   const so=String(matches[0][1]||'').trim(),client=String(matches[0][7]||'').trim();
   if(matches.some(src=>normalize(src[1])!==normalize(so)||normalize(src[7])!==normalize(client)))throw new Error('Row '+(i+1)+': this J.O. and Item No. match more than one S.O./Client. Please verify the source record.');
@@ -2194,6 +2197,28 @@ function deleteAllocation(recordId,allocationId) {
   for(let i=1;i<rows.length;i++)if(String(rows[i][0])===String(allocationId)&&String(rows[i][recordCol])===String(recordId)){sh.deleteRow(i+1);syncTransferSummary_(recordId);syncRemainingTransferRow_(recordId);syncFGTSTransferAllocations_();
   invalidateModuleCache_('Transfer Monitoring','J.O Register','FGTS Monitoring');return {ok:true,message:'Allocation deleted.'};}
   throw new Error('Allocation not found.');
+}
+
+function updateTransferStatusFast(recordId,nextStatus,remark){
+ const id=String(recordId||'').trim(),status=String(nextStatus||'').trim();
+ if(!id||!['Ongoing','For line up','Hold'].includes(status))throw new Error('A valid transfer and status are required.');
+ const lock=LockService.getScriptLock();lock.waitLock(5000);
+ try{
+  const ss=SpreadsheetApp.openById(DATABASE_ID),sh=ss.getSheetByName(TRANSFER_SHEET);
+  if(!sh||sh.getLastRow()<2)throw new Error('Transfer record not found.');
+  const headers=sh.getRange(1,1,1,sh.getLastColumn()).getDisplayValues()[0].map(v=>String(v||'').trim()),ix=name=>headers.indexOf(name);
+  const idCol=ix('Record ID'),statusCol=ix('Status'),remarkCol=ix('Status Remark'),updatedCol=ix('Updated At');
+  if(idCol<0||statusCol<0)throw new Error('Transfer status columns are missing.');
+  const match=sh.getRange(2,idCol+1,sh.getLastRow()-1,1).createTextFinder(id).matchEntireCell(true).findNext();
+  if(!match)throw new Error('Transfer record not found. Refresh and try again.');
+  const row=match.getRow(),current=String(sh.getRange(row,statusCol+1).getDisplayValue()||'');
+  if(current==='Passed')throw new Error('A Passed transfer must be reopened through the allocation confirmation.');
+  sh.getRange(row,statusCol+1).setValue(status);
+  if(remarkCol>=0)sh.getRange(row,remarkCol+1).setValue(String(remark||''));
+  if(updatedCol>=0)sh.getRange(row,updatedCol+1).setValue(new Date());
+  invalidateModuleCache_('Transfer Monitoring');
+  return {ok:true,recordId:id,status:status,message:'Status updated.'};
+ }finally{lock.releaseLock();}
 }
 
 function reopenPassedTransfer(recordId,nextStatus){
