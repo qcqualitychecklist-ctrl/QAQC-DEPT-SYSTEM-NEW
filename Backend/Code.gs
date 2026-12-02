@@ -39,7 +39,7 @@ const REWORK_CATEGORY_OPTIONS = ['Installation / Workmanship Error','Lacking / I
 const REWORK_CORRECTIVE_OPTIONS = ['To Correct Workmanship','To Complete Missing Components / Breaker','To Correct Installation','To Replace Defective Breaker / Component','To Repeat Process Until Verified','Engineering Review / Document Revision','Followed Approved Shop Drawing','To Correct Rating of Breaker / Component'];
 
 const JO_HEADERS = ['Record ID','Created At','Updated At','J.O No','S.O No','Customer','Item No','Description','Quantity','Date Received','Target Date','Status','Remarks'];
-const TRANSFER_HEADERS = ['Record ID','Created At','Updated At','Transfer ID','Date Received','Time Received','Section','Transfer No.','J.O','S.O','Client','Item No.','Panel Name','Qty','Location','Status','Done Qty','Remaining Qty','QC In Charge','FGTS No.','Date Finished','Status Remark','Remarks','Reminders','Allocation Pool Qty','Remaining For Record ID','Mounting'];
+const TRANSFER_HEADERS = ['Record ID','Created At','Updated At','Transfer ID','Date Received','Time Received','Section','Transfer No.','J.O','S.O','Client','Item No.','Panel Name','Qty','Location','Status','Done Qty','Remaining Qty','QC In Charge','FGTS No.','Date Finished','Status Remark','Remarks','Reminders','Allocation Pool Qty','Remaining For Record ID','Mounting','Category'];
 const ALLOCATION_HEADERS = ['Allocation ID','Transfer ID','QC In Charge','FGTS No.','Qty','Date Finished','Allocation Remarks','Created At','Updated At','Category','Transfer Record ID'];
 const FGTS_TRANSFER_SHEET = 'FGTS Transfer Allocation';
 const FGTS_TRANSFER_HEADERS = ['Allocation ID','Transfer Record ID','Transfer ID','FGTS Number','J.O. Number','S.O. Number','Client Name','Item Number','Panel Name','Transfer Quantity','QC In Charge','Allocated Quantity','Remaining Quantity','Date Assigned','Date Received','Date Finished','Remarks','Created At','Created By','Updated At','Updated By','Category','Transfer Status'];
@@ -1705,7 +1705,7 @@ function joParseDate_(v){
 
 function ensureTransferAllocationColumns_(sh) {
   const headers=sh.getRange(1,1,1,Math.max(sh.getLastColumn(),1)).getDisplayValues()[0].map(v=>String(v||'').trim());
-  ['Allocation Pool Qty','Remaining For Record ID','Mounting'].forEach(name=>{if(headers.indexOf(name)<0){const col=sh.getLastColumn()+1;sh.getRange(1,col).setValue(name).setFontWeight('bold').setBackground('#142b4a').setFontColor('#ffffff');}});
+  ['Allocation Pool Qty','Remaining For Record ID','Mounting','Category'].forEach(name=>{if(headers.indexOf(name)<0){const col=sh.getLastColumn()+1;sh.getRange(1,col).setValue(name).setFontWeight('bold').setBackground('#142b4a').setFontColor('#ffffff');}});
   const allHeaders=sh.getRange(1,1,1,sh.getLastColumn()).getDisplayValues()[0].map(v=>String(v||'').trim());
   const poolCol=allHeaders.indexOf('Allocation Pool Qty')+1,qtyCol=allHeaders.indexOf('Qty')+1;
   if(sh.getLastRow()>1){const values=sh.getRange(2,1,sh.getLastRow()-1,sh.getLastColumn()).getValues();values.forEach((row,i)=>{if(row[poolCol-1]===''||row[poolCol-1]==null)sh.getRange(i+2,poolCol).setValue(Number(row[qtyCol-1])||0);});}
