@@ -6907,4 +6907,13 @@ body.transfer-monitoring-active #monitoringPanel>.toolbar #saveTransferRowsBtn{h
 #monitoringPanel table.transfer-monitoring-table .transfer-inline-edit-actions button.is-saving{animation:transferSavePulse .8s ease-in-out infinite alternate}
 @keyframes transferSavePulse{from{opacity:.55}to{opacity:1}}
 
+
+body.transfer-monitoring-active #status.show{
+ display:flex!important;top:auto!important;left:auto!important;right:18px!important;bottom:18px!important;
+ z-index:10000!important;max-width:min(390px,calc(100vw - 36px))!important;
+ padding:10px 14px!important;border-radius:10px!important;
+ transform:translateY(10px)!important;box-shadow:0 8px 24px #0b172833!important
+}
+body.transfer-monitoring-active #status.show.show{transform:translateY(0)!important}
+
 </style>
