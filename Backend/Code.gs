@@ -1867,7 +1867,7 @@ function reserveTransferIds_(count,sh) {
   });
  }
  const lock=LockService.getScriptLock();
- if(!lock.tryLock(2500))throw new Error('Transfer ID counter is busy. Please retry Save All in a moment.');
+ lock.waitLock(30000);
  try{
   const current=Number(props.getProperty(propertyKey)||0)||0,max=Math.max(current,sheetMax),first=max+1;
   props.setProperty(propertyKey,String(max+count));
