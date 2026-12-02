@@ -1806,6 +1806,26 @@ function getTransferJOOptions(joNumber) {
   const pairs=Object.keys(seen).map(key=>seen[key]);
   return {ok:true,matches:pairs.length?[pairs[0]]:[]};
 }
+function validateTransferCopy(record,pendingRows){
+ const normalize=value=>String(value==null?'':value).replace(/\u00a0/g,' ').trim().replace(/\s+/g,' ').toUpperCase();
+ if(!record||typeof record!=='object')throw new Error('The transfer row to copy was not supplied.');
+ const jo=normalize(record['J.O']),item=normalize(record['Item No.']),qty=Number(record.Qty)||0;
+ if(!jo||!item||qty<=0)throw new Error('The selected transfer row is missing J.O., Item No., or a valid Qty.');
+ const source=SpreadsheetApp.openById(JO_SOURCE_ID),sourceSheet=source.getSheets().find(s=>s.getSheetId()===JO_SOURCE_GID);
+ if(!sourceSheet)throw new Error('Could not find J.O Register source sheet.');
+ const last=sourceSheet.getLastRow();let original=0;
+ if(last>=JO_SOURCE_START_ROW)sourceSheet.getRange(JO_SOURCE_START_ROW,1,last-JO_SOURCE_START_ROW+1,10).getDisplayValues().forEach(row=>{if(normalize(row[0])===jo&&normalize(row[8])===item)original+=Number(String(row[3]||'').replace(/,/g,''))||0;});
+ if(!original)throw new Error('J.O. '+record['J.O']+' / Item '+record['Item No.']+' was not found in the J.O Register.');
+ const sh=SpreadsheetApp.openById(DATABASE_ID).getSheetByName(TRANSFER_SHEET);
+ if(!sh)throw new Error('Transfer Monitoring database is not prepared.');
+ const joIx=TRANSFER_HEADERS.indexOf('J.O'),itemIx=TRANSFER_HEADERS.indexOf('Item No.'),qtyIx=TRANSFER_HEADERS.indexOf('Qty');let committed=0;
+ if(sh.getLastRow()>1)sh.getRange(2,1,sh.getLastRow()-1,TRANSFER_HEADERS.length).getDisplayValues().forEach(row=>{if(normalize(row[joIx])===jo&&normalize(row[itemIx])===item)committed+=Number(String(row[qtyIx]||'').replace(/,/g,''))||0;});
+ let pending=0;(Array.isArray(pendingRows)?pendingRows:[]).forEach(row=>{if(normalize(row['J.O'])===jo&&normalize(row['Item No.'])===item)pending+=Number(row.Qty)||0;});
+ const total=committed+pending+qty,remaining=original-committed-pending;
+ if(total>original)return {ok:true,allowed:false,remaining:Math.max(0,remaining),message:'Cannot copy this row. The additional Qty ('+qty+') would make the total transfer Qty ('+total+') exceed the original J.O Register Qty ('+original+') for this same J.O. and Item No.'};
+ return {ok:true,allowed:true,remaining:remaining-qty,message:'Row can be copied.'};
+}
+
 function getTransferItemDetails(joNumber,soNumber,itemNumber) {
  const normalize=value=>String(value==null?'':value).replace(/\u00a0/g,' ').trim().replace(/\s+/g,' ').toUpperCase();
  const jo=normalize(joNumber),so=normalize(soNumber),item=normalize(itemNumber);
@@ -1867,7 +1887,7 @@ function reserveTransferIds_(count,sh) {
   });
  }
  const lock=LockService.getScriptLock();
- lock.waitLock(30000);
+ lock.waitLock(120000);
  try{
   const current=Number(props.getProperty(propertyKey)||0)||0,max=Math.max(current,sheetMax),first=max+1;
   props.setProperty(propertyKey,String(max+count));
@@ -2254,10 +2274,7 @@ function updateTransferStatusFast(recordId,nextStatus,remark){
  if(!match)throw new Error('Transfer record not found. Refresh and try again.');
  const row=match.getRow(),current=String(sh.getRange(row,statusCol+1).getDisplayValue()||'');
  if(current==='Passed'&&status!=='Passed')throw new Error('A Passed transfer must be reopened through the allocation confirmation.');
- if(status==='Passed'){
-  const qty=qtyCol>=0?Number(sh.getRange(row,qtyCol+1).getValue())||0:0,done=doneCol>=0?Number(sh.getRange(row,doneCol+1).getValue())||0:0;
-  if(qty<=0||done<qty)throw new Error('Passed is available only when Done Qty meets the required transfer Qty.');
- }
+ 
  sh.getRange(row,statusCol+1).setValue(status);
  if(remarkCol>=0)sh.getRange(row,remarkCol+1).setValue(String(remark||''));
  if(updatedCol>=0)sh.getRange(row,updatedCol+1).setValue(new Date());
