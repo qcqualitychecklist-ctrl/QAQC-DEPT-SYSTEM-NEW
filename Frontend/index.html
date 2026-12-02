@@ -1741,9 +1741,7 @@ body.transfer-monitoring-active #monitoringPanel table.transfer-monitoring-table
 body.transfer-monitoring-active #monitoringPanel table.transfer-monitoring-table tbody tr.transfer-draft-row td{height:62px;background:#eaf3ff!important}
 body.transfer-monitoring-active #monitoringPanel table.transfer-monitoring-table tbody tr.transfer-draft-row td.transfer-draft-cell{padding:5px}
 body.transfer-monitoring-active #monitoringPanel table.transfer-monitoring-table .transfer-draft-input{min-width:70px;max-width:130px;height:34px;padding:5px 7px;font-size:11px;border-radius:6px}
-body.transfer-monitoring-active #monitoringPanel table.transfer-monitoring-table .transfer-draft-actions button{width:30px;height:30px;min-width:30px;padding:0;border-radius:50%;font-size:0}
-body.transfer-monitoring-active #monitoringPanel table.transfer-monitoring-table .transfer-draft-actions button:first-child{background:#16a34a;color:#fff;border-color:#16a34a}
-body.transfer-monitoring-active #monitoringPanel table.transfer-monitoring-table .transfer-draft-actions button:last-child{background:#dc2626;color:#fff;border-color:#dc2626}
+body.transfer-monitoring-active #monitoringPanel table.transfer-monitoring-table .transfer-draft-actions button{width:30px;height:30px;min-width:30px;padding:0;border-radius:50%;font-size:18px;line-height:1;background:#dc2626;color:#fff;border-color:#dc2626}
 body.transfer-monitoring-active #monitoringPanel .hint{margin-top:12px;padding:12px;border:1px solid #e2e8f0;border-radius:9px;background:#fff;color:#17345c;font-size:12px;font-weight:600}
 @media(max-width:900px){
  body.transfer-monitoring-active #dashboardCards.transfer-dashboard{grid-template-columns:repeat(3,minmax(0,1fr))!important}
@@ -3099,7 +3097,7 @@ function renderTransferDraftRows(heads){
    else if(h==='Status Remark'||h==='Remarks')addInput(h,'text',h);
    else if(h==='Action'){
     const wrap=document.createElement('div');wrap.className='transfer-draft-actions';
-    const remove=button('Remove','small danger',()=>{transferDraftRows=transferDraftRows.filter(x=>x.key!==draft.key);renderTable()});
+    const remove=button('×','small danger',()=>{transferDraftRows=transferDraftRows.filter(x=>x.key!==draft.key);renderTable()});
     wrap.appendChild(remove);td.appendChild(wrap);
    }else addInput(h,'text',h);
    tr.appendChild(td);
