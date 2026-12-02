@@ -39,7 +39,7 @@ const REWORK_CATEGORY_OPTIONS = ['Installation / Workmanship Error','Lacking / I
 const REWORK_CORRECTIVE_OPTIONS = ['To Correct Workmanship','To Complete Missing Components / Breaker','To Correct Installation','To Replace Defective Breaker / Component','To Repeat Process Until Verified','Engineering Review / Document Revision','Followed Approved Shop Drawing','To Correct Rating of Breaker / Component'];
 
 const JO_HEADERS = ['Record ID','Created At','Updated At','J.O No','S.O No','Customer','Item No','Description','Quantity','Date Received','Target Date','Status','Remarks'];
-const TRANSFER_HEADERS = ['Record ID','Created At','Updated At','Transfer ID','Date Received','Time Received','Section','Transfer No.','J.O','S.O','Client','Item No.','Panel Name','Qty','Location','Status','Done Qty','Remaining Qty','QC In Charge','FGTS No.','Date Finished','Status Remark','Remarks','Reminders','Allocation Pool Qty','Remaining For Record ID'];
+const TRANSFER_HEADERS = ['Record ID','Created At','Updated At','Transfer ID','Date Received','Time Received','Section','Transfer No.','J.O','S.O','Client','Item No.','Panel Name','Qty','Location','Status','Done Qty','Remaining Qty','QC In Charge','FGTS No.','Date Finished','Status Remark','Remarks','Reminders','Allocation Pool Qty','Remaining For Record ID','Mounting'];
 const ALLOCATION_HEADERS = ['Allocation ID','Transfer ID','QC In Charge','FGTS No.','Qty','Date Finished','Allocation Remarks','Created At','Updated At','Category','Transfer Record ID'];
 const FGTS_TRANSFER_SHEET = 'FGTS Transfer Allocation';
 const FGTS_TRANSFER_HEADERS = ['Allocation ID','Transfer Record ID','Transfer ID','FGTS Number','J.O. Number','S.O. Number','Client Name','Item Number','Panel Name','Transfer Quantity','QC In Charge','Allocated Quantity','Remaining Quantity','Date Assigned','Date Received','Date Finished','Remarks','Created At','Created By','Updated At','Updated By','Category','Transfer Status'];
@@ -1705,7 +1705,7 @@ function joParseDate_(v){
 
 function ensureTransferAllocationColumns_(sh) {
   const headers=sh.getRange(1,1,1,Math.max(sh.getLastColumn(),1)).getDisplayValues()[0].map(v=>String(v||'').trim());
-  ['Allocation Pool Qty','Remaining For Record ID'].forEach(name=>{if(headers.indexOf(name)<0){const col=sh.getLastColumn()+1;sh.getRange(1,col).setValue(name).setFontWeight('bold').setBackground('#142b4a').setFontColor('#ffffff');}});
+  ['Allocation Pool Qty','Remaining For Record ID','Mounting'].forEach(name=>{if(headers.indexOf(name)<0){const col=sh.getLastColumn()+1;sh.getRange(1,col).setValue(name).setFontWeight('bold').setBackground('#142b4a').setFontColor('#ffffff');}});
   const allHeaders=sh.getRange(1,1,1,sh.getLastColumn()).getDisplayValues()[0].map(v=>String(v||'').trim());
   const poolCol=allHeaders.indexOf('Allocation Pool Qty')+1,qtyCol=allHeaders.indexOf('Qty')+1;
   if(sh.getLastRow()>1){const values=sh.getRange(2,1,sh.getLastRow()-1,sh.getLastColumn()).getValues();values.forEach((row,i)=>{if(row[poolCol-1]===''||row[poolCol-1]==null)sh.getRange(i+2,poolCol).setValue(Number(row[qtyCol-1])||0);});}
@@ -1770,15 +1770,15 @@ function getTransferRecords(searchText) {
     const done=linked.reduce((sum,a)=>sum+(Number(a[allocationIndex('Qty')])||0),0);
     obj['Done Qty']=done;
     obj['Remaining Qty']=Math.max(0,(Number(obj['Qty'])||0)-done);
-    obj['QC In Charge']=[...new Set(linked.map(a=>String(a[allocationIndex('QC In Charge')]||'').trim()).filter(Boolean))].join(', ');
-    obj['FGTS No.']=[...new Set(linked.map(a=>String(a[allocationIndex('FGTS No.')]||'').trim()).filter(Boolean))].join(', ');
-    obj['Date Finished']=latestFinishedDate_(linked);
-    obj.Category=[...new Set(linked.map(a=>String(a[allocationIndex('Category')]||'').trim()).filter(Boolean))].join(', ');
-    const allocationRemarks=[...new Set(linked.map(a=>String(a[allocationIndex('Allocation Remarks')]||'').trim()).filter(Boolean))].join(' | ');if(allocationRemarks)obj.Remarks=allocationRemarks;
-    if(['Ongoing','Hold','For line up'].includes(String(obj.Status)) && obj['Date Received']){
+    obj['QC In Charge']=obj['QC In Charge']||[...new Set(linked.map(a=>String(a[allocationIndex('QC In Charge')]||'').trim()).filter(Boolean))].join(', ');
+    obj['FGTS No.']=obj['FGTS No.']||[...new Set(linked.map(a=>String(a[allocationIndex('FGTS No.')]||'').trim()).filter(Boolean))].join(', ');
+    obj['Date Finished']=obj['Date Finished']||latestFinishedDate_(linked);
+    obj.Category=obj.Category||[...new Set(linked.map(a=>String(a[allocationIndex('Category')]||'').trim()).filter(Boolean))].join(', ');
+    const allocationRemarks=[...new Set(linked.map(a=>String(a[allocationIndex('Allocation Remarks')]||'').trim()).filter(Boolean))].join(' | ');if(!obj.Remarks&&allocationRemarks)obj.Remarks=allocationRemarks;
+    if(!obj.Reminders&&['Ongoing','Hold','For line up'].includes(String(obj.Status)) && obj['Date Received']){
       const received=new Date(obj['Date Received']); const days=Math.floor((new Date().setHours(0,0,0,0)-received.setHours(0,0,0,0))/86400000);
       obj.Reminders=days>=REMINDER_AFTER_DAYS?'Delayed ('+days+' days)':'';
-    } else obj.Reminders='';
+    }
     if(!query||Object.values(obj).join(' ').toLowerCase().includes(query))records.push(obj);
   }
   records.reverse(); return {ok:true,records:records,fields:TRANSFER_HEADERS};
@@ -1921,11 +1921,14 @@ function saveTransfer(input) {
   const alreadyAllocated=linkedAllocations.reduce((sum,a)=>sum+(Number(a[4])||0),0);
   if(alreadyAllocated>qty)throw new Error('The new transfer Qty cannot be less than the already allocated quantity ('+alreadyAllocated+').');
   if(String(input.Status||'')==='Passed'&&alreadyAllocated<qty)throw new Error('Status cannot be Passed until Done Qty meets the required Qty.');
-  const inputObj=Object.assign({},input,{'Transfer ID':transferId,'Done Qty':alreadyAllocated,'Remaining Qty':qty-alreadyAllocated,'QC In Charge':[...new Set(linkedAllocations.map(a=>String(a[2]||'').trim()).filter(Boolean))].join(', '),'FGTS No.':[...new Set(linkedAllocations.map(a=>String(a[3]||'').trim()).filter(Boolean))].join(', '),'Date Finished':latestFinishedDate_(linkedAllocations),'Status Remark':Object.prototype.hasOwnProperty.call(input,'Status Remark')?input['Status Remark']:(old?old[21]:''),'Remarks':Object.prototype.hasOwnProperty.call(input,'Remarks')?input['Remarks']:(old?old[22]:''),'Reminders':'','Allocation Pool Qty':qty,'Remaining For Record ID':old?String(old[TRANSFER_HEADERS.indexOf('Remaining For Record ID')]||''):''});
+  const inputObj=Object.assign({},input,{'Transfer ID':transferId,'Done Qty':alreadyAllocated,'Remaining Qty':qty-alreadyAllocated,'QC In Charge':Object.prototype.hasOwnProperty.call(input,'QC In Charge')?input['QC In Charge']:(old?old[18]:[...new Set(linkedAllocations.map(a=>String(a[2]||'').trim()).filter(Boolean))].join(', ')),'FGTS No.':Object.prototype.hasOwnProperty.call(input,'FGTS No.')?input['FGTS No.']:(old?old[19]:[...new Set(linkedAllocations.map(a=>String(a[3]||'').trim()).filter(Boolean))].join(', ')),'Date Finished':Object.prototype.hasOwnProperty.call(input,'Date Finished')?input['Date Finished']:(old?old[20]:latestFinishedDate_(linkedAllocations)),'Category':Object.prototype.hasOwnProperty.call(input,'Category')?input.Category:(old?old[TRANSFER_HEADERS.indexOf('Category')]:''),'Status Remark':Object.prototype.hasOwnProperty.call(input,'Status Remark')?input['Status Remark']:(old?old[21]:''),'Remarks':Object.prototype.hasOwnProperty.call(input,'Remarks')?input['Remarks']:(old?old[22]:''),'Reminders':Object.prototype.hasOwnProperty.call(input,'Reminders')?input.Reminders:(old?old[23]:''),'Allocation Pool Qty':qty,'Remaining For Record ID':old?String(old[TRANSFER_HEADERS.indexOf('Remaining For Record ID')]||''):''});
   if(old && !String(input['Time Received']||'').trim()) inputObj['Time Received']=formatTimeCell_(old[5]);
   const out=TRANSFER_HEADERS.map((h,j)=>h==='Record ID'?recordId:h==='Created At'?(old?old[1]:now):h==='Updated At'?now:(inputObj[h]??''));
   if(row>0)sh.getRange(row,1,1,out.length).setValues([out]);else sh.appendRow(out);
-  if(old)syncTransferSummary_(recordId,linkedAllocations);
+  if(old){
+    // Transfer row metadata is directly editable. Keep existing QC allocation rows
+    // untouched; allocation history remains the source for FGTS quantity accounting.
+  }
   syncRemainingTransferRow_(recordId);
   if(!old){const last=sh.getLastRow();sh.getRange(last,TRANSFER_HEADERS.indexOf('Allocation Pool Qty')+1).setValue(qty);}
   syncFGTSTransferAllocations_();
