@@ -1922,7 +1922,8 @@ function saveTransfer(input) {
     if(newJO&&newItem)for(let i=1;i<all.length;i++)if(!family.has(String(all[i][idCol]))&&!family.has(String(all[i][parentCol]||''))&&normalizeTransferKey_(all[i][joCol])===newJO&&normalizeTransferKey_(all[i][itemCol])===newItem)throw new Error('This J.O. and Item No. already exist in another transfer record.');
   }
   const fgtsProjectionFields=['Date Received','J.O','S.O','Client','Item No.','Panel Name','Date Finished','Remarks'];
-  const fgtsProjectionChanged=!!old&&fgtsProjectionFields.some(name=>String(input[name]??'')!==String(old[TRANSFER_HEADERS.indexOf(name)]??''));
+  const projectionValue=(name,value)=>(name==='Date Received'||name==='Date Finished')?formatCell_(value):String(value??'').trim();
+  const fgtsProjectionChanged=!!old&&fgtsProjectionFields.some(name=>projectionValue(name,input[name])!==projectionValue(name,old[TRANSFER_HEADERS.indexOf(name)]));
   const needsAllocationRead=!!old&&(qtyChanged||fgtsProjectionChanged||String(input.Status||'')==='Passed');
   const linkedAllocations=needsAllocationRead?getAllocationRows_(id):[];
   const alreadyAllocated=needsAllocationRead?linkedAllocations.reduce((sum,a)=>sum+(Number(a[4])||0),0):(old?Number(old[16])||0:0);
