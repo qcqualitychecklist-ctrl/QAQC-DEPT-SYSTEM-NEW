@@ -1808,7 +1808,7 @@ function getTransferJOOptions(joNumber) {
 }
 function getTransferItemDetails(joNumber,soNumber,itemNumber) {
  const normalize=value=>String(value==null?'':value).replace(/\u00a0/g,' ').trim().replace(/\s+/g,' ').toUpperCase();
- const jo=normalize(joNumber),item=normalize(itemNumber);
+ const jo=normalize(joNumber),so=normalize(soNumber),item=normalize(itemNumber);
  if(!jo||!item)return {ok:true,matches:[]};
  const source=SpreadsheetApp.openById(JO_SOURCE_ID);
  const sheet=source.getSheets().find(s=>s.getSheetId()===JO_SOURCE_GID);
@@ -1819,7 +1819,7 @@ function getTransferItemDetails(joNumber,soNumber,itemNumber) {
  const seen={};
  found.forEach(cell=>{
   const row=sheet.getRange(cell.getRow(),1,1,10).getDisplayValues()[0];
-  if(normalize(row[0])!==jo||normalize(row[8])!==item)return;
+  if(normalize(row[0])!==jo||normalize(row[1])!==so||normalize(row[8])!==item)return;
   const panelName=String(row[9]||'').trim();if(panelName)seen[normalize(panelName)]=panelName;
  });
  return {ok:true,matches:Object.keys(seen).map(key=>({panelName:seen[key]}))};
@@ -1956,6 +1956,50 @@ function saveTransfersBatch(common, items) {
  syncFGTSTransferAllocations_();
  invalidateModuleCache_('Transfer Monitoring','J.O Register','FGTS Monitoring');
  return {ok:true,count:rows.length,transferId:transferId,message:'Saved '+rows.length+' detail row(s) under '+transferId+'.'};
+}
+
+
+/**
+ * Save spreadsheet-style Transfer Monitoring draft rows.
+ * Reuses the existing J.O + Item quantity validator and allocation sync.
+ * Each row is an independent transfer record with its own Transfer ID.
+ */
+function saveTransferRowsBatch(rows) {
+ if(!Array.isArray(rows)||!rows.length)throw new Error('Add at least one transfer row before saving.');
+ const ss=SpreadsheetApp.openById(DATABASE_ID),sh=ss.getSheetByName(TRANSFER_SHEET);
+ if(!sh)throw new Error('Click Prepare Database first.');
+ ensureTransferAllocationColumns_(sh);
+ const source=SpreadsheetApp.openById(JO_SOURCE_ID),sourceSheet=source.getSheets().find(s=>s.getSheetId()===JO_SOURCE_GID);
+ if(!sourceSheet)throw new Error('Could not find J.O Register source sheet.');
+ const sourceLast=sourceSheet.getLastRow(),sourceRows=sourceLast>=JO_SOURCE_START_ROW?sourceSheet.getRange(JO_SOURCE_START_ROW,1,sourceLast-JO_SOURCE_START_ROW+1,10).getDisplayValues():[];
+ const normalize=value=>String(value==null?'':value).replace(/\u00a0/g,' ').trim().replace(/\s+/g,' ').toUpperCase();
+ rows.forEach((row,i)=>{
+  if(!String(row['Date Received']||'').trim())throw new Error('Date Received is required for row '+(i+1)+'.');
+  if(!String(row['J.O']||'').trim())throw new Error('J.O. is required for row '+(i+1)+'.');
+  if(!String(row['Item No.']||'').trim())throw new Error('Item No. is required for row '+(i+1)+'.');
+  if(!isFinite(Number(row.Qty))||Number(row.Qty)<=0)throw new Error('Row '+(i+1)+' Qty must be greater than zero.');
+  const jo=normalize(row['J.O']),item=normalize(row['Item No.']);
+  const matches=sourceRows.filter(src=>normalize(src[0])===jo&&normalize(src[8])===item);
+  if(!matches.length)throw new Error('Row '+(i+1)+': J.O. '+row['J.O']+' / Item '+row['Item No.']+' was not found in the J.O Register.');
+  const so=String(matches[0][1]||'').trim(),client=String(matches[0][7]||'').trim();
+  if(matches.some(src=>normalize(src[1])!==normalize(so)||normalize(src[7])!==normalize(client)))throw new Error('Row '+(i+1)+': this J.O. and Item No. match more than one S.O./Client. Please verify the source record.');
+  const panels=[...new Set(matches.map(src=>String(src[9]||'').trim()).filter(Boolean))];
+  if(panels.length>1)throw new Error('Row '+(i+1)+': more than one Panel Name matches this J.O. and Item No. Please verify the J.O Register.');
+  row['S.O']=so;row.Client=client;row['Panel Name']=panels[0]||'';
+ });
+ // Existing split/remaining rows are intentionally included: parent Qty represents
+ // completed quantity and child Qty represents the outstanding balance, so their sum
+ // preserves the original transfer quantity without double-counting the family.
+ validateTransferBatchQuantities_(rows,sh);
+ const now=new Date(),ids=reserveTransferIds_(rows.length,sh),out=rows.map((row,i)=>{
+  const recordId=Utilities.getUuid(),qty=Number(row.Qty)||0;
+  const input=Object.assign({},row,{'Record ID':recordId,'Created At':now,'Updated At':now,'Transfer ID':ids[i],'Status':'Ongoing','Done Qty':0,'Remaining Qty':qty,'QC In Charge':'','FGTS No.':'','Date Finished':'','Reminders':'','Allocation Pool Qty':qty,'Remaining For Record ID':''});
+  return TRANSFER_HEADERS.map(header=>input[header]??'');
+ });
+ sh.getRange(sh.getLastRow()+1,1,out.length,TRANSFER_HEADERS.length).setValues(out);
+ syncFGTSTransferAllocations_();
+ invalidateModuleCache_('Transfer Monitoring','J.O Register','FGTS Monitoring');
+ return {ok:true,count:out.length,message:'Saved '+out.length+' transfer row(s). Each row received a unique Transfer ID.'};
 }
 
 function saveAdditionalTransfersBatch(common, items) {
