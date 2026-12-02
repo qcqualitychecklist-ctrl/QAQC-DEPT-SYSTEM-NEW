@@ -1996,7 +1996,7 @@ body.transfer-monitoring-active #dashboardCards.transfer-dashboard .dash-icon sv
 body.transfer-monitoring-active #dashboardCards.transfer-dashboard .dash-card:first-child .dash-icon{padding:2px!important;box-sizing:border-box!important}
 @media(max-width:900px){.system-topbar{min-height:48px!important;padding:2px 10px!important}.system-topbar-logo{width:132px!important;height:34px!important;max-height:34px!important}.system-topbar-title h1{font-size:17px!important}.system-topbar-title p{font-size:10px!important}}
 
-.system-topbar{padding:2px 16px!important;min-height:52px!important;gap:12px!important}.system-topbar-logo{width:160px!important;height:38px!important;max-height:38px!important}.system-brand-divider{height:32px!important}.system-topbar-right{gap:12px!important}
+.system-topbar{padding:2px 16px!important;min-height:52px!important;gap:12px!important;background:#0b2547!important;color:#fff!important;border-bottom:2px solid #16834a!important}.system-topbar-logo{width:160px!important;height:38px!important;max-height:38px!important}.system-brand-divider{height:32px!important}.system-topbar-right{gap:12px!important}
 body.transfer-monitoring-active .intro{margin-top:4px!important;margin-bottom:16px!important}
 body.transfer-monitoring-active #dashboardCards{margin-bottom:18px!important;gap:12px!important}
 body.transfer-monitoring-active #dashboardCards .dash-card{padding:10px 16px!important;display:flex;align-items:center;justify-content:space-between;gap:18px!important}
@@ -3284,6 +3284,7 @@ let transferInlineEditId=null;
 function makeTransferInlineInput(field,value){
  const input=document.createElement(field==='Remarks'?'textarea':'input');
  input.className='transfer-inline-editor';input.dataset.field=field;input.value=value==null?'':String(value);
+ if(field==='Status'){const sel=document.createElement('select');sel.className='transfer-inline-editor';sel.dataset.field=field;['Ongoing','For line up','Hold','Passed'].forEach(v=>{const o=document.createElement('option');o.value=v;o.textContent=v;sel.appendChild(o)});sel.value=String(value||'Ongoing');return sel}
  if(field==='Date Received'||field==='Date Finished')input.type='date';
  else if(field==='Time Received')input.type='time';
  else if(field==='Qty')input.type='number';else input.type='text';
