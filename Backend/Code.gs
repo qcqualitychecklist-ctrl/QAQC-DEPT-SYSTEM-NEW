@@ -1866,8 +1866,10 @@ function reserveTransferIds_(count,sh) {
    if(parts.length===3&&parts[0]==='TID'&&parts[1]===year){const seq=Number(parts[2]);if(Number.isFinite(seq))sheetMax=Math.max(sheetMax,seq);}
   });
  }
- const lock=LockService.getScriptLock();
- if(!lock.tryLock(2500))throw new Error('Transfer ID counter is busy. Please retry Save All in a moment.');
+ // Serialize ID reservations for the executing account without waiting behind
+ // unrelated long-running workflows that use the project-wide ScriptLock.
+ const lock=LockService.getUserLock();
+ lock.waitLock(5000);
  try{
   const current=Number(props.getProperty(propertyKey)||0)||0,max=Math.max(current,sheetMax),first=max+1;
   props.setProperty(propertyKey,String(max+count));
