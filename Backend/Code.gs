@@ -1958,6 +1958,35 @@ function saveTransfersBatch(common, items) {
  return {ok:true,count:rows.length,transferId:transferId,message:'Saved '+rows.length+' detail row(s) under '+transferId+'.'};
 }
 
+
+/**
+ * Save spreadsheet-style Transfer Monitoring draft rows.
+ * Reuses the existing J.O + Item quantity validator and allocation sync.
+ * Each row is an independent transfer record with its own Transfer ID.
+ */
+function saveTransferRowsBatch(rows) {
+ if(!Array.isArray(rows)||!rows.length)throw new Error('Add at least one transfer row before saving.');
+ const ss=SpreadsheetApp.openById(DATABASE_ID),sh=ss.getSheetByName(TRANSFER_SHEET);
+ if(!sh)throw new Error('Click Prepare Database first.');
+ ensureTransferAllocationColumns_(sh);
+ rows.forEach((row,i)=>{
+  if(!String(row['Date Received']||'').trim())throw new Error('Date Received is required for row '+(i+1)+'.');
+  if(!String(row['J.O']||'').trim())throw new Error('J.O. is required for row '+(i+1)+'.');
+  if(!String(row['Item No.']||'').trim())throw new Error('Item No. is required for row '+(i+1)+'.');
+  if(!isFinite(Number(row.Qty))||Number(row.Qty)<=0)throw new Error('Row '+(i+1)+' Qty must be greater than zero.');
+ });
+ validateTransferBatchQuantities_(rows,sh);
+ const now=new Date(),ids=reserveTransferIds_(rows.length,sh),out=rows.map((row,i)=>{
+  const recordId=Utilities.getUuid(),qty=Number(row.Qty)||0;
+  const input=Object.assign({},row,{'Record ID':recordId,'Created At':now,'Updated At':now,'Transfer ID':ids[i],'Status':'Ongoing','Done Qty':0,'Remaining Qty':qty,'QC In Charge':'','FGTS No.':'','Date Finished':'','Reminders':'','Allocation Pool Qty':qty,'Remaining For Record ID':''});
+  return TRANSFER_HEADERS.map(header=>input[header]??'');
+ });
+ sh.getRange(sh.getLastRow()+1,1,out.length,TRANSFER_HEADERS.length).setValues(out);
+ syncFGTSTransferAllocations_();
+ invalidateModuleCache_('Transfer Monitoring','J.O Register','FGTS Monitoring');
+ return {ok:true,count:out.length,message:'Saved '+out.length+' transfer row(s). Each row received a unique Transfer ID.'};
+}
+
 function saveAdditionalTransfersBatch(common, items) {
   if(!Array.isArray(items))items=[];
   if(!items.length)items=[{}];
