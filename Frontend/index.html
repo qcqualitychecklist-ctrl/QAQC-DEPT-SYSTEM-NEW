@@ -7516,27 +7516,28 @@ body.jo-register-active #dashboardCards.jo-dashboard .dash-icon svg{
 </style>
 
 <style id="shared-compact-monitoring-layout">
-/* One compact spacing system shared by every monitoring module. */
+/* Exact shared geometry for monitoring pages. Keep the green header accent on both Transfer and J.O. */
 body.monitoring-compact-active main{
   padding:5px 14px 16px!important;
 }
 body.monitoring-compact-active main>.intro{
-  min-height:58px!important;height:auto!important;
-  margin:0 0 12px!important;padding:2px 4px 2px 16px!important;
-  box-sizing:border-box!important;
+  display:flex!important;align-items:center!important;justify-content:flex-start!important;
+  box-sizing:border-box!important;width:100%!important;height:66px!important;min-height:66px!important;
+  margin:0 0 12px!important;padding:2px 4px 2px 18px!important;
+  border-left:7px solid #18a85b!important;
 }
 body.monitoring-compact-active main>.intro h2,
 body.monitoring-compact-active main>.intro #pageHeading{
-  margin:0 0 4px!important;font-size:25px!important;line-height:1.15!important;
+  margin:0 0 5px!important;font-size:27px!important;line-height:1.15!important;
 }
 body.monitoring-compact-active main>.intro #pageDescription{
-  margin:0!important;font-size:14px!important;line-height:1.3!important;
+  margin:0!important;font-size:15px!important;line-height:1.35!important;
 }
 body.monitoring-compact-active #monitoringPanel{
   padding:0!important;margin:0!important;
 }
 body.monitoring-compact-active #dashboardCards.dashboard-cards{
-  gap:7px!important;margin:0 0 12px!important;
+  box-sizing:border-box!important;gap:7px!important;margin:0 0 12px!important;
   grid-auto-rows:72px!important;align-items:stretch!important;
 }
 body.monitoring-compact-active #dashboardCards.dashboard-cards .dash-card{
@@ -7584,7 +7585,7 @@ body.monitoring-compact-active #monitoringPanel>.toolbar{
 }
 @media(max-width:700px){
   body.monitoring-compact-active main{padding:8px!important}
-  body.monitoring-compact-active main>.intro{margin-bottom:10px!important}
+  body.monitoring-compact-active main>.intro{height:66px!important;min-height:66px!important;margin-bottom:10px!important}
   body.monitoring-compact-active #dashboardCards.dashboard-cards{
     grid-auto-rows:68px!important;margin-bottom:10px!important;
   }
