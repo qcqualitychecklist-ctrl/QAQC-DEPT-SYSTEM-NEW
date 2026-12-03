@@ -6071,6 +6071,20 @@ body.jo-register-active #monitoringPanel table.jo-table tbody td.actioncell butt
 }
 </style>
 
+
+<style id="jo-client-panel-name-ellipsis-tooltip">
+/* J.O Register only: keep long Client and Panel Name values compact and reveal the full value on hover via the existing cell title. */
+body.jo-register-active #monitoringPanel table.jo-table tbody td:nth-child(6),
+body.jo-register-active #monitoringPanel table.jo-table tbody td:nth-child(8){
+  width:160px!important;
+  min-width:160px!important;
+  max-width:160px!important;
+  overflow:hidden!important;
+  white-space:nowrap!important;
+  text-overflow:ellipsis!important;
+}
+</style>
+
 </body></html>
 <style id="fgts-overview-axis-legend-bars-v1">
 /* FGTS overview only: clearer chart axes, separated side summaries, top legends and slimmer distribution bars. */
