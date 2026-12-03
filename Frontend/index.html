@@ -7076,3 +7076,58 @@ body.transfer-monitoring-active button:focus-visible{outline:2px solid #60a5fa!i
   .system-global-search{width:175px!important;min-width:175px!important;max-width:175px!important;height:32px!important}
 }
 </style>
+
+
+<style id="transfer-toolbar-pagination-and-header-spacing-fix">
+/* Keep Transfer Monitoring pagination visible, aligned with the row actions. */
+body.transfer-monitoring-active #monitoringPanel>.toolbar{
+  display:flex!important;
+  align-items:center!important;
+  justify-content:flex-start!important;
+  gap:8px!important;
+  flex-wrap:nowrap!important;
+}
+body.transfer-monitoring-active #monitoringPanel>.toolbar #pagination{
+  display:flex!important;
+  align-items:center!important;
+  justify-content:flex-start!important;
+  order:1!important;
+  flex:0 0 auto!important;
+  margin:0 4px 0 0!important;
+  padding:0!important;
+  gap:5px!important;
+  white-space:nowrap!important;
+}
+body.transfer-monitoring-active #monitoringPanel>.toolbar #pagination button{
+  height:30px!important;
+  min-height:30px!important;
+  padding:5px 9px!important;
+  font-size:10px!important;
+}
+body.transfer-monitoring-active #monitoringPanel>.toolbar #pagination .pagination-label{
+  font-size:10px!important;
+  white-space:nowrap!important;
+}
+body.transfer-monitoring-active #monitoringPanel>.toolbar #count{display:none!important}
+body.transfer-monitoring-active #monitoringPanel>.toolbar .refresh-btn{order:0!important}
+body.transfer-monitoring-active #monitoringPanel>.toolbar .actions{
+  order:2!important;
+  display:flex!important;
+  align-items:center!important;
+  gap:7px!important;
+  margin-left:auto!important;
+  flex-wrap:nowrap!important;
+}
+@media(max-width:900px){
+ body.transfer-monitoring-active #monitoringPanel>.toolbar{flex-wrap:wrap!important;row-gap:7px!important}
+ body.transfer-monitoring-active #monitoringPanel>.toolbar #pagination{order:0!important}
+ body.transfer-monitoring-active #monitoringPanel>.toolbar .actions{order:1!important;margin-left:auto!important}
+}
+/* Bring the global search, notification, and profile controls closer together. */
+.system-topbar-right{gap:11px!important}
+.system-global-search{margin-right:0!important}
+.system-notification{margin-left:0!important;margin-right:0!important}
+.system-account{margin-left:0!important}
+@media(max-width:900px){.system-topbar-right{gap:9px!important}}
+@media(max-width:600px){.system-topbar-right{gap:7px!important}}
+</style>
