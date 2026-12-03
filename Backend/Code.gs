@@ -537,7 +537,7 @@ function getModuleData(moduleName, searchText, pageNumber, pageSize, returnAll, 
   if(!loadedFromCache){
     result.records=sortModuleRecordsNewestFirst_(moduleName,result.records||[]);
     if(!query){
-      writeModuleCache_(cacheKey,result,isSourceModule?600:20);
+      writeModuleCache_(cacheKey,result,(isSourceModule||moduleName==='Transfer Monitoring')?600:20);
       if(isSourceModule)writeSourceSnapshot_(moduleName,result);
     }
   }

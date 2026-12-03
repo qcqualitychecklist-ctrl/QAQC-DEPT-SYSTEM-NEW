@@ -3308,7 +3308,7 @@ el('thead').innerHTML='';el('tbody').innerHTML='';const hr=document.createElemen
 el('count').textContent=recordsLoadedFully?(filteredCount?'Showing '+(pageStart+1)+'–'+Math.min(pageStart+PAGE_SIZE,filteredCount)+' of '+filteredCount+' records':'0 records'):'Showing '+Math.min(records.length,PAGE_SIZE)+' records · loading remaining records…';
 renderPagination(filteredCount);
 if(!pageRows.length){if(currentPage==='Transfer Monitoring'&&transferDraftRows.length){renderTransferDraftRows(heads);return}const tr=document.createElement('tr'),td=document.createElement('td');td.colSpan=heads.length;if(recordsLoadedFully){td.className='empty';td.textContent='No records found.'}else{td.innerHTML='<div class="loading-state"><span class="loading-spinner" aria-hidden="true"></span><span>Loading records, please wait…</span></div>'}tr.appendChild(td);el('tbody').appendChild(tr);if(currentPage==='Transfer Monitoring')renderTransferDraftRows(heads);return}
-pageRows.forEach(rec=>{if(currentPage==='Transfer Monitoring'&&transferInlineEditId===String(rec['Record ID']||'')){renderTransferInlineEditRow(rec,heads);return}const tr=document.createElement('tr');if(currentPage==='Transfer Monitoring')tr.dataset.recordId=String(rec['Record ID']||'');heads.forEach(h=>{const td=document.createElement('td');if(h==='Action'){td.className='actioncell';if(!isFGTS&&!isJO){td.append(button('Edit','small primary',()=>{transferInlineEditId=String(rec['Record ID']||'');renderTable()}),document.createTextNode(' '),button('Copy','small',()=>copyTransferRow(rec)),document.createTextNode(' '),button('Delete','small danger',()=>removeTransfer(rec)))}else if(isJO)td.append(button('Edit','small',()=>openEditJO(rec)),document.createTextNode(' '),button('Delete','small danger',()=>deleteRetainedRecordFromUI('J.O Register',rec)));else if(isFGTS)td.append(button('Delete','small danger',()=>deleteRetainedRecordFromUI('FGTS Monitoring',rec)))}
+pageRows.forEach(rec=>{if(currentPage==='Transfer Monitoring'&&transferInlineEditId===String(rec['Record ID']||'')){renderTransferInlineEditRow(rec,heads);return}const tr=document.createElement('tr');if(currentPage==='Transfer Monitoring')tr.dataset.recordId=String(rec['Record ID']||'');heads.forEach(h=>{const td=document.createElement('td');if(h==='Action'){td.className='actioncell';if(!isFGTS&&!isJO){td.append(button('Edit','small primary',()=>{transferInlineEditId=String(rec['Record ID']||'');renderTable()}),document.createTextNode(' '),createTransferCopyButton(()=>copyTransferRow(rec)),document.createTextNode(' '),button('Delete','small danger',()=>removeTransfer(rec)))}else if(isJO)td.append(button('Edit','small',()=>openEditJO(rec)),document.createTextNode(' '),button('Delete','small danger',()=>deleteRetainedRecordFromUI('J.O Register',rec)));else if(isFGTS)td.append(button('Delete','small danger',()=>deleteRetainedRecordFromUI('FGTS Monitoring',rec)))}
 else if(!isJO&&!isRework&&h==='Status'){const s=document.createElement('select');STATUS_OPTIONS.forEach(v=>{const o=document.createElement('option');o.value=v;o.textContent=v;s.appendChild(o)});s.value=rec.Status||'Ongoing';s.className='status-select transfer-status-pill '+statusClass(rec.Status);s.onchange=()=>{const next=s.value;if(rec.Status==='Passed'&&next!=='Passed'){s.value='Passed';showDesignedConfirm('Reopen Passed Transfer?','Reopening this transfer clears its saved QC allocation details. Continue only if you intend to remove those allocations.','Yes',()=>{s.disabled=true;callServer('reopenPassedTransfer',[rec['Record ID'],next],r=>{s.disabled=false;if(!r||r.ok===false){showStatus(false,'Status update failed',r&&r.message||'Unable to change transfer status.');s.value='Passed';return}delete recordCache['Transfer Monitoring::'];showStatus(true,'Status updated',r.message||next);refreshCurrentModuleQuietly('Transfer Monitoring');refreshFgtsRecordsSilently()},err=>{s.disabled=false;s.value='Passed';showStatus(false,'Status update failed',err&&err.message||String(err))})});return}quickStatus(rec,next,'',()=>{s.disabled=false},()=>{s.value=rec.Status||'Ongoing'})};td.appendChild(s)}
 else if(!isJO&&!isFGTS&&h==='Reminders'){if(rec.Reminders){const p=document.createElement('span');p.className='pill delay';p.textContent=String(rec.Reminders).replace(/^DELAYED/i,'Delayed');td.appendChild(p)}}
 else{let value=(isJO&&h==='Date Completion')?(rec['Date Served']??''):(rec[h]??'');if((isFGTS&&(h==='Classification'||h==='Category'))||(isJO&&h==='CLASSIFICATION')){value=normalizeFgtsLabel(value);const badge=document.createElement('span');badge.className='fgts-category-badge';if(h==='Classification'||h==='CLASSIFICATION'){badge.classList.add('classification-'+value.toLowerCase().replace(/[^a-z0-9]+/g,'-'));}else{badge.classList.add('category-'+value.toLowerCase().replace(/[^a-z0-9]+/g,'-'));if(value.toLowerCase()==='other'||value.toLowerCase()==='others')badge.classList.add('category-other');}badge.textContent=value;badge.title=value;td.appendChild(badge)}else if(!isFGTS&&!isJO&&['Category','Section','Mounting'].includes(h)){const badge=document.createElement('span');badge.className='fgts-category-badge transfer-option-badge transfer-'+h.toLowerCase()+'-badge';const palette=[['#e0f2fe','#bae6fd','#075985'],['#ede9fe','#c4b5fd','#5b21b6'],['#dcfce7','#86efac','#166534'],['#fef3c7','#fde68a','#92400e'],['#fce7f3','#f9a8d4','#9d174d'],['#ffedd5','#fdba74','#9a3412'],['#cffafe','#67e8f9','#155e75'],['#e0e7ff','#a5b4fc','#3730a3']];let hash=0;for(let i=0;i<String(value||'').length;i++)hash=(hash*31+String(value).charCodeAt(i))>>>0;const color=palette[hash%palette.length];badge.style.background=color[0];badge.style.borderColor=color[1];badge.style.color=color[2];badge.textContent=value;badge.title=value;td.appendChild(badge)}else{td.textContent=value}if(isJO){if(String(value)!=='')td.title=String(value);if(h==='Status'||h==='Timeliness'){td.textContent='';const p=document.createElement('span');p.className='pill';p.textContent=String(value);if(h==='Status')p.classList.add(value==='Finished'?'finished':value==='Partial'?'partial':value==='Cancelled'?'cancelled':'not-served');else p.classList.add(value==='Delayed'?'delay':value==='On Time'?'passed':'hold');p.title=String(value);td.appendChild(p)}}else if(!isFGTS&&!isRework&&h==='Status')td.className='pill '+statusClass(rec[h]);if(String(value)!=='')td.title=String(value)}tr.appendChild(td)});el('tbody').appendChild(tr)});if(currentPage==='Transfer Monitoring')renderTransferDraftRows(heads);applyMonitoringStatusColumnWidth()}
@@ -3452,28 +3452,62 @@ function renderTransferDraftRows(heads){
    else if(h==='Status Remark'||h==='Remarks')addInput(h,'text',h);
    else if(h==='Action'){
     const wrap=document.createElement('div');wrap.className='transfer-draft-actions';
-    const remove=button('×','small danger',()=>{transferDraftRows=transferDraftRows.filter(x=>x.key!==draft.key);renderTable()});
-    wrap.appendChild(remove);td.appendChild(wrap);
+    const copy=createTransferCopyButton(()=>copyTransferDraftRow(draft,tr));const remove=button('×','small danger',()=>{transferDraftRows=transferDraftRows.filter(x=>x.key!==draft.key);renderTable()});
+    wrap.append(copy,remove);td.appendChild(wrap);
    }else addInput(h,'text',h);
    tr.appendChild(td);
   });
-  const anchor=draft.afterRecordId?body.querySelector('tr[data-record-id="'+CSS.escape(String(draft.afterRecordId))+'"]'):null;
-  if(anchor){let insertAfter=anchor;body.querySelectorAll('tr.transfer-draft-row').forEach(existing=>{if(existing.dataset.afterRecordId===String(draft.afterRecordId))insertAfter=existing});insertAfter.insertAdjacentElement('afterend',tr)}else body.appendChild(tr);
+  const draftAnchor=draft.afterDraftKey?body.querySelector('tr[data-draft-key="'+CSS.escape(String(draft.afterDraftKey))+'"]'):null;
+  const anchor=draftAnchor||(draft.afterRecordId?body.querySelector('tr[data-record-id="'+CSS.escape(String(draft.afterRecordId))+'"]'):null);
+  if(anchor){let insertAfter=anchor;let moved=true;while(moved){moved=false;const next=insertAfter.nextElementSibling;if(next&&next.classList.contains('transfer-draft-row')&&(next.dataset.afterDraftKey===String(draft.afterDraftKey||'')||(!draft.afterDraftKey&&next.dataset.afterRecordId===String(draft.afterRecordId||'')))){insertAfter=next;moved=true}}insertAfter.insertAdjacentElement('afterend',tr)}else body.appendChild(tr);
   if(draft.afterRecordId)tr.dataset.afterRecordId=String(draft.afterRecordId);
+  if(draft.afterDraftKey)tr.dataset.afterDraftKey=String(draft.afterDraftKey);
  });
+}
+function createTransferCopyButton(onClick){
+ const b=button('','small transfer-copy-icon',onClick);
+ b.type='button';b.title='Copy entire row';b.setAttribute('aria-label','Copy entire row');
+ b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/></svg>';
+ return b;
+}
+function copyTransferValues(source){
+ const values={};['Date Received','Time Received','Section','Transfer No.','J.O','S.O','Client','Item No.','Panel Name','Mounting','Qty','Location','Status Remark','Remarks','Category'].forEach(k=>values[k]=source[k]??'');
+ values.Status='Ongoing';
+ return values;
 }
 function copyTransferRow(rec){
  if(currentPage!=='Transfer Monitoring')return;
- const pending=transferDraftRows.map(d=>d.values||{});
- showStatus(true,'Checking quantity','Verifying the remaining J.O. and Item No. quantity before copying.');
- callServer('validateTransferCopy',[rec,pending],result=>{
-  if(!result||result.allowed!==true){showStatus(false,'Cannot copy transfer',result&&result.message||'The remaining J.O. and Item No. quantity is not enough to copy this row.');return}
-  const values={};['Date Received','Time Received','Section','Transfer No.','J.O','S.O','Client','Item No.','Panel Name','Mounting','Qty','Location','Status Remark','Remarks','Category'].forEach(k=>values[k]=rec[k]??'');
-  values.Status='Ongoing';
-  transferDraftRows.push({key:'draft-'+(++transferDraftCounter),values,afterRecordId:String(rec['Record ID']||'')});renderTable();
-  showStatus(true,'Row copied','The copied row was added directly below the original. Click Save All to save it.');
- },err=>showStatus(false,'Cannot copy transfer',err&&err.message||String(err)));
+ const values=copyTransferValues(rec);
+ transferDraftRows.push({key:'draft-'+(++transferDraftCounter),values,afterRecordId:String(rec['Record ID']||'')});
+ renderTable();
+ showStatus(true,'Row copied','The complete row was copied below the original. Save All will check the combined J.O. and Item No. quantity.');
 }
+function copyTransferDraftRow(draft,row){
+ if(currentPage!=='Transfer Monitoring')return;
+ row.querySelectorAll('[data-field]').forEach(input=>{draft.values[input.dataset.field]=String(input.value??'').trim()});
+ const values=copyTransferValues(draft.values||{});
+ transferDraftRows.push({key:'draft-'+(++transferDraftCounter),values,afterDraftKey:String(draft.key)});
+ renderTable();
+ showStatus(true,'Draft copied','The complete draft row was copied below its source row. Save All will validate the total quantity.');
+}
+function bindTransferEnterNavigation(){
+ if(document.documentElement.dataset.transferEnterNav==='1')return;
+ document.documentElement.dataset.transferEnterNav='1';
+ document.addEventListener('keydown',event=>{
+  if(event.key!=='Enter'||event.shiftKey||event.isComposing)return;
+  const input=event.target;
+  if(!(input instanceof HTMLInputElement||input instanceof HTMLSelectElement))return;
+  const row=input.closest('tr.transfer-draft-row,tr.transfer-inline-edit-row');
+  if(!row)return;
+  const fields=[...row.querySelectorAll('input:not([readonly]):not(:disabled),select:not(:disabled)')];
+  const index=fields.indexOf(input);
+  if(index<0)return;
+  event.preventDefault();
+  const next=fields[index+1];
+  if(next){next.focus();if(next instanceof HTMLInputElement&&next.type==='text')next.select();}
+ });
+}
+bindTransferEnterNavigation();
 function lookupTransferDraftJO(draft,row,input){
  const jo=input.value.trim(),token=(draft._joRequest||0)+1;draft._joRequest=token;
  draft._itemRequest=(draft._itemRequest||0)+1;
@@ -6970,4 +7004,16 @@ body.transfer-monitoring-active #status.show{
 }
 body.transfer-monitoring-active #status.show.show{transform:translateY(0)!important}
 
+
+/* Transfer Monitoring interaction polish and keyboard flow */
+body.transfer-monitoring-active .transfer-copy-icon{display:inline-flex!important;align-items:center!important;justify-content:center!important;width:29px!important;height:29px!important;min-width:29px!important;padding:0!important;border:1px solid #cbd8e8!important;border-radius:50%!important;background:#eff6ff!important;color:#2459a9!important;vertical-align:middle!important;transition:transform .12s ease,background .12s ease,box-shadow .12s ease!important}
+body.transfer-monitoring-active .transfer-copy-icon svg{width:15px!important;height:15px!important;fill:none!important;stroke:currentColor!important;stroke-width:1.9!important;stroke-linecap:round!important;stroke-linejoin:round!important}
+body.transfer-monitoring-active .transfer-copy-icon:hover{transform:scale(1.08)!important;background:#dbeafe!important;box-shadow:0 2px 6px #2459a933!important}
+body.transfer-monitoring-active .transfer-draft-actions{display:flex;align-items:center;justify-content:center;gap:5px}
+body.transfer-monitoring-active .transfer-draft-actions button{min-width:29px;height:29px;padding:0 7px}
+.system-account-trigger{background:#08a84f!important;border-color:#08a84f!important;color:#fff!important}
+.system-account-trigger:hover{background:#079447!important}
+body.transfer-monitoring-active button{transition:filter .12s ease,transform .12s ease,box-shadow .12s ease}
+body.transfer-monitoring-active button:not(:disabled):active{transform:translateY(1px) scale(.98)}
+body.transfer-monitoring-active button:focus-visible{outline:2px solid #60a5fa!important;outline-offset:2px!important}
 </style>
