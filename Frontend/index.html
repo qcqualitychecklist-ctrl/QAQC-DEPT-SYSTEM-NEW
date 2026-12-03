@@ -3354,7 +3354,7 @@ function renderTransferInlineEditRow(rec,heads){
    const cancel=button('','inline-cancel-icon',()=>{transferInlineEditId='';renderTable()});cancel.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 7 10 10M17 7 7 17"/></svg>';cancel.title='Cancel editing';cancel.setAttribute('aria-label','Cancel editing');
    td.append(save,cancel);
   }else if(h==='Transfer ID'){
-   td.textContent=rec['Transfer ID']||'';
+   const d=new Date(rec['Created At']);td.textContent=Number.isNaN(d.getTime())?'—':'TR-'+String(d.getFullYear()).slice(-2)+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0')+'-'+String(d.getHours()).padStart(2,'0')+String(d.getMinutes()).padStart(2,'0')+String(d.getSeconds()).padStart(2,'0');
   }else if(h==='Reminders'){
    td.textContent=rec.Reminders||'—';td.title=rec.Reminders||'';
   }else if(h==='Status'||h==='Category'||h==='Section'||h==='Mounting'){
