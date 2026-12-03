@@ -7131,3 +7131,20 @@ body.transfer-monitoring-active #monitoringPanel>.toolbar .actions{
 @media(max-width:900px){.system-topbar-right{gap:9px!important}}
 @media(max-width:600px){.system-topbar-right{gap:7px!important}}
 </style>
+
+<style id="transfer-toolbar-slim-controls">
+/* Slim Transfer Monitoring pagination and action buttons without changing layout or behavior. */
+body.transfer-monitoring-active #monitoringPanel>.toolbar #pagination{gap:3px!important}
+body.transfer-monitoring-active #monitoringPanel>.toolbar #pagination button{
+  height:19px!important;min-height:19px!important;padding:2px 6px!important;
+  font-size:8px!important;line-height:1!important;border-radius:4px!important;
+}
+body.transfer-monitoring-active #monitoringPanel>.toolbar #pagination .pagination-label{
+  font-size:8px!important;line-height:1!important;
+}
+body.transfer-monitoring-active #monitoringPanel>.toolbar .actions button{
+  height:22px!important;min-height:22px!important;padding:3px 7px!important;
+  font-size:9px!important;line-height:1.05!important;border-radius:5px!important;
+}
+body.transfer-monitoring-active #monitoringPanel>.toolbar .actions{gap:5px!important}
+</style>
