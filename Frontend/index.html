@@ -7641,3 +7641,29 @@ body.jo-register-active #monitoringPanel #dashboardCards{
   }
 }
 </style>
+
+<style id="transfer-header-dashboard-gap-final-match">
+/* Transfer only: match the J.O Register header height and dashboard spacing. */
+body.transfer-monitoring-active main>.intro,
+body.transfer-monitoring-active main>.intro.intro-transfer{
+  min-height:58px!important;
+  height:58px!important;
+  box-sizing:border-box!important;
+  margin-bottom:12px!important;
+  padding-top:2px!important;
+  padding-bottom:2px!important;
+}
+body.transfer-monitoring-active #dashboardCards.transfer-dashboard{
+  transform:none!important;
+  margin-top:0!important;
+  margin-bottom:12px!important;
+}
+@media(max-width:700px){
+  body.transfer-monitoring-active main>.intro,
+  body.transfer-monitoring-active main>.intro.intro-transfer{
+    min-height:58px!important;
+    height:auto!important;
+    margin-bottom:10px!important;
+  }
+}
+</style>
