@@ -3976,20 +3976,7 @@ function openPdiDecisionModal(rec){
   if(decision==='Approved')updated['QC in Charge']=qc.value.trim();
   if(decision==='Rescheduled'){updated['Date of PDI']=date.value;updated.Time=time.value;}
   const logo=document.querySelector('.system-topbar-logo');
-  const requestHtml='<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Pre-Delivery Inspection Request</title>'+pdiRequestPrintStyles()+'</head><body>'+buildPdiRequestMarkup(updated,logo?logo.src:'',decision)+'
-<style id="jo-prepare-database-match-transfer">
-/* Match only the J.O Register Prepare Database button to Transfer Monitoring. */
-body.jo-register-active #monitoringPanel>.toolbar #setupBtn{
-  height:18px!important;min-height:18px!important;
-  padding:2px 5px!important;font-size:8px!important;
-  line-height:1!important;border-radius:4px!important;
-  color:#174b98!important;border:1px solid #b9cce8!important;
-  background:#fff!important;font-weight:700!important;
-  box-sizing:border-box!important;
-}
-</style>
-
-</body></html>';
+  const requestHtml='<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Pre-Delivery Inspection Request</title>'+pdiRequestPrintStyles()+'</head><body>'+buildPdiRequestMarkup(updated,logo?logo.src:'',decision)+'</body></html>';
   const payload={status:decision,qcInCharge:qc.value.trim(),reason:reason.value.trim(),newDate:date.value,newTime:time.value};
   save.disabled=true;save.textContent='Saving…';
   callServer('updatePdiStatusAndNotify',[ref,payload,requestHtml],result=>{
@@ -6023,6 +6010,19 @@ body.jo-register-active #recordFilters.jo-filterbar #resetFilters svg{
 </style>
 
 
+
+
+<style id="jo-prepare-database-match-transfer">
+/* Match only the J.O Register Prepare Database button to Transfer Monitoring. */
+body.jo-register-active #monitoringPanel>.toolbar #setupBtn{
+  height:18px!important;min-height:18px!important;
+  padding:2px 5px!important;font-size:8px!important;
+  line-height:1!important;border-radius:4px!important;
+  color:#174b98!important;border:1px solid #b9cce8!important;
+  background:#fff!important;font-weight:700!important;
+  box-sizing:border-box!important;
+}
+</style>
 
 </body></html>
 <style id="fgts-overview-axis-legend-bars-v1">
