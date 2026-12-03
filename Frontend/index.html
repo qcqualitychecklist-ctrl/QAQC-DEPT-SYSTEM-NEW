@@ -7594,3 +7594,26 @@ body.monitoring-compact-active #monitoringPanel>.toolbar{
   }
 }
 </style>
+
+
+<style id="exact-transfer-jo-dashboard-filter-gap">
+/* Keep the visible dashboard-to-filter gap identical on Transfer Monitoring and J.O Register. */
+body.transfer-monitoring-active #monitoringPanel #dashboardCards,
+body.jo-register-active #monitoringPanel #dashboardCards{
+  transform:none!important;
+  margin-top:0!important;
+  margin-bottom:12px!important;
+}
+body.transfer-monitoring-active #monitoringPanel #recordFilters,
+body.jo-register-active #monitoringPanel #recordFilters{
+  margin-top:0!important;
+}
+@media(max-width:700px){
+  body.transfer-monitoring-active #monitoringPanel #dashboardCards,
+  body.jo-register-active #monitoringPanel #dashboardCards{
+    transform:none!important;
+    margin-top:0!important;
+    margin-bottom:10px!important;
+  }
+}
+</style>
