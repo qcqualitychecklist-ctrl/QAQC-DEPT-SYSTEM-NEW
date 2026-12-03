@@ -7017,3 +7017,31 @@ body.transfer-monitoring-active button{transition:filter .12s ease,transform .12
 body.transfer-monitoring-active button:not(:disabled):active{transform:translateY(1px) scale(.98)}
 body.transfer-monitoring-active button:focus-visible{outline:2px solid #60a5fa!important;outline-offset:2px!important}
 </style>
+
+/* Global header compact alignment: 80px header with navigation starting directly beneath it. */
+:root{--system-header-height:80px!important}
+.system-topbar{
+ height:80px!important;min-height:80px!important;box-sizing:border-box!important;
+ padding:5px 22px!important;gap:18px!important;
+ display:flex!important;align-items:center!important
+}
+.app>.sidebar,
+.app.sidebar-collapsed>.sidebar{
+ grid-row:2!important;top:0!important;margin-top:0!important;
+ height:calc(100vh - 80px)!important;min-height:calc(100vh - 80px)!important;
+ padding-top:8px!important
+}
+.app>main{grid-row:2!important;margin-top:0!important;padding-top:0!important}
+.intro{top:80px!important}
+body.transfer-monitoring-active main{padding-top:16px!important}
+@media(max-width:900px){
+ .system-topbar{height:auto!important;min-height:76px!important;padding:6px 14px!important}
+ .app>.sidebar,.app.sidebar-collapsed>.sidebar{height:calc(100vh - 76px)!important;min-height:calc(100vh - 76px)!important;padding-top:8px!important}
+ .intro{top:76px!important}
+ body.transfer-monitoring-active main{padding-top:12px!important}
+}
+@media(max-width:600px){
+ .system-topbar{min-height:80px!important}
+ .app>.sidebar,.app.sidebar-collapsed>.sidebar{height:calc(100vh - 80px)!important;min-height:calc(100vh - 80px)!important}
+ .intro{top:80px!important}
+}
