@@ -2845,84 +2845,7 @@ body.jo-register-active #monitoringPanel>.toolbar .actions{order:2!important;mar
 @media(max-width:1100px){body.jo-register-active #dashboardCards.jo-dashboard{grid-template-columns:repeat(3,minmax(0,1fr))!important;grid-auto-flow:row!important}body.jo-register-active #recordFilters.jo-filterbar{grid-template-columns:repeat(3,minmax(0,1fr)) 30px!important}}
 @media(max-width:700px){body.jo-register-active #dashboardCards.jo-dashboard{grid-template-columns:repeat(2,minmax(0,1fr))!important}body.jo-register-active #recordFilters.jo-filterbar{grid-template-columns:repeat(2,minmax(0,1fr)) 30px!important}body.jo-register-active #monitoringPanel>.toolbar{flex-wrap:wrap!important}}
 </style>
-<style id="shared-compact-monitoring-layout">
-/* One compact spacing system shared by every monitoring module. */
-body.monitoring-compact-active main{
-  padding:5px 14px 16px!important;
-}
-body.monitoring-compact-active main>.intro{
-  min-height:58px!important;height:auto!important;
-  margin:0 0 12px!important;padding:2px 4px 2px 16px!important;
-  box-sizing:border-box!important;
-}
-body.monitoring-compact-active main>.intro h2,
-body.monitoring-compact-active main>.intro #pageHeading{
-  margin:0 0 4px!important;font-size:25px!important;line-height:1.15!important;
-}
-body.monitoring-compact-active main>.intro #pageDescription{
-  margin:0!important;font-size:14px!important;line-height:1.3!important;
-}
-body.monitoring-compact-active #monitoringPanel{
-  padding:0!important;margin:0!important;
-}
-body.monitoring-compact-active #dashboardCards.dashboard-cards{
-  gap:7px!important;margin:0 0 12px!important;
-  grid-auto-rows:72px!important;align-items:stretch!important;
-}
-body.monitoring-compact-active #dashboardCards.dashboard-cards .dash-card{
-  box-sizing:border-box!important;height:72px!important;min-height:72px!important;
-  max-height:72px!important;padding:8px 10px!important;border-radius:8px!important;
-  gap:8px!important;overflow:hidden!important;
-}
-body.monitoring-compact-active #dashboardCards.dashboard-cards .dash-label{
-  font-size:11px!important;line-height:1.15!important;margin:0!important;
-}
-body.monitoring-compact-active #dashboardCards.dashboard-cards .dash-value{
-  font-size:23px!important;line-height:1.1!important;margin-top:4px!important;
-}
-body.monitoring-compact-active #dashboardCards.dashboard-cards .dash-icon{
-  width:30px!important;height:30px!important;flex:0 0 30px!important;
-}
-body.monitoring-compact-active #dashboardCards.dashboard-cards .dash-icon svg{
-  width:27px!important;height:27px!important;
-}
-body.monitoring-compact-active #monitoringPanel #recordFilters.filterbar{
-  box-sizing:border-box!important;gap:7px!important;padding:7px 8px!important;
-  margin:0 0 8px!important;border-radius:7px!important;align-items:end!important;
-}
-body.monitoring-compact-active #monitoringPanel #recordFilters.filterbar .field{
-  min-width:0!important;margin:0!important;
-}
-body.monitoring-compact-active #monitoringPanel #recordFilters.filterbar .field label{
-  display:block!important;font-size:9px!important;line-height:1.1!important;
-  margin:0 0 3px!important;white-space:nowrap!important;
-}
-body.monitoring-compact-active #monitoringPanel #recordFilters.filterbar input,
-body.monitoring-compact-active #monitoringPanel #recordFilters.filterbar select{
-  box-sizing:border-box!important;width:100%!important;min-width:0!important;
-  height:29px!important;min-height:29px!important;max-height:29px!important;
-  padding:5px 7px!important;font-size:10px!important;line-height:1.1!important;
-  border-radius:5px!important;
-}
-body.monitoring-compact-active #monitoringPanel #recordFilters.filterbar>button{
-  box-sizing:border-box!important;height:29px!important;min-height:29px!important;
-  padding:5px 8px!important;font-size:10px!important;line-height:1!important;
-  border-radius:5px!important;align-self:end!important;margin:0!important;
-}
-body.monitoring-compact-active #monitoringPanel>.toolbar{
-  gap:5px!important;margin:0 0 7px!important;align-items:center!important;
-}
-@media(max-width:700px){
-  body.monitoring-compact-active main{padding:8px!important}
-  body.monitoring-compact-active main>.intro{margin-bottom:10px!important}
-  body.monitoring-compact-active #dashboardCards.dashboard-cards{
-    grid-auto-rows:68px!important;margin-bottom:10px!important;
-  }
-  body.monitoring-compact-active #dashboardCards.dashboard-cards .dash-card{
-    height:68px!important;min-height:68px!important;max-height:68px!important;
-  }
-}
-</style>
+
 </head><body>
 
 <section id="publicPdiPage" class="pdi-request-page" style="display:none">
@@ -7588,6 +7511,85 @@ body.jo-register-active #dashboardCards.jo-dashboard .dash-icon svg{
   body.jo-register-active main>.intro #pageDescription{font-size:12px!important}
   body.jo-register-active #dashboardCards.jo-dashboard{
     grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  }
+}
+</style>
+
+<style id="shared-compact-monitoring-layout">
+/* One compact spacing system shared by every monitoring module. */
+body.monitoring-compact-active main{
+  padding:5px 14px 16px!important;
+}
+body.monitoring-compact-active main>.intro{
+  min-height:58px!important;height:auto!important;
+  margin:0 0 12px!important;padding:2px 4px 2px 16px!important;
+  box-sizing:border-box!important;
+}
+body.monitoring-compact-active main>.intro h2,
+body.monitoring-compact-active main>.intro #pageHeading{
+  margin:0 0 4px!important;font-size:25px!important;line-height:1.15!important;
+}
+body.monitoring-compact-active main>.intro #pageDescription{
+  margin:0!important;font-size:14px!important;line-height:1.3!important;
+}
+body.monitoring-compact-active #monitoringPanel{
+  padding:0!important;margin:0!important;
+}
+body.monitoring-compact-active #dashboardCards.dashboard-cards{
+  gap:7px!important;margin:0 0 12px!important;
+  grid-auto-rows:72px!important;align-items:stretch!important;
+}
+body.monitoring-compact-active #dashboardCards.dashboard-cards .dash-card{
+  box-sizing:border-box!important;height:72px!important;min-height:72px!important;
+  max-height:72px!important;padding:8px 10px!important;border-radius:8px!important;
+  gap:8px!important;overflow:hidden!important;
+}
+body.monitoring-compact-active #dashboardCards.dashboard-cards .dash-label{
+  font-size:11px!important;line-height:1.15!important;margin:0!important;
+}
+body.monitoring-compact-active #dashboardCards.dashboard-cards .dash-value{
+  font-size:23px!important;line-height:1.1!important;margin-top:4px!important;
+}
+body.monitoring-compact-active #dashboardCards.dashboard-cards .dash-icon{
+  width:30px!important;height:30px!important;flex:0 0 30px!important;
+}
+body.monitoring-compact-active #dashboardCards.dashboard-cards .dash-icon svg{
+  width:27px!important;height:27px!important;
+}
+body.monitoring-compact-active #monitoringPanel #recordFilters.filterbar{
+  box-sizing:border-box!important;gap:7px!important;padding:7px 8px!important;
+  margin:0 0 8px!important;border-radius:7px!important;align-items:end!important;
+}
+body.monitoring-compact-active #monitoringPanel #recordFilters.filterbar .field{
+  min-width:0!important;margin:0!important;
+}
+body.monitoring-compact-active #monitoringPanel #recordFilters.filterbar .field label{
+  display:block!important;font-size:9px!important;line-height:1.1!important;
+  margin:0 0 3px!important;white-space:nowrap!important;
+}
+body.monitoring-compact-active #monitoringPanel #recordFilters.filterbar input,
+body.monitoring-compact-active #monitoringPanel #recordFilters.filterbar select{
+  box-sizing:border-box!important;width:100%!important;min-width:0!important;
+  height:29px!important;min-height:29px!important;max-height:29px!important;
+  padding:5px 7px!important;font-size:10px!important;line-height:1.1!important;
+  border-radius:5px!important;
+}
+body.monitoring-compact-active #monitoringPanel #recordFilters.filterbar>button{
+  box-sizing:border-box!important;height:29px!important;min-height:29px!important;
+  padding:5px 8px!important;font-size:10px!important;line-height:1!important;
+  border-radius:5px!important;align-self:end!important;margin:0!important;
+}
+body.monitoring-compact-active #monitoringPanel>.toolbar{
+  gap:5px!important;margin:0 0 7px!important;align-items:center!important;
+}
+@media(max-width:700px){
+  body.monitoring-compact-active main{padding:8px!important}
+  body.monitoring-compact-active main>.intro{margin-bottom:10px!important}
+  body.monitoring-compact-active #dashboardCards.dashboard-cards{
+    grid-auto-rows:68px!important;margin-bottom:10px!important;
+  }
+  body.monitoring-compact-active #dashboardCards.dashboard-cards .dash-card{
+    height:68px!important;min-height:68px!important;max-height:68px!important;
   }
 }
 </style>
