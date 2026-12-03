@@ -7210,3 +7210,57 @@ body.transfer-monitoring-active #monitoringPanel #recordFilters #resetFilters{
  body.transfer-monitoring-active #dashboardCards.transfer-dashboard{margin-top:-2px!important}
 }
 </style>
+
+
+<style id="transfer-toolbar-balanced-sizing">
+/* Transfer Monitoring: restore comfortable, consistent sizing across toolbar controls. */
+body.transfer-monitoring-active #monitoringPanel>.toolbar{
+  align-items:center!important;
+  gap:6px!important;
+}
+body.transfer-monitoring-active #monitoringPanel>.toolbar #pagination{
+  align-items:center!important;
+  gap:6px!important;
+}
+body.transfer-monitoring-active #monitoringPanel>.toolbar #pagination button,
+body.transfer-monitoring-active #monitoringPanel>.toolbar .actions button,
+body.transfer-monitoring-active #monitoringPanel>.toolbar button#setupBtn,
+body.transfer-monitoring-active #monitoringPanel>.toolbar button#addTransferRowBtn,
+body.transfer-monitoring-active #monitoringPanel>.toolbar button#saveTransferRowsBtn{
+  height:28px!important;
+  min-height:28px!important;
+  padding:5px 10px!important;
+  font-size:10px!important;
+  line-height:1.15!important;
+  border-radius:6px!important;
+}
+body.transfer-monitoring-active #monitoringPanel>.toolbar #pagination .pagination-label{
+  font-size:10px!important;
+  line-height:1.15!important;
+  padding:0 2px!important;
+}
+body.transfer-monitoring-active #monitoringPanel>.toolbar .transfer-sort-control{
+  display:inline-flex!important;
+  align-items:center!important;
+  gap:6px!important;
+  font-size:10px!important;
+  line-height:1.15!important;
+}
+body.transfer-monitoring-active #monitoringPanel>.toolbar .transfer-sort-control select{
+  height:28px!important;
+  min-height:28px!important;
+  padding:4px 9px!important;
+  font-size:10px!important;
+  line-height:1.15!important;
+  border-radius:6px!important;
+}
+body.transfer-monitoring-active #dashboardCards.transfer-dashboard{
+  transform:translateY(-8px)!important;
+  margin-bottom:13px!important;
+}
+@media(max-width:900px){
+  body.transfer-monitoring-active #dashboardCards.transfer-dashboard{
+    transform:translateY(-8px)!important;
+  }
+}
+</style>
