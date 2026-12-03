@@ -3811,7 +3811,7 @@ function submitHoldStatus(ev){ev.preventDefault();const remark=el('transferHoldR
 function cancelJORecord(rec){
  if(!rec||rec.Status==='Cancelled')return;
  const label=String(rec['J.O']||rec['Record ID']||'this J.O.');
- if(!confirm('Mark '+label+' as Cancelled?\\n\\nThe record and its details will be kept.'))return;
+ if(!confirm('Mark '+label+' as Cancelled?\n\nThe record and its details will be kept.'))return;
  const buttonEl=el('tbody').querySelector('tr button.jo-cancel-icon');
  if(buttonEl)buttonEl.disabled=true;
  callServer('updateJOStatus',[rec['Record ID'],'Cancelled'],result=>{
