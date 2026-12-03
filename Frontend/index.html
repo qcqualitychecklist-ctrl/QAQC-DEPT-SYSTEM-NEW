@@ -3909,53 +3909,7 @@ function openPdiDecisionModal(rec){
   if(decision==='Approved')updated['QC in Charge']=qc.value.trim();
   if(decision==='Rescheduled'){updated['Date of PDI']=date.value;updated.Time=time.value;}
   const logo=document.querySelector('.system-topbar-logo');
-  const requestHtml='<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Pre-Delivery Inspection Request</title>'+pdiRequestPrintStyles()+'</head><body>'+buildPdiRequestMarkup(updated,logo?logo.src:'',decision)+'\n<style id="qaqc-header-80px-refno-fix">
-:root{--system-header-height:80px!important}
-.system-topbar{height:80px!important;min-height:80px!important;max-height:80px!important;box-sizing:border-box!important;display:flex!important;align-items:center!important;padding:5px 20px!important;gap:14px!important}
-.system-topbar-brand{align-items:center!important;gap:14px!important;min-width:0!important}
-.system-topbar-logo{height:46px!important;max-height:46px!important;width:170px!important;object-fit:contain!important}
-.system-brand-divider{height:38px!important}
-.system-topbar-title h1{font-size:20px!important;line-height:1.1!important}
-.system-topbar-title p{font-size:11px!important;line-height:1.15!important;margin-top:3px!important}
-.system-topbar-right{align-items:center!important;gap:12px!important}
-.system-global-search{height:30px!important;min-height:30px!important;width:clamp(185px,22vw,285px)!important;padding:0 10px!important;gap:7px!important;border-radius:8px!important;background:#f3f6fb!important;border:1px solid #cbd6e5!important;box-shadow:inset 0 1px 2px #0b244008!important}
-.system-global-search input{height:26px!important;padding:2px 0!important;font-size:12px!important}
-.system-global-search .system-search-icon,.system-global-search .system-search-icon svg{width:15px!important;height:15px!important;flex-basis:15px!important}
-.system-notification,.system-account{margin:0!important}
-.system-notification-button{width:36px!important;height:36px!important}
-.system-account-trigger,.system-account-avatar{width:40px!important;height:40px!important;min-width:40px!important;max-width:40px!important;flex-basis:40px!important}
-.app>.sidebar,.app.sidebar-collapsed>.sidebar{grid-row:2!important;top:0!important;margin-top:0!important;height:calc(100vh - 80px)!important;min-height:calc(100vh - 80px)!important;padding-top:8px!important}
-.app>main{grid-row:2!important;margin-top:0!important;padding-top:0!important}
-.intro{top:80px!important}
-@media(max-width:900px){.system-topbar{height:80px!important;min-height:80px!important;max-height:80px!important;padding:5px 12px!important;gap:9px!important}.system-topbar-logo{width:132px!important;height:40px!important;max-height:40px!important}.system-topbar-title h1{font-size:16px!important}.system-topbar-title p{font-size:9px!important}.system-topbar-right{gap:8px!important}.system-global-search{width:clamp(145px,24vw,220px)!important}.app>.sidebar,.app.sidebar-collapsed>.sidebar{height:calc(100vh - 80px)!important;min-height:calc(100vh - 80px)!important}.intro{top:80px!important}}
-@media(max-width:600px){.system-topbar{padding:4px 8px!important}.system-topbar-logo{width:104px!important;height:34px!important;max-height:34px!important}.system-topbar-title h1{font-size:13px!important}.system-topbar-title p{font-size:8px!important}.system-global-search{width:clamp(120px,27vw,175px)!important;height:29px!important;min-height:29px!important}.system-global-search input{font-size:10px!important}.system-notification-button{width:30px!important;height:30px!important}.system-account-trigger,.system-account-avatar{width:32px!important;height:32px!important;min-width:32px!important;max-width:32px!important;flex-basis:32px!important}}
-</style>
-<style id="qaqc-global-header-75px-v1">
-/* Global header: compact 75px height; keep navigation and content aligned below it. */
-:root{--system-header-height:75px!important}
-.system-topbar{
-  height:75px!important;min-height:75px!important;max-height:75px!important;
-  box-sizing:border-box!important;display:flex!important;align-items:center!important;
-}
-.app>.sidebar,.app.sidebar-collapsed>.sidebar{
-  grid-row:2!important;top:0!important;margin-top:0!important;
-  height:calc(100vh - 75px)!important;min-height:calc(100vh - 75px)!important;
-  padding-top:8px!important;
-}
-.app>main{grid-row:2!important;margin-top:0!important;padding-top:0!important}
-.intro{top:75px!important}
-@media(max-width:900px){
-  .system-topbar{height:75px!important;min-height:75px!important;max-height:75px!important}
-  .app>.sidebar,.app.sidebar-collapsed>.sidebar{height:calc(100vh - 75px)!important;min-height:calc(100vh - 75px)!important}
-  .intro{top:75px!important}
-}
-@media(max-width:600px){
-  .system-topbar{height:75px!important;min-height:75px!important;max-height:75px!important}
-  .app>.sidebar,.app.sidebar-collapsed>.sidebar{height:calc(100vh - 75px)!important;min-height:calc(100vh - 75px)!important}
-  .intro{top:75px!important}
-}
-</style>
-</body></html>';
+  const requestHtml='<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Pre-Delivery Inspection Request</title>'+pdiRequestPrintStyles()+'</head><body>'+buildPdiRequestMarkup(updated,logo?logo.src:'',decision)+'</body></html>';
   const payload={status:decision,qcInCharge:qc.value.trim(),reason:reason.value.trim(),newDate:date.value,newTime:time.value};
   save.disabled=true;save.textContent='Saving…';
   callServer('updatePdiStatusAndNotify',[ref,payload,requestHtml],result=>{
@@ -7066,4 +7020,28 @@ body.transfer-monitoring-active button{transition:filter .12s ease,transform .12
 body.transfer-monitoring-active button:not(:disabled):active{transform:translateY(1px) scale(.98)}
 body.transfer-monitoring-active button:focus-visible{outline:2px solid #60a5fa!important;outline-offset:2px!important}
 .transfer-sort-control{display:inline-flex;align-items:center;gap:6px;color:#64748b;font-size:11px;font-weight:700}.transfer-sort-control select{height:32px;border:1px solid #d6deea;border-radius:7px;background:#fff;color:#23364f;padding:0 8px;font-size:11px;font-weight:600}
+
+/* Global header: compact 75px height; keep navigation and content aligned below it. */
+:root{--system-header-height:75px!important}
+.system-topbar{
+  height:75px!important;min-height:75px!important;max-height:75px!important;
+  box-sizing:border-box!important;display:flex!important;align-items:center!important;
+}
+.app>.sidebar,.app.sidebar-collapsed>.sidebar{
+  grid-row:2!important;top:0!important;margin-top:0!important;
+  height:calc(100vh - 75px)!important;min-height:calc(100vh - 75px)!important;
+  padding-top:8px!important;
+}
+.app>main{grid-row:2!important;margin-top:0!important;padding-top:0!important}
+.intro{top:75px!important}
+@media(max-width:900px){
+  .system-topbar{height:75px!important;min-height:75px!important;max-height:75px!important}
+  .app>.sidebar,.app.sidebar-collapsed>.sidebar{height:calc(100vh - 75px)!important;min-height:calc(100vh - 75px)!important}
+  .intro{top:75px!important}
+}
+@media(max-width:600px){
+  .system-topbar{height:75px!important;min-height:75px!important;max-height:75px!important}
+  .app>.sidebar,.app.sidebar-collapsed>.sidebar{height:calc(100vh - 75px)!important;min-height:calc(100vh - 75px)!important}
+  .intro{top:75px!important}
+}
 </style>
