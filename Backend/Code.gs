@@ -1678,6 +1678,35 @@ function updateReworkFinishedDate(reworkId, concernSection, dateValue) {
   return {ok:true,dateFinished:value,concernSection:section,leadTime:leadTime,message:'Section Date Finished updated.'};
 }
 
+function updateJOStatus(recordId,nextStatus){
+  const id=String(recordId||'').trim(),status=String(nextStatus||'').trim();
+  if(!/^SRC-\\d+$/.test(id))throw new Error('J.O source row key is invalid. Refresh and try again.');
+  if(status!=='Cancelled')throw new Error('Only the Cancelled status is allowed for this action.');
+  const lock=LockService.getScriptLock();lock.waitLock(10000);
+  try{
+    const sh=SpreadsheetApp.openById(DATABASE_ID).getSheetByName(JO_OVERRIDE_SHEET);
+    if(!sh)throw new Error('Click Prepare Database first.');
+    const headers=sh.getRange(1,1,1,sh.getLastColumn()).getDisplayValues()[0].map(v=>String(v||'').trim());
+    const sourceCol=headers.indexOf('Source Row'),statusCol=headers.indexOf('Status'),updatedCol=headers.indexOf('Updated At');
+    if(sourceCol<0||statusCol<0)throw new Error('J.O Register override columns are missing.');
+    let target=0;
+    if(sh.getLastRow()>1){
+      const match=sh.getRange(2,sourceCol+1,sh.getLastRow()-1,1).createTextFinder(id).matchEntireCell(true).findNext();
+      if(match)target=match.getRow();
+    }
+    const now=new Date();
+    if(target){
+      sh.getRange(target,statusCol+1).setValue(status);
+      if(updatedCol>=0)sh.getRange(target,updatedCol+1).setValue(now);
+    }else{
+      const row=headers.map(h=>h==='Source Row'?id:h==='Updated At'?now:h==='Status'?status:'');
+      sh.appendRow(row);
+    }
+    invalidateModuleCache_('J.O Register','FGTS Monitoring');
+    return {ok:true,recordId:id,status:status,message:'J.O status updated to Cancelled.'};
+  }finally{lock.releaseLock();}
+}
+
 function saveJOOverride_(input) {
   if(!input)throw new Error('No J.O changes received.');
   const id=String(input['Record ID']||'');
