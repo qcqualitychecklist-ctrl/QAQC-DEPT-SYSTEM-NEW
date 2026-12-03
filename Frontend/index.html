@@ -7148,3 +7148,65 @@ body.transfer-monitoring-active #monitoringPanel>.toolbar .actions button{
 }
 body.transfer-monitoring-active #monitoringPanel>.toolbar .actions{gap:5px!important}
 </style>
+
+
+<style id="transfer-monitoring-compact-spacing-controls">
+/* Transfer Monitoring only: tighten header gap and lift dashboard cards slightly. */
+body.transfer-monitoring-active main{padding-top:5px!important}
+body.transfer-monitoring-active #monitoringPanel{padding-top:10px!important}
+body.transfer-monitoring-active #dashboardCards.transfer-dashboard{
+  margin-top:-2px!important;
+  margin-bottom:9px!important;
+}
+/* Keep all toolbar items close and compact. */
+body.transfer-monitoring-active #monitoringPanel>.toolbar{gap:5px!important}
+body.transfer-monitoring-active #monitoringPanel>.toolbar .actions{gap:4px!important}
+body.transfer-monitoring-active #monitoringPanel>.toolbar #pagination{gap:4px!important}
+body.transfer-monitoring-active #monitoringPanel>.toolbar #pagination button{
+  height:20px!important;min-height:20px!important;padding:2px 6px!important;
+  font-size:9px!important;line-height:1!important;border-radius:4px!important;
+}
+body.transfer-monitoring-active #monitoringPanel>.toolbar #pagination .pagination-label{
+  font-size:9px!important;line-height:1!important;
+}
+/* Extra-slim Prepare Database, Add Row, Save All and remaining toolbar actions. */
+body.transfer-monitoring-active #monitoringPanel>.toolbar #setupBtn,
+body.transfer-monitoring-active #monitoringPanel>.toolbar #addTransferRowBtn,
+body.transfer-monitoring-active #monitoringPanel>.toolbar #saveTransferRowsBtn{
+  height:18px!important;min-height:18px!important;padding:2px 5px!important;
+  font-size:8px!important;line-height:1!important;border-radius:4px!important;
+}
+body.transfer-monitoring-active #monitoringPanel>.toolbar .actions button{
+  height:18px!important;min-height:18px!important;padding:2px 5px!important;
+  font-size:8px!important;line-height:1!important;border-radius:4px!important;
+}
+/* Slim sort selector. */
+body.transfer-monitoring-active #monitoringPanel>.toolbar .transfer-sort-control{
+  gap:4px!important;font-size:9px!important;line-height:1!important;
+}
+body.transfer-monitoring-active #monitoringPanel>.toolbar .transfer-sort-control select{
+  height:20px!important;min-height:20px!important;padding:1px 5px!important;
+  font-size:8px!important;line-height:1!important;border-radius:4px!important;
+}
+/* Slim all Transfer Monitoring filters without changing their values or behavior. */
+body.transfer-monitoring-active #monitoringPanel #recordFilters{
+  gap:7px!important;padding:7px 8px!important;margin-bottom:8px!important;
+}
+body.transfer-monitoring-active #monitoringPanel #recordFilters .field label{
+  font-size:9px!important;margin-bottom:2px!important;line-height:1.1!important;
+}
+body.transfer-monitoring-active #monitoringPanel #recordFilters input,
+body.transfer-monitoring-active #monitoringPanel #recordFilters select{
+  height:23px!important;min-height:23px!important;padding:3px 6px!important;
+  font-size:9px!important;line-height:1!important;border-radius:4px!important;
+}
+body.transfer-monitoring-active #monitoringPanel #recordFilters>button,
+body.transfer-monitoring-active #monitoringPanel #recordFilters #resetFilters{
+  height:23px!important;min-height:23px!important;padding:3px 7px!important;
+  font-size:8px!important;line-height:1!important;border-radius:4px!important;
+}
+@media(max-width:900px){
+ body.transfer-monitoring-active main{padding-top:5px!important}
+ body.transfer-monitoring-active #dashboardCards.transfer-dashboard{margin-top:-2px!important}
+}
+</style>
