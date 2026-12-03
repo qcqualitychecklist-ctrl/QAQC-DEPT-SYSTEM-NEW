@@ -1708,11 +1708,13 @@ function ensureTransferAllocationColumns_(sh) {
   ['Allocation Pool Qty','Remaining For Record ID','Mounting','Category'].forEach(name=>{if(headers.indexOf(name)<0){const col=sh.getLastColumn()+1;sh.getRange(1,col).setValue(name).setFontWeight('bold').setBackground('#142b4a').setFontColor('#ffffff');}});
   const allHeaders=sh.getRange(1,1,1,sh.getLastColumn()).getDisplayValues()[0].map(v=>String(v||'').trim());
   const poolCol=allHeaders.indexOf('Allocation Pool Qty')+1,qtyCol=allHeaders.indexOf('Qty')+1,last=sh.getLastRow();
-  if(last>1&&poolCol>0&&qtyCol>0){
+  const backfillKey='QAQC_TRANSFER_POOL_BACKFILL_'+sh.getSheetId();
+  if(last>1&&poolCol>0&&qtyCol>0&&PropertiesService.getScriptProperties().getProperty(backfillKey)!=='1'){
     const count=last-1,pool=sh.getRange(2,poolCol,count,1).getValues(),qty=sh.getRange(2,qtyCol,count,1).getValues();
     let changed=false;
     for(let i=0;i<count;i++)if(pool[i][0]===''||pool[i][0]==null){pool[i][0]=Number(qty[i][0])||0;changed=true;}
     if(changed)sh.getRange(2,poolCol,count,1).setValues(pool);
+    PropertiesService.getScriptProperties().setProperty(backfillKey,'1');
   }
 }
 function syncRemainingTransferRow_(recordId) {
@@ -2029,7 +2031,7 @@ function saveTransferRowsBatch(rows) {
  ensureTransferAllocationColumns_(sh);
  const source=SpreadsheetApp.openById(JO_SOURCE_ID),sourceSheet=source.getSheets().find(s=>s.getSheetId()===JO_SOURCE_GID);
  if(!sourceSheet)throw new Error('Could not find J.O Register source sheet.');
- const sourceLast=sourceSheet.getLastRow(),sourceRows=sourceLast>=JO_SOURCE_START_ROW?sourceSheet.getRange(JO_SOURCE_START_ROW,1,sourceLast-JO_SOURCE_START_ROW+1,10).getDisplayValues():[];
+ const sourceLast=sourceSheet.getLastRow(),sourceRows=sourceLast>=JO_SOURCE_START_ROW?sourceSheet.getRange(JO_SOURCE_START_ROW,1,sourceLast-JO_SOURCE_START_ROW+1,10).getValues():[];
  const normalize=value=>String(value==null?'':value).replace(/\u00a0/g,' ').trim().replace(/\s+/g,' ').toUpperCase();
  const sourceByJobItem=new Map();sourceRows.forEach(src=>{const key=normalize(src[0])+'|'+normalize(src[8]);if(!sourceByJobItem.has(key))sourceByJobItem.set(key,[]);sourceByJobItem.get(key).push(src)});
  rows.forEach((row,i)=>{
@@ -2055,7 +2057,7 @@ function saveTransferRowsBatch(rows) {
  if(transferLast>1){
   const joCol=TRANSFER_HEADERS.indexOf('J.O')+1,itemCol=TRANSFER_HEADERS.indexOf('Item No.')+1,qtyCol=TRANSFER_HEADERS.indexOf('Qty')+1;
   const firstCol=joCol,lastCol=Math.max(joCol,itemCol,qtyCol),width=lastCol-firstCol+1;
-  const existing=sh.getRange(2,firstCol,transferLast-1,width).getDisplayValues();
+  const existing=sh.getRange(2,firstCol,transferLast-1,width).getValues();
   existing.forEach(r=>{const key=normalize(r[joCol-firstCol])+'|'+normalize(r[itemCol-firstCol]);if(key!=='|')priorByKey.set(key,(priorByKey.get(key)||0)+(Number(String(r[qtyCol-firstCol]||'').replace(/,/g,''))||0));});
  }
  pendingByKey.forEach((pending,key)=>{

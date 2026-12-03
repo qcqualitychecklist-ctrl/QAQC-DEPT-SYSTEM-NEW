@@ -3447,7 +3447,7 @@ function renderTransferDraftRows(heads){
    if(h==='Transfer ID'||h==='Ref. No.'){const s=document.createElement('span');s.className='transfer-draft-auto';s.textContent='AUTO';s.title='Generated automatically when saved';td.appendChild(s)}
    else if(h==='Date Received')addInput(h,'date','Date', {required:true});
    else if(h==='Time Received')addInput(h,'time','Time');
-   else if(h==='Section'){const select=createTransferFieldSelect(h,'',true);select.className+=' transfer-draft-input';select.dataset.field=h;select.addEventListener('change',()=>{draft.values[h]=select.value});td.appendChild(select)}
+   else if(h==='Section'){const select=createTransferFieldSelect(h,draft.values[h]??'',true);select.className+=' transfer-draft-input';select.dataset.field=h;select.addEventListener('change',()=>{draft.values[h]=select.value});td.appendChild(select)}
    else if(h==='Transfer No.')addInput(h,'text','Transfer No.');
    else if(h==='J.O'){
     const input=addInput(h,'text','J.O', {required:true,onInput:()=>{
@@ -3469,7 +3469,7 @@ function renderTransferDraftRows(heads){
    }
    else if(h==='Qty')addInput(h,'number','Qty',{required:true});
    else if(h==='Done Qty'){const s=document.createElement('span');s.className='transfer-draft-auto';s.textContent='0';td.appendChild(s)}
-   else if(['Status','Category','Section','Mounting'].includes(h)){const select=createTransferFieldSelect(h,'',true);select.className+=' transfer-draft-input';select.dataset.field=h;select.addEventListener('change',()=>{draft.values[h]=select.value});td.appendChild(select)}
+   else if(['Status','Category','Mounting'].includes(h)){const select=createTransferFieldSelect(h,draft.values[h]??'',true);select.className+=' transfer-draft-input';select.dataset.field=h;select.addEventListener('change',()=>{draft.values[h]=select.value});td.appendChild(select)}
    else if(['QC In Charge','FGTS No.','Date Finished','Reminders'].includes(h)){const s=document.createElement('span');s.className='transfer-draft-auto';s.textContent='—';td.appendChild(s)}
    else if(h==='Status Remark'||h==='Remarks')addInput(h,'text',h);
    else if(h==='Action'){
@@ -3493,8 +3493,7 @@ function createTransferCopyButton(onClick){
  return b;
 }
 function copyTransferValues(source){
- const values={};['Date Received','Time Received','Section','Transfer No.','J.O','S.O','Client','Item No.','Panel Name','Mounting','Qty','Location','Status Remark','Remarks','Category'].forEach(k=>values[k]=source[k]??'');
- values.Status='Ongoing';
+ const values={};['Date Received','Time Received','Section','Transfer No.','J.O','S.O','Client','Item No.','Panel Name','Mounting','Qty','Location','Status','Status Remark','Remarks','Category'].forEach(k=>values[k]=source[k]??'');
  return values;
 }
 function copyTransferRow(rec){
@@ -7282,4 +7281,9 @@ body.transfer-monitoring-active #dashboardCards.transfer-dashboard{
     transform:translateY(-8px)!important;
   }
 }
+</style>
+
+<style id="transfer-dashboard-filter-spacing">
+body.transfer-monitoring-active #dashboardCards.transfer-dashboard{margin-bottom:18px!important}
+body.transfer-monitoring-active #recordFilters{margin-top:8px!important}
 </style>
