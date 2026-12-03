@@ -3930,6 +3930,31 @@ function openPdiDecisionModal(rec){
 @media(max-width:900px){.system-topbar{height:80px!important;min-height:80px!important;max-height:80px!important;padding:5px 12px!important;gap:9px!important}.system-topbar-logo{width:132px!important;height:40px!important;max-height:40px!important}.system-topbar-title h1{font-size:16px!important}.system-topbar-title p{font-size:9px!important}.system-topbar-right{gap:8px!important}.system-global-search{width:clamp(145px,24vw,220px)!important}.app>.sidebar,.app.sidebar-collapsed>.sidebar{height:calc(100vh - 80px)!important;min-height:calc(100vh - 80px)!important}.intro{top:80px!important}}
 @media(max-width:600px){.system-topbar{padding:4px 8px!important}.system-topbar-logo{width:104px!important;height:34px!important;max-height:34px!important}.system-topbar-title h1{font-size:13px!important}.system-topbar-title p{font-size:8px!important}.system-global-search{width:clamp(120px,27vw,175px)!important;height:29px!important;min-height:29px!important}.system-global-search input{font-size:10px!important}.system-notification-button{width:30px!important;height:30px!important}.system-account-trigger,.system-account-avatar{width:32px!important;height:32px!important;min-width:32px!important;max-width:32px!important;flex-basis:32px!important}}
 </style>
+<style id="qaqc-global-header-75px-v1">
+/* Global header: compact 75px height; keep navigation and content aligned below it. */
+:root{--system-header-height:75px!important}
+.system-topbar{
+  height:75px!important;min-height:75px!important;max-height:75px!important;
+  box-sizing:border-box!important;display:flex!important;align-items:center!important;
+}
+.app>.sidebar,.app.sidebar-collapsed>.sidebar{
+  grid-row:2!important;top:0!important;margin-top:0!important;
+  height:calc(100vh - 75px)!important;min-height:calc(100vh - 75px)!important;
+  padding-top:8px!important;
+}
+.app>main{grid-row:2!important;margin-top:0!important;padding-top:0!important}
+.intro{top:75px!important}
+@media(max-width:900px){
+  .system-topbar{height:75px!important;min-height:75px!important;max-height:75px!important}
+  .app>.sidebar,.app.sidebar-collapsed>.sidebar{height:calc(100vh - 75px)!important;min-height:calc(100vh - 75px)!important}
+  .intro{top:75px!important}
+}
+@media(max-width:600px){
+  .system-topbar{height:75px!important;min-height:75px!important;max-height:75px!important}
+  .app>.sidebar,.app.sidebar-collapsed>.sidebar{height:calc(100vh - 75px)!important;min-height:calc(100vh - 75px)!important}
+  .intro{top:75px!important}
+}
+</style>
 </body></html>';
   const payload={status:decision,qcInCharge:qc.value.trim(),reason:reason.value.trim(),newDate:date.value,newTime:time.value};
   save.disabled=true;save.textContent='Saving…';
