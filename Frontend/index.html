@@ -3152,19 +3152,6 @@ function loadRecords(useCache=false,silent=false){
  if(loading&&!silent)loading.classList.add('show');
  records=modulePartialCache[cacheKey]||[];recordsLoadedFully=false;
  if(!silent)renderTable();
- if(requestedModule==='Transfer Monitoring'){
-  callServer('getModuleData',[requestedModule,'',1,PAGE_SIZE,true,false],all=>{
-   if(token!==moduleLoadTokens[requestedModule])return;
-   moduleLoadInFlight[cacheKey]=false;
-   if(!all||!all.ok){if(currentPage===requestedModule&&loading&&!silent)loading.classList.remove('show');return}
-   recordCache[cacheKey]=all.records||[];delete modulePartialCache[cacheKey];
-   if(currentPage===requestedModule){records=recordCache[cacheKey];recordsLoadedFully=true;renderTable();if(loading&&!silent)loading.classList.remove('show')}
-  },()=>{
-   if(token!==moduleLoadTokens[requestedModule])return;
-   moduleLoadInFlight[cacheKey]=false;if(currentPage===requestedModule&&loading&&!silent)loading.classList.remove('show');
-  });
-  return;
- }
  callServer('getModuleData',[requestedModule,'',1,PAGE_SIZE,false,false],first=>{
   if(token!==moduleLoadTokens[requestedModule])return;
   if(!first||!first.ok){
