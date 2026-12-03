@@ -3975,7 +3975,70 @@ function openPdiDecisionModal(rec){
   if(decision==='Approved')updated['QC in Charge']=qc.value.trim();
   if(decision==='Rescheduled'){updated['Date of PDI']=date.value;updated.Time=time.value;}
   const logo=document.querySelector('.system-topbar-logo');
-  const requestHtml='<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Pre-Delivery Inspection Request</title>'+pdiRequestPrintStyles()+'</head><body>'+buildPdiRequestMarkup(updated,logo?logo.src:'',decision)+'</body></html>';
+  const requestHtml='<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Pre-Delivery Inspection Request</title>'+pdiRequestPrintStyles()+'</head><body>'+buildPdiRequestMarkup(updated,logo?logo.src:'',decision)+'
+<style id="jo-register-match-transfer-final-spacing">
+/* J.O Register: use the same dashboard, filter and workspace spacing as Transfer Monitoring. */
+body.jo-register-active main{padding-top:5px!important;padding-left:14px!important;padding-right:14px!important}
+body.jo-register-active #monitoringPanel{padding-top:10px!important}
+body.jo-register-active main>.intro{
+  min-height:58px!important;height:auto!important;margin-top:0!important;margin-bottom:15px!important;
+  padding:2px 4px 2px 16px!important;box-sizing:border-box!important
+}
+body.jo-register-active main>.intro #pageHeading,
+body.jo-register-active main>.intro h2{font-size:25px!important;line-height:1.15!important;margin:0 0 4px!important}
+body.jo-register-active main>.intro #pageDescription{font-size:14px!important;line-height:1.35!important;margin:0!important}
+body.jo-register-active #dashboardCards.jo-dashboard{
+  display:grid!important;grid-template-columns:repeat(6,minmax(0,1fr))!important;
+  grid-auto-flow:column!important;grid-auto-rows:auto!important;gap:6px!important;
+  margin-top:-2px!important;margin-bottom:18px!important;overflow:visible!important
+}
+body.jo-register-active #dashboardCards.jo-dashboard .dash-card{
+  min-width:0!important;height:auto!important;min-height:0!important;max-height:none!important;
+  padding:8px 9px!important;border-radius:8px!important;box-sizing:border-box!important
+}
+body.jo-register-active #dashboardCards.jo-dashboard .dash-label{
+  font-size:9px!important;line-height:1.2!important;white-space:nowrap!important
+}
+body.jo-register-active #dashboardCards.jo-dashboard .dash-value{
+  font-size:18px!important;line-height:1.15!important;margin-top:4px!important
+}
+body.jo-register-active #recordFilters.jo-filterbar{
+  display:grid!important;grid-template-columns:repeat(5,minmax(105px,1fr)) 32px!important;
+  gap:7px!important;padding:7px 8px!important;margin-top:8px!important;margin-bottom:8px!important;
+  align-items:end!important
+}
+body.jo-register-active #recordFilters.jo-filterbar .field label{
+  font-size:9px!important;line-height:1.1!important;margin-bottom:2px!important
+}
+body.jo-register-active #recordFilters.jo-filterbar input,
+body.jo-register-active #recordFilters.jo-filterbar select{
+  height:23px!important;min-height:23px!important;padding:3px 6px!important;
+  font-size:9px!important;line-height:1!important;border-radius:4px!important;box-sizing:border-box!important
+}
+body.jo-register-active #recordFilters.jo-filterbar #resetFilters{
+  display:inline-flex!important;align-items:center!important;justify-content:center!important;
+  width:32px!important;min-width:32px!important;max-width:32px!important;
+  height:23px!important;min-height:23px!important;max-height:23px!important;
+  padding:0!important;margin:0 0 0 1px!important;align-self:end!important;box-sizing:border-box!important;
+  border:1px solid #cbd8e8!important;border-radius:5px!important;background:#fff!important;
+  color:#2459a9!important;font-size:0!important;line-height:0!important
+}
+body.jo-register-active #recordFilters.jo-filterbar #resetFilters svg{
+  display:block!important;width:15px!important;height:15px!important;fill:none!important;
+  stroke:currentColor!important;stroke-width:1.8!important;stroke-linecap:round!important;stroke-linejoin:round!important
+}
+@media(max-width:1100px){
+  body.jo-register-active #dashboardCards.jo-dashboard{grid-template-columns:repeat(4,minmax(0,1fr))!important;grid-auto-flow:row!important}
+  body.jo-register-active #recordFilters.jo-filterbar{grid-template-columns:repeat(3,minmax(0,1fr)) 32px!important}
+}
+@media(max-width:600px){
+  body.jo-register-active main{padding:12px 8px!important}
+  body.jo-register-active #dashboardCards.jo-dashboard{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+  body.jo-register-active #recordFilters.jo-filterbar{grid-template-columns:repeat(2,minmax(0,1fr)) 32px!important}
+}
+</style>
+
+</body></html>';
   const payload={status:decision,qcInCharge:qc.value.trim(),reason:reason.value.trim(),newDate:date.value,newTime:time.value};
   save.disabled=true;save.textContent='Saving…';
   callServer('updatePdiStatusAndNotify',[ref,payload,requestHtml],result=>{
