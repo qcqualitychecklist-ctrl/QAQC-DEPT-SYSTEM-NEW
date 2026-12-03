@@ -1680,7 +1680,7 @@ function updateReworkFinishedDate(reworkId, concernSection, dateValue) {
 
 function updateJOStatus(recordId,nextStatus){
   const id=String(recordId||'').trim(),status=String(nextStatus||'').trim();
-  if(!/^SRC-\\d+$/.test(id))throw new Error('J.O source row key is invalid. Refresh and try again.');
+  if(!/^SRC-\d+$/.test(id))throw new Error('J.O source row key is invalid. Refresh and try again.');
   if(status!=='Cancelled')throw new Error('Only the Cancelled status is allowed for this action.');
   const lock=LockService.getScriptLock();lock.waitLock(10000);
   try{
@@ -2393,6 +2393,6 @@ function deleteJO(recordId) {
 }
 function formatCell_(v){if(v instanceof Date)return Utilities.formatDate(v,Session.getScriptTimeZone(),'yyyy-MM-dd');return v==null?'':v;}
 function formatTimeCell_(v){if(v instanceof Date)return Utilities.formatDate(v,Session.getScriptTimeZone(),'HH:mm');return v==null?'':String(v).trim();}
-function formatPdiTimeCell_(v){if(v instanceof Date)return Utilities.formatDate(v,Session.getScriptTimeZone(),'h:mm a');const s=String(v==null?'':v).trim(),m=s.match(/^(\\d{1,2}):(\\d{2})$/);if(!m)return s;const h=Number(m[1]);return ((h%12)||12)+':'+m[2]+' '+(h>=12?'PM':'AM');}
+function formatPdiTimeCell_(v){if(v instanceof Date)return Utilities.formatDate(v,Session.getScriptTimeZone(),'h:mm a');const s=String(v==null?'':v).trim(),m=s.match(/^(\d{1,2}):(\d{2})$/);if(!m)return s;const h=Number(m[1]);return ((h%12)||12)+':'+m[2]+' '+(h>=12?'PM':'AM');}
 
 // Deployment sync marker: persistent FGTS/J.O source snapshots are enabled.
