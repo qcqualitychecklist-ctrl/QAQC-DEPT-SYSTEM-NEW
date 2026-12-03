@@ -3812,7 +3812,8 @@ function cancelJORecord(rec){
  if(!rec||rec.Status==='Cancelled')return;
  const label=String(rec['J.O']||rec['Record ID']||'this J.O.');
  if(!confirm('Mark '+label+' as Cancelled?\n\nThe record and its details will be kept.'))return;
- const rowEl=Array.from(el('tbody').querySelectorAll('tr')).find(row=>row.dataset.recordId===String(rec['Record ID']));\n const buttonEl=rowEl&&rowEl.querySelector('button.jo-cancel-icon');
+ const rowEl=Array.from(el('tbody').querySelectorAll('tr')).find(row=>row.dataset.recordId===String(rec['Record ID']));
+ const buttonEl=rowEl&&rowEl.querySelector('button.jo-cancel-icon');
  if(buttonEl)buttonEl.disabled=true;
  callServer('updateJOStatus',[rec['Record ID'],'Cancelled'],result=>{
   if(!result||result.ok===false){if(buttonEl)buttonEl.disabled=false;showStatus(false,'Cancellation failed',result&&result.message||'Unable to update J.O. status.');return}
