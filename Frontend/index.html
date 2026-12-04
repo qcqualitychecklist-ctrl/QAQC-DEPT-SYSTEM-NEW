@@ -3831,12 +3831,25 @@ function updateJOStatusFromIcon(rec,nextStatus,dateCompletion,onSuccess,onFailur
  if(buttonEl)buttonEl.disabled=true;
  callServer('updateJOStatus',[rec['Record ID'],nextStatus,dateCompletion||''],result=>{
   if(!result||result.ok===false){if(buttonEl)buttonEl.disabled=false;showStatus(false,'Status update failed',result&&result.message||'Unable to update J.O. status.');return}
+  // Invalidate any older in-flight J.O read so its stale Open value cannot
+  // overwrite this successful save after the row has already been updated.
+  moduleLoadTokens['J.O Register']=(moduleLoadTokens['J.O Register']||0)+1;
+  moduleLoadInFlight['J.O Register::']=false;
   rec.Status=nextStatus;
-  if(nextStatus==='Finished')rec['Date Served']=dateCompletion;
-  if(typeof onSuccess==='function')onSuccess(result);
-  const idx=records.findIndex(row=>String(row['Record ID'])===String(rec['Record ID']));
-  if(idx>=0)records[idx]=rec;
+  if(nextStatus==='Finished'){
+   rec['Date Served']=dateCompletion;
+   if(!String(rec['FGTS No.']||'').trim())rec['FGTS No.']='-';
+  }
+  const updateMatchingRows=list=>{
+   if(!Array.isArray(list))return;
+   const idx=list.findIndex(row=>String(row['Record ID'])===String(rec['Record ID']));
+   if(idx>=0)list[idx]=Object.assign({},list[idx],rec);
+  };
+  updateMatchingRows(records);
+  Object.keys(recordCache).filter(key=>key.startsWith('J.O Register::')).forEach(key=>updateMatchingRows(recordCache[key]));
+  Object.keys(modulePartialCache).filter(key=>key.startsWith('J.O Register::')).forEach(key=>updateMatchingRows(modulePartialCache[key]));
   recordCache['J.O Register::']=records;
+  if(typeof onSuccess==='function')onSuccess(result);
   renderTable();
   showStatus(true,nextStatus==='Finished'?'J.O Finished':'J.O Cancelled',result.message||label+' marked as '+nextStatus+'.');
  },error=>{
