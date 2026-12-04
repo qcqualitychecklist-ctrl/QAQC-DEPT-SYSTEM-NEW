@@ -3808,17 +3808,18 @@ let pendingHoldTransfer=null,pendingHoldSelect=null;
 function openHoldStatusForm(rec,select){pendingHoldTransfer=rec;pendingHoldSelect=select;el('transferHoldRemarks').value=String(rec['Status Remark']||'');openModal('transferHoldModal');setTimeout(()=>el('transferHoldRemarks').focus(),30)}
 function cancelHoldStatus(){if(pendingHoldSelect&&pendingHoldTransfer)pendingHoldSelect.value=pendingHoldTransfer.Status||'Ongoing';closeModal('transferHoldModal');pendingHoldTransfer=null;pendingHoldSelect=null}
 function submitHoldStatus(ev){ev.preventDefault();const remark=el('transferHoldRemarks').value.trim();if(!remark){el('transferHoldRemarks').focus();return}const rec=pendingHoldTransfer;if(!rec)return;const btn=el('transferHoldSave');btn.disabled=true;quickStatus(rec,'Hold',remark,()=>{btn.disabled=false;closeModal('transferHoldModal');pendingHoldTransfer=null;pendingHoldSelect=null},()=>{btn.disabled=false})}
-function updateJOStatusFromIcon(rec,nextStatus){
+function updateJOStatusFromIcon(rec,nextStatus,dateCompletion){
  if(!rec||!['Cancelled','Finished'].includes(nextStatus)||rec.Status===nextStatus)return;
  const label=String(rec['J.O']||rec['Record ID']||'this J.O.');
- const verb=nextStatus==='Finished'?'mark as Finished':'mark as Cancelled';
- if(!confirm('Are you sure you want to '+verb+' '+label+'?\\n\\nThe record and its details will be kept.'))return;
+ if(nextStatus==='Finished'&&!dateCompletion)return;
+ if(nextStatus==='Cancelled'&&!confirm('Are you sure you want to mark '+label+' as Cancelled?\\n\\nThe record and its details will be kept.'))return;
  const rowEl=Array.from(el('tbody').querySelectorAll('tr')).find(row=>row.dataset.recordId===String(rec['Record ID']));
  const buttonEl=rowEl&&rowEl.querySelector(nextStatus==='Finished'?'button.jo-finished-icon':'button.jo-cancel-icon');
  if(buttonEl)buttonEl.disabled=true;
- callServer('updateJOStatus',[rec['Record ID'],nextStatus],result=>{
+ callServer('updateJOStatus',[rec['Record ID'],nextStatus,dateCompletion||''],result=>{
   if(!result||result.ok===false){if(buttonEl)buttonEl.disabled=false;showStatus(false,'Status update failed',result&&result.message||'Unable to update J.O. status.');return}
   rec.Status=nextStatus;
+  if(nextStatus==='Finished')rec['Date Served']=dateCompletion;
   const idx=records.findIndex(row=>String(row['Record ID'])===String(rec['Record ID']));
   if(idx>=0)records[idx]=rec;
   recordCache['J.O Register::']=records;
@@ -3830,7 +3831,27 @@ function updateJOStatusFromIcon(rec,nextStatus){
  });
 }
 function cancelJORecord(rec){updateJOStatusFromIcon(rec,'Cancelled')}
-function finishJORecord(rec){updateJOStatusFromIcon(rec,'Finished')}
+function finishJORecord(rec){openJOCompletionDateForm(rec)}
+function openJOCompletionDateForm(rec){
+ if(!rec||rec.Status==='Finished')return;
+ const modal=document.createElement('div');modal.className='modal open jo-completion-date-modal';modal.setAttribute('role','dialog');modal.setAttribute('aria-modal','true');
+ const dialog=document.createElement('div');dialog.className='dialog jo-completion-date-dialog';
+ const head=document.createElement('div');head.className='dialoghead';const heading=document.createElement('h3');heading.textContent='Close J.O. — Date Completion';head.appendChild(heading);
+ const body=document.createElement('div');body.className='jo-completion-date-body';
+ const label=document.createElement('label');label.textContent='Date Completion';label.setAttribute('for','joCompletionDateInput');
+ const input=document.createElement('input');input.type='date';input.id='joCompletionDateInput';input.required=true;input.value=String(rec['Date Served']||'').slice(0,10);
+ const sub=document.createElement('div');sub.className='muted';sub.textContent='Select the date the J.O. was completed.';
+ body.append(label,input,sub);
+ const actions=document.createElement('div');actions.className='actions jo-completion-date-actions';
+ const cancel=button('Cancel','',()=>modal.remove());
+ const save=button('Save','primary',()=>{
+  const date=input.value;if(!date){input.focus();input.reportValidity();return}
+  save.disabled=true;cancel.disabled=true;
+  updateJOStatusFromIcon(rec,'Finished',date);
+  modal.remove();
+ });
+ actions.append(cancel,save);dialog.append(head,body,actions);modal.append(dialog);document.body.append(modal);input.focus();
+}
 function quickStatus(rec,status,remark,onDone,onFail){const previous=rec.Status,previousRemark=rec['Status Remark']||'';const data={recordId:rec['Record ID'],status:status,remark:remark!==undefined?remark:previousRemark};rec.Status=status;rec['Status Remark']=data.remark;const idx=records.findIndex(x=>String(x['Record ID'])===String(rec['Record ID']));if(idx>=0)records[idx]=rec;recordCache['Transfer Monitoring::']=records;renderTable();showStatus(true,'Updating status…','Saving the status change.');callServer('updateTransferStatusFast',[data.recordId,data.status,data.remark],r=>{if(!r||r.ok===false){rec.Status=previous;rec['Status Remark']=previousRemark;renderTable();showStatus(false,'Status update failed',r&&r.message||'Unable to update transfer status.');if(onFail)onFail(r);return}showStatus(true,'Status updated',rec['Transfer ID']+' — '+status);if(onDone)onDone()},err=>{rec.Status=previous;rec['Status Remark']=previousRemark;renderTable();showStatus(false,'Status update failed',err&&err.message||String(err));if(onFail)onFail(err)})}
 function removeTransfer(rec){callServer('deleteTransfer',[rec['Record ID']],r=>{if(!r||r.ok===false){showStatus(false,'Delete failed',r&&r.message||'Unable to delete transfer.');return}records=records.filter(x=>String(x['Record ID'])!==String(rec['Record ID']));recordCache['Transfer Monitoring::']=records;renderTable();refreshFgtsRecordsSilently();showStatus(true,r.message,rec['Transfer ID']+' deleted.')},err=>showStatus(false,'Delete failed',err&&err.message||String(err)))}
 function openAllocations(rec){activeTransfer=rec;allocations=[];el('allocationTitle').textContent='FGTS / QC Allocation';el('allocationSubtitle').textContent='Transfer ID: '+rec['Transfer ID']+' | Transfer Qty: '+rec.Qty;resetAllocationForm();openModal('allocationModal');loadAllocations()}
@@ -7876,4 +7897,17 @@ body.jo-register-active #monitoringPanel table.jo-table tbody td.actioncell butt
 body.jo-register-active #monitoringPanel table.jo-table tbody td.actioncell button.jo-finished-icon:disabled{
   opacity:.42!important;cursor:not-allowed!important;
 }
+</style>
+
+
+<style id="jo-completion-date-form">
+.jo-completion-date-modal{z-index:10050!important}
+.jo-completion-date-dialog{width:min(360px,calc(100vw - 32px))!important;max-width:360px!important;padding:0 18px 18px!important;border-radius:10px!important}
+.jo-completion-date-dialog>.dialoghead{margin:0 -18px 16px!important;padding:13px 18px!important;background:#17375f!important;color:#fff!important;border-radius:10px 10px 0 0!important}
+.jo-completion-date-dialog>.dialoghead h3{margin:0!important;color:#fff!important;font-size:14px!important}
+.jo-completion-date-body{display:flex;flex-direction:column;gap:7px}
+.jo-completion-date-body label{font-size:12px;font-weight:700;color:#17375f}
+.jo-completion-date-body input{width:100%;height:36px;padding:6px 9px;border:1px solid #cbd5e1;border-radius:6px;font:inherit;box-sizing:border-box}
+.jo-completion-date-body .muted{font-size:10px;color:#64748b}
+.jo-completion-date-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:17px}
 </style>
