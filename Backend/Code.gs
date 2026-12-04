@@ -1421,7 +1421,7 @@ function getExternalJORecords_(searchText) {
     ['Qty','Transferred','Balance'].forEach(h=>o[h]=Number(String(o[h]||0).replace(/,/g,''))||0);
     // J.O Register Date Completion is item-specific and appears only after
     // the transferred quantity reaches that exact source item's required Qty.
-    if(o.Qty<=0||o.Transferred<o.Qty)o['Date Served']='';
+    if((o.Qty<=0||o.Transferred<o.Qty)&&o.Status!=='Finished')o['Date Served']='';
     const finalDue=joParseDate_(o['Delivery Date']), finalServed=joParseDate_(o['Date Served']);
     o.Timeliness=finalServed&&finalDue?(finalServed.getTime()<=finalDue.getTime()?'On Time':'Delayed'):'Pending';
     if(!q||Object.values(o).join(' ').toLowerCase().includes(q))records.push(o);

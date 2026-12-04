@@ -3820,12 +3820,12 @@ function updateJOStatusFromIcon(rec,nextStatus,dateCompletion,onSuccess,onFailur
   if(!result||result.ok===false){if(buttonEl)buttonEl.disabled=false;showStatus(false,'Status update failed',result&&result.message||'Unable to update J.O. status.');return}
   rec.Status=nextStatus;
   if(nextStatus==='Finished')rec['Date Served']=dateCompletion;
+  if(typeof onSuccess==='function')onSuccess(result);
   const idx=records.findIndex(row=>String(row['Record ID'])===String(rec['Record ID']));
   if(idx>=0)records[idx]=rec;
   recordCache['J.O Register::']=records;
   renderTable();
   showStatus(true,nextStatus==='Finished'?'J.O Finished':'J.O Cancelled',result.message||label+' marked as '+nextStatus+'.');
-  if(typeof onSuccess==='function')onSuccess(result);
  },error=>{
   if(buttonEl)buttonEl.disabled=false;
   showStatus(false,'Status update failed',error&&error.message||String(error));
