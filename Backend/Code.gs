@@ -1690,7 +1690,10 @@ function updateJOStatus(recordId,nextStatus,dateCompletion){
     completionDate=new Date(parts[0],parts[1]-1,parts[2],12,0,0);
     if(isNaN(completionDate.getTime())||completionDate.getFullYear()!==parts[0]||completionDate.getMonth()!==parts[1]-1||completionDate.getDate()!==parts[2])throw new Error('Please select a valid Date Completion.');
   }
-  const lock=LockService.getScriptLock();lock.waitLock(10000);
+  // Use the user lock so the scheduled source-snapshot job (which uses the
+  // script lock for long external reads) cannot block a manual J.O close.
+  const lock=LockService.getUserLock();
+  if(!lock.tryLock(10000))throw new Error('Another J.O update is still being saved. Please wait a moment and try again.');
   try{
     const sh=SpreadsheetApp.openById(DATABASE_ID).getSheetByName(JO_OVERRIDE_SHEET);
     if(!sh)throw new Error('Click Prepare Database first.');
@@ -1711,9 +1714,43 @@ function updateJOStatus(recordId,nextStatus,dateCompletion){
       const row=headers.map(h=>h==='Source Row'?id:h==='Updated At'?now:h==='Status'?status:h==='Date Served'&&status==='Finished'?completionDate:'');
       sh.appendRow(row);
     }
-    invalidateModuleCache_('J.O Register','FGTS Monitoring');
-    return {ok:true,recordId:id,status:status,dateCompletion:completionDate?Utilities.formatDate(completionDate,Session.getScriptTimeZone(),'yyyy-MM-dd'):'',message:'J.O status updated to '+status+(completionDate?' with Date Completion saved.':'.')};
+    SpreadsheetApp.flush();
   }finally{lock.releaseLock();}
+  // Update the retained source snapshot itself. Merely clearing CacheService
+  // is insufficient because getModuleData prefers this snapshot on next load.
+  patchJOSourceSnapshot_(id,status,completionDate);
+  const cache=CacheService.getScriptCache();
+  cache.remove('qaqc_module_v2_J_O_Register');
+  cache.remove('qaqc_module_v3_J_O_Register');
+  return {ok:true,recordId:id,status:status,dateCompletion:completionDate?Utilities.formatDate(completionDate,Session.getScriptTimeZone(),'yyyy-MM-dd'):'',message:'J.O status updated to '+status+(completionDate?' with Date Completion saved.':'.')};
+}
+function patchJOSourceSnapshot_(recordId,status,completionDate){
+  try{
+    const ss=SpreadsheetApp.openById(DATABASE_ID),sh=ss.getSheetByName(SOURCE_SNAPSHOT_SHEET_);
+    if(!sh||sh.getLastRow()<2)return false;
+    const rows=sh.getRange(2,1,sh.getLastRow()-1,4).getValues();
+    let changed=false;
+    rows.forEach((row,index)=>{
+      if(String(row[0])!=='J.O Register'||Number(row[3])===0)return;
+      try{
+        const record=JSON.parse(String(row[1]||'{}'));
+        if(String(record['Record ID']||'')!==recordId)return;
+        record.Status=status;
+        if(status==='Finished'&&completionDate){
+          record['Date Served']=Utilities.formatDate(completionDate,Session.getScriptTimeZone(),'yyyy-MM-dd');
+          const due=joParseDate_(record['Delivery Date']),served=joParseDate_(record['Date Served']);
+          record.Timeliness=due&&served?(served.getTime()<=due.getTime()?'On Time':'Delayed'):'Pending';
+        }
+        sh.getRange(index+2,2).setValue(JSON.stringify(record));
+        sh.getRange(index+2,3).setValue(new Date());
+        changed=true;
+      }catch(e){}
+    });
+    return changed;
+  }catch(e){
+    console.error('J.O snapshot patch failed; the saved override remains intact: '+String(e&&e.message||e));
+    return false;
+  }
 }
 
 function saveJOOverride_(input) {
