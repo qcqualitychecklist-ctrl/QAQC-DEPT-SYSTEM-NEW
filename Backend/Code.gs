@@ -287,13 +287,25 @@ function ensureSourceSnapshotTrigger_(){
   if(!exists)ScriptApp.newTrigger('syncSourceSnapshotsEveryTwoMinutes_').timeBased().everyMinutes(1).create();
 }
 function syncSourceSnapshotsEveryTwoMinutes_(){
-  const lock=LockService.getScriptLock();if(!lock.tryLock(1000))return;
+  // Use the project lock only to claim a short-lived sync lease. Do not hold
+  // the global lock while reading FGTS/J.O source sheets or writing snapshots:
+  // Transfer ID reservation and other monitoring saves also use ScriptLock.
+  const lock=LockService.getScriptLock();
+  if(!lock.tryLock(1000))return;
+  const props=PropertiesService.getScriptProperties(),now=Date.now();
+  const last=Number(props.getProperty('qaqc_source_snapshot_last_sync')||0);
+  const inProgress=Number(props.getProperty('qaqc_source_snapshot_sync_started')||0);
+  if(now-last<115000||(inProgress&&now-inProgress<240000)){
+    lock.releaseLock();
+    return;
+  }
+  props.setProperty('qaqc_source_snapshot_sync_started',String(now));
+  lock.releaseLock();
+
+  let savedAny=false;
   try{
-    const props=PropertiesService.getScriptProperties(),last=Number(props.getProperty('qaqc_source_snapshot_last_sync')||0),now=Date.now();
-    if(now-last<115000)return;
     syncFGTSTransferAllocations_();
     const cache=CacheService.getScriptCache();
-    let savedAny=false;
     // Sync each source independently. One deleted/unavailable spreadsheet must
     // not block collection of new records from the other source.
     try{
@@ -308,10 +320,22 @@ function syncSourceSnapshotsEveryTwoMinutes_(){
         cache.remove('qaqc_module_v3_J_O_Register');savedAny=true;
       }
     }catch(e){console.error('J.O source sync skipped; retained QAQC records were preserved: '+String(e&&e.message||e));}
-    if(savedAny)props.setProperty('qaqc_source_snapshot_last_sync',String(now));
-  }catch(e){console.error('QAQC source snapshot sync failed; retained records were preserved: '+String(e&&e.message||e));}
-  finally{lock.releaseLock();}
+  }catch(e){
+    console.error('QAQC source snapshot sync failed; retained records were preserved: '+String(e&&e.message||e));
+  }finally{
+    // Reacquire only for the tiny property update and lease cleanup.
+    if(lock.tryLock(5000)){
+      try{
+        if(savedAny)props.setProperty('qaqc_source_snapshot_last_sync',String(Date.now()));
+        props.deleteProperty('qaqc_source_snapshot_sync_started');
+      }finally{lock.releaseLock();}
+    }else{
+      // A later run may safely reclaim this lease after its four-minute expiry.
+      console.warn('Could not clear source snapshot sync lease; it will expire automatically.');
+    }
+  }
 }
+
 function invalidateModuleCache_(){
   try{
     const cache=CacheService.getScriptCache(),names=arguments.length?Array.from(arguments):['Transfer Monitoring','J.O Register','FGTS Monitoring'];
