@@ -1693,41 +1693,49 @@ function updateJOStatus(recordId,nextStatus,dateCompletion){
   if(status==='Finished'){
     completionDateText=String(dateCompletion||'').trim();
     if(!/^\d{4}-\d{2}-\d{2}$/.test(completionDateText))throw new Error('Please select a valid Date Completion in yyyy-mm-dd format.');
-    const parts=completionDateText.split('-').map(Number);
-    const check=new Date(parts[0],parts[1]-1,parts[2],12,0,0);
+    const parts=completionDateText.split('-').map(Number),check=new Date(parts[0],parts[1]-1,parts[2],12,0,0);
     if(isNaN(check.getTime())||check.getFullYear()!==parts[0]||check.getMonth()!==parts[1]-1||check.getDate()!==parts[2])throw new Error('Please select a valid Date Completion.');
   }
-  // Use the user lock so the scheduled source-snapshot job (which uses the
-  // script lock for long external reads) cannot block a manual J.O close.
+
+  // Open the database and resolve the sheet schema BEFORE taking the user lock.
+  // This keeps slow spreadsheet startup and header reads outside the critical section.
+  const sh=SpreadsheetApp.openById(DATABASE_ID).getSheetByName(JO_OVERRIDE_SHEET);
+  if(!sh)throw new Error('Click Prepare Database first.');
+  const headers=sh.getRange(1,1,1,sh.getLastColumn()).getDisplayValues()[0].map(v=>String(v||'').trim());
+  const sourceCol=headers.indexOf('Source Row'),statusCol=headers.indexOf('Status'),updatedCol=headers.indexOf('Updated At'),servedCol=headers.indexOf('Date Served'),fgtsCol=headers.indexOf('FGTS No.');
+  if(sourceCol<0||statusCol<0||servedCol<0)throw new Error('J.O Register override columns are missing.');
+
+  // Serialize only the actual row upsert. Never hold this lock while patching
+  // the source snapshot or clearing caches.
   const lock=LockService.getUserLock();
-  if(!lock.tryLock(30000))throw new Error('Another J.O update is still being saved. Please wait a moment and try again.');
+  if(!lock.tryLock(10000))throw new Error('A J.O save is currently finishing in another tab. Wait a few seconds, then click Save once more.');
   try{
-    const sh=SpreadsheetApp.openById(DATABASE_ID).getSheetByName(JO_OVERRIDE_SHEET);
-    if(!sh)throw new Error('Click Prepare Database first.');
-    const headers=sh.getRange(1,1,1,sh.getLastColumn()).getDisplayValues()[0].map(v=>String(v||'').trim());
-    const sourceCol=headers.indexOf('Source Row'),statusCol=headers.indexOf('Status'),updatedCol=headers.indexOf('Updated At'),servedCol=headers.indexOf('Date Served');
-    if(sourceCol<0||statusCol<0||servedCol<0)throw new Error('J.O Register override columns are missing.');
-    let target=0;
-    if(sh.getLastRow()>1){
-      const match=sh.getRange(2,sourceCol+1,sh.getLastRow()-1,1).createTextFinder(id).matchEntireCell(true).findNext();
+    let target=0,lastRow=sh.getLastRow();
+    if(lastRow>1){
+      const match=sh.getRange(2,sourceCol+1,lastRow-1,1).createTextFinder(id).matchEntireCell(true).findNext();
       if(match)target=match.getRow();
     }
-    const now=new Date(),fgtsCol=headers.indexOf('FGTS No.');
+    const now=new Date();
     if(target){
-      sh.getRange(target,statusCol+1).setValue(status);
+      const row=sh.getRange(target,1,1,headers.length).getValues()[0];
+      row[statusCol]=status;
       if(status==='Finished'){
-        sh.getRange(target,servedCol+1).setNumberFormat('@').setValue(completionDateText);
-        if(fgtsCol>=0)sh.getRange(target,fgtsCol+1).setValue('-');
+        row[servedCol]=completionDateText;
+        if(fgtsCol>=0)row[fgtsCol]='-';
       }
-      if(updatedCol>=0)sh.getRange(target,updatedCol+1).setValue(now);
+      if(updatedCol>=0)row[updatedCol]=now;
+      sh.getRange(target,1,1,headers.length).setValues([row]);
+      if(status==='Finished')sh.getRange(target,servedCol+1).setNumberFormat('@');
     }else{
-      const row=headers.map(h=>h==='Source Row'?id:h==='Updated At'?now:h==='Status'?status:h==='Date Served'&&status==='Finished'?completionDateText:h==='FGTS No.'&&status==='Finished'?'-':'');
-      sh.appendRow(row);
+      const row=headers.map((h,i)=>h==='Source Row'?id:h==='Updated At'?now:h==='Status'?status:h==='Date Served'&&status==='Finished'?completionDateText:h==='FGTS No.'&&status==='Finished'?'-':'');
+      const nextRow=Math.max(sh.getLastRow()+1,2);
+      sh.getRange(nextRow,1,1,headers.length).setValues([row]);
+      if(status==='Finished')sh.getRange(nextRow,servedCol+1).setNumberFormat('@');
     }
     SpreadsheetApp.flush();
   }finally{lock.releaseLock();}
-  // Update the retained source snapshot itself. Merely clearing CacheService
-  // is insufficient because getModuleData prefers this snapshot on next load.
+
+  // Persist outside the lock so snapshot work cannot block another J.O action.
   patchJOSourceSnapshot_(id,status,completionDateText);
   const cache=CacheService.getScriptCache();
   cache.remove('qaqc_module_v2_J_O_Register');
