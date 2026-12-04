@@ -1426,6 +1426,9 @@ function getExternalJORecords_(searchText) {
     // J.O Register Date Completion is item-specific and appears only after
     // the transferred quantity reaches that exact source item's required Qty.
     if((o.Qty<=0||o.Transferred<o.Qty)&&o.Status!=='Finished')o['Date Served']='';
+    // If a completion date exists but no FGTS number is linked, show a dash.
+    // Preserve any real FGTS number from the live FGTS integration.
+    if(String(o['Date Served']||'').trim()&&!String(o['FGTS No.']||'').trim())o['FGTS No.']='-';
     const finalDue=joParseDate_(o['Delivery Date']), finalServed=joParseDate_(o['Date Served']);
     o.Timeliness=finalServed&&finalDue?(finalServed.getTime()<=finalDue.getTime()?'On Time':'Delayed'):'Pending';
     if(!q||Object.values(o).join(' ').toLowerCase().includes(q))records.push(o);
