@@ -226,8 +226,33 @@ function archiveRemovedSourceRecords_(moduleName,oldRecords,newRecords,syncedAt,
   if(rows.length)archive.getRange(archive.getLastRow()+1,1,rows.length,6).setValues(rows);
   return rows.length;
 }
+function restoreReappearedSourceDeletionMarkers_(moduleName,sourceRecords){
+  // A record that is present again in the live source is a new active source
+  // entry, even when its business fields match a record previously deleted in QAQC.
+  // Keep the archive row for audit history, but deactivate its permanent tombstone.
+  if(!Array.isArray(sourceRecords)||!sourceRecords.length)return 0;
+  const keys=new Set(sourceRecords.map(record=>sourceRecordKey_(moduleName,record)));
+  const archive=SpreadsheetApp.openById(DATABASE_ID).getSheetByName(SOURCE_ARCHIVE_SHEET_);
+  if(!archive||archive.getLastRow()<2)return 0;
+  const range=archive.getRange(2,1,archive.getLastRow()-1,6),rows=range.getValues();
+  let restored=0;
+  rows.forEach(row=>{
+    if(String(row[0])!==moduleName||String(row[3])!=='Permanently deleted in QAQC')return;
+    const marker=String(row[5]||''),prefix=moduleName+'|';
+    if(!marker.startsWith(prefix)||!marker.endsWith('|PERMANENT'))return;
+    const key=marker.slice(prefix.length,-'|PERMANENT'.length);
+    if(!keys.has(key))return;
+    row[3]='Restored in source';
+    restored++;
+  });
+  if(restored)range.setValues(rows);
+  return restored;
+}
 function writeSourceSnapshot_(moduleName,result){
   if(!result||!result.ok||!Array.isArray(result.records))return false;
+  // Reappearance in the live source supersedes a prior QAQC-only deletion marker.
+  // Preserve the archive row, changing only its reason so the new source row can sync.
+  restoreReappearedSourceDeletionMarkers_(moduleName,result.records);
   const sh=ensureSourceSnapshotSheet_(),last=sh.getLastRow(),stamp=new Date(),kept=[],oldRecords=[],deletedKeys=getPermanentlyDeletedSourceKeys_(moduleName);
   let oldSyncedAt=null;
   if(last>1){
