@@ -1681,7 +1681,7 @@ function updateReworkFinishedDate(reworkId, concernSection, dateValue) {
 function updateJOStatus(recordId,nextStatus){
   const id=String(recordId||'').trim(),status=String(nextStatus||'').trim();
   if(!/^SRC-\d+$/.test(id))throw new Error('J.O source row key is invalid. Refresh and try again.');
-  if(status!=='Cancelled')throw new Error('Only the Cancelled status is allowed for this action.');
+  if(!['Cancelled','Finished'].includes(status))throw new Error('Only Cancelled or Finished status is allowed for this action.');
   const lock=LockService.getScriptLock();lock.waitLock(10000);
   try{
     const sh=SpreadsheetApp.openById(DATABASE_ID).getSheetByName(JO_OVERRIDE_SHEET);
@@ -1703,7 +1703,7 @@ function updateJOStatus(recordId,nextStatus){
       sh.appendRow(row);
     }
     invalidateModuleCache_('J.O Register','FGTS Monitoring');
-    return {ok:true,recordId:id,status:status,message:'J.O status updated to Cancelled.'};
+    return {ok:true,recordId:id,status:status,message:'J.O status updated to '+status+'.'};
   }finally{lock.releaseLock();}
 }
 
