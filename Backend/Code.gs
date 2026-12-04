@@ -1678,17 +1678,25 @@ function updateReworkFinishedDate(reworkId, concernSection, dateValue) {
   return {ok:true,dateFinished:value,concernSection:section,leadTime:leadTime,message:'Section Date Finished updated.'};
 }
 
-function updateJOStatus(recordId,nextStatus){
+function updateJOStatus(recordId,nextStatus,dateCompletion){
   const id=String(recordId||'').trim(),status=String(nextStatus||'').trim();
   if(!/^SRC-\d+$/.test(id))throw new Error('J.O source row key is invalid. Refresh and try again.');
   if(!['Cancelled','Finished'].includes(status))throw new Error('Only Cancelled or Finished status is allowed for this action.');
+  let completionDate=null;
+  if(status==='Finished'){
+    const raw=String(dateCompletion||'').trim();
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(raw))throw new Error('Please select a valid Date Completion.');
+    const parts=raw.split('-').map(Number);
+    completionDate=new Date(parts[0],parts[1]-1,parts[2],12,0,0);
+    if(isNaN(completionDate.getTime())||completionDate.getFullYear()!==parts[0]||completionDate.getMonth()!==parts[1]-1||completionDate.getDate()!==parts[2])throw new Error('Please select a valid Date Completion.');
+  }
   const lock=LockService.getScriptLock();lock.waitLock(10000);
   try{
     const sh=SpreadsheetApp.openById(DATABASE_ID).getSheetByName(JO_OVERRIDE_SHEET);
     if(!sh)throw new Error('Click Prepare Database first.');
     const headers=sh.getRange(1,1,1,sh.getLastColumn()).getDisplayValues()[0].map(v=>String(v||'').trim());
-    const sourceCol=headers.indexOf('Source Row'),statusCol=headers.indexOf('Status'),updatedCol=headers.indexOf('Updated At');
-    if(sourceCol<0||statusCol<0)throw new Error('J.O Register override columns are missing.');
+    const sourceCol=headers.indexOf('Source Row'),statusCol=headers.indexOf('Status'),updatedCol=headers.indexOf('Updated At'),servedCol=headers.indexOf('Date Served');
+    if(sourceCol<0||statusCol<0||servedCol<0)throw new Error('J.O Register override columns are missing.');
     let target=0;
     if(sh.getLastRow()>1){
       const match=sh.getRange(2,sourceCol+1,sh.getLastRow()-1,1).createTextFinder(id).matchEntireCell(true).findNext();
@@ -1697,13 +1705,14 @@ function updateJOStatus(recordId,nextStatus){
     const now=new Date();
     if(target){
       sh.getRange(target,statusCol+1).setValue(status);
+      if(status==='Finished')sh.getRange(target,servedCol+1).setValue(completionDate);
       if(updatedCol>=0)sh.getRange(target,updatedCol+1).setValue(now);
     }else{
-      const row=headers.map(h=>h==='Source Row'?id:h==='Updated At'?now:h==='Status'?status:'');
+      const row=headers.map(h=>h==='Source Row'?id:h==='Updated At'?now:h==='Status'?status:h==='Date Served'&&status==='Finished'?completionDate:'');
       sh.appendRow(row);
     }
     invalidateModuleCache_('J.O Register','FGTS Monitoring');
-    return {ok:true,recordId:id,status:status,message:'J.O status updated to '+status+'.'};
+    return {ok:true,recordId:id,status:status,dateCompletion:completionDate?Utilities.formatDate(completionDate,Session.getScriptTimeZone(),'yyyy-MM-dd'):'',message:'J.O status updated to '+status+(completionDate?' with Date Completion saved.':'.')};
   }finally{lock.releaseLock();}
 }
 
