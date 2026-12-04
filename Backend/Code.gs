@@ -1417,7 +1417,11 @@ function getExternalJORecords_(searchText) {
     if(served&&due)o.Timeliness=served.getTime()<=due.getTime()?'On Time':'Delayed';
     else o.Timeliness='Pending';
     const ov=overrides[key];
-    if(ov)JO_OVERRIDE_HEADERS.slice(2).forEach((h,j)=>{if(h!=='Timeliness'&&ov[j+2]!==''&&ov[j+2]!=null)o[h]=ov[j+2];});
+    if(ov)JO_OVERRIDE_HEADERS.slice(2).forEach((h,j)=>{
+      const overrideValue=ov[j+2];
+      if(h==='FGTS No.'&&String(overrideValue||'').trim()==='-'&&String(o['FGTS No.']||'').trim())return;
+      if(h!=='Timeliness'&&overrideValue!==''&&overrideValue!=null)o[h]=overrideValue;
+    });
     ['Qty','Transferred','Balance'].forEach(h=>o[h]=Number(String(o[h]||0).replace(/,/g,''))||0);
     // J.O Register Date Completion is item-specific and appears only after
     // the transferred quantity reaches that exact source item's required Qty.
@@ -1705,13 +1709,16 @@ function updateJOStatus(recordId,nextStatus,dateCompletion){
       const match=sh.getRange(2,sourceCol+1,sh.getLastRow()-1,1).createTextFinder(id).matchEntireCell(true).findNext();
       if(match)target=match.getRow();
     }
-    const now=new Date();
+    const now=new Date(),fgtsCol=headers.indexOf('FGTS No.');
     if(target){
       sh.getRange(target,statusCol+1).setValue(status);
-      if(status==='Finished')sh.getRange(target,servedCol+1).setNumberFormat('@').setValue(completionDateText);
+      if(status==='Finished'){
+        sh.getRange(target,servedCol+1).setNumberFormat('@').setValue(completionDateText);
+        if(fgtsCol>=0)sh.getRange(target,fgtsCol+1).setValue('-');
+      }
       if(updatedCol>=0)sh.getRange(target,updatedCol+1).setValue(now);
     }else{
-      const row=headers.map(h=>h==='Source Row'?id:h==='Updated At'?now:h==='Status'?status:h==='Date Served'&&status==='Finished'?completionDateText:'');
+      const row=headers.map(h=>h==='Source Row'?id:h==='Updated At'?now:h==='Status'?status:h==='Date Served'&&status==='Finished'?completionDateText:h==='FGTS No.'&&status==='Finished'?'-':'');
       sh.appendRow(row);
     }
     SpreadsheetApp.flush();
@@ -1738,6 +1745,7 @@ function patchJOSourceSnapshot_(recordId,status,completionDateText){
         record.Status=status;
         if(status==='Finished'&&completionDateText){
           record['Date Served']=completionDateText;
+          if(!String(record['FGTS No.']||'').trim())record['FGTS No.']='-';
           const due=joParseDate_(record['Delivery Date']),served=joParseDate_(record['Date Served']);
           record.Timeliness=due&&served?(served.getTime()<=due.getTime()?'On Time':'Delayed'):'Pending';
         }
