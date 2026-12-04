@@ -1722,7 +1722,7 @@ function updateJOStatus(recordId,nextStatus,dateCompletion){
   const cache=CacheService.getScriptCache();
   cache.remove('qaqc_module_v2_J_O_Register');
   cache.remove('qaqc_module_v3_J_O_Register');
-  return {ok:true,recordId:id,status:status,dateCompletion:completionDateText,message:'J.O status updated to '+status+(completionDate?' with Date Completion saved.':'.')};
+  return {ok:true,recordId:id,status:status,dateCompletion:completionDateText,message:'J.O status updated to '+status+(completionDateText?' with Date Completion saved.':'.')};
 }
 function patchJOSourceSnapshot_(recordId,status,completionDateText){
   try{
