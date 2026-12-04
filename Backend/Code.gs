@@ -1682,18 +1682,18 @@ function updateJOStatus(recordId,nextStatus,dateCompletion){
   const id=String(recordId||'').trim(),status=String(nextStatus||'').trim();
   if(!/^SRC-\d+$/.test(id))throw new Error('J.O source row key is invalid. Refresh and try again.');
   if(!['Cancelled','Finished'].includes(status))throw new Error('Only Cancelled or Finished status is allowed for this action.');
-  let completionDate=null;
+  let completionDateText='';
   if(status==='Finished'){
-    const raw=String(dateCompletion||'').trim();
-    if(!/^\d{4}-\d{2}-\d{2}$/.test(raw))throw new Error('Please select a valid Date Completion.');
-    const parts=raw.split('-').map(Number);
-    completionDate=new Date(parts[0],parts[1]-1,parts[2],12,0,0);
-    if(isNaN(completionDate.getTime())||completionDate.getFullYear()!==parts[0]||completionDate.getMonth()!==parts[1]-1||completionDate.getDate()!==parts[2])throw new Error('Please select a valid Date Completion.');
+    completionDateText=String(dateCompletion||'').trim();
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(completionDateText))throw new Error('Please select a valid Date Completion in yyyy-mm-dd format.');
+    const parts=completionDateText.split('-').map(Number);
+    const check=new Date(parts[0],parts[1]-1,parts[2],12,0,0);
+    if(isNaN(check.getTime())||check.getFullYear()!==parts[0]||check.getMonth()!==parts[1]-1||check.getDate()!==parts[2])throw new Error('Please select a valid Date Completion.');
   }
   // Use the user lock so the scheduled source-snapshot job (which uses the
   // script lock for long external reads) cannot block a manual J.O close.
   const lock=LockService.getUserLock();
-  if(!lock.tryLock(10000))throw new Error('Another J.O update is still being saved. Please wait a moment and try again.');
+  if(!lock.tryLock(30000))throw new Error('Another J.O update is still being saved. Please wait a moment and try again.');
   try{
     const sh=SpreadsheetApp.openById(DATABASE_ID).getSheetByName(JO_OVERRIDE_SHEET);
     if(!sh)throw new Error('Click Prepare Database first.');
@@ -1708,23 +1708,23 @@ function updateJOStatus(recordId,nextStatus,dateCompletion){
     const now=new Date();
     if(target){
       sh.getRange(target,statusCol+1).setValue(status);
-      if(status==='Finished')sh.getRange(target,servedCol+1).setValue(completionDate);
+      if(status==='Finished')sh.getRange(target,servedCol+1).setNumberFormat('@').setValue(completionDateText);
       if(updatedCol>=0)sh.getRange(target,updatedCol+1).setValue(now);
     }else{
-      const row=headers.map(h=>h==='Source Row'?id:h==='Updated At'?now:h==='Status'?status:h==='Date Served'&&status==='Finished'?completionDate:'');
+      const row=headers.map(h=>h==='Source Row'?id:h==='Updated At'?now:h==='Status'?status:h==='Date Served'&&status==='Finished'?completionDateText:'');
       sh.appendRow(row);
     }
     SpreadsheetApp.flush();
   }finally{lock.releaseLock();}
   // Update the retained source snapshot itself. Merely clearing CacheService
   // is insufficient because getModuleData prefers this snapshot on next load.
-  patchJOSourceSnapshot_(id,status,completionDate);
+  patchJOSourceSnapshot_(id,status,completionDateText);
   const cache=CacheService.getScriptCache();
   cache.remove('qaqc_module_v2_J_O_Register');
   cache.remove('qaqc_module_v3_J_O_Register');
-  return {ok:true,recordId:id,status:status,dateCompletion:completionDate?Utilities.formatDate(completionDate,Session.getScriptTimeZone(),'yyyy-MM-dd'):'',message:'J.O status updated to '+status+(completionDate?' with Date Completion saved.':'.')};
+  return {ok:true,recordId:id,status:status,dateCompletion:completionDateText,message:'J.O status updated to '+status+(completionDateText?' with Date Completion saved.':'.')};
 }
-function patchJOSourceSnapshot_(recordId,status,completionDate){
+function patchJOSourceSnapshot_(recordId,status,completionDateText){
   try{
     const ss=SpreadsheetApp.openById(DATABASE_ID),sh=ss.getSheetByName(SOURCE_SNAPSHOT_SHEET_);
     if(!sh||sh.getLastRow()<2)return false;
@@ -1736,8 +1736,8 @@ function patchJOSourceSnapshot_(recordId,status,completionDate){
         const record=JSON.parse(String(row[1]||'{}'));
         if(String(record['Record ID']||'')!==recordId)return;
         record.Status=status;
-        if(status==='Finished'&&completionDate){
-          record['Date Served']=Utilities.formatDate(completionDate,Session.getScriptTimeZone(),'yyyy-MM-dd');
+        if(status==='Finished'&&completionDateText){
+          record['Date Served']=completionDateText;
           const due=joParseDate_(record['Delivery Date']),served=joParseDate_(record['Date Served']);
           record.Timeliness=due&&served?(served.getTime()<=due.getTime()?'On Time':'Delayed'):'Pending';
         }
