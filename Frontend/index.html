@@ -8537,4 +8537,30 @@ body.fgts-monitoring-active #dashboardCards.fgts-dashboard .dash-icon svg{
   body.jo-register-active #dashboardCards.jo-dashboard .dash-value,
   body.fgts-monitoring-active #dashboardCards.fgts-dashboard .dash-value{font-size:24px!important;margin-top:10px!important}
 }
+
+/* Slightly larger shared dashboard icons; preserve compact card proportions. */
+body.transfer-monitoring-active #dashboardCards.transfer-dashboard .dash-icon,
+body.jo-register-active #dashboardCards.jo-dashboard .dash-icon,
+body.fgts-monitoring-active #dashboardCards.fgts-dashboard .dash-icon{
+  width:34px!important;height:34px!important;flex:0 0 34px!important;
+}
+body.transfer-monitoring-active #dashboardCards.transfer-dashboard .dash-icon svg,
+body.jo-register-active #dashboardCards.jo-dashboard .dash-icon svg,
+body.fgts-monitoring-active #dashboardCards.fgts-dashboard .dash-icon svg{
+  width:32px!important;height:32px!important;
+}
+/* FGTS was sitting slightly lower than J.O Register; align the card row. */
+body.fgts-monitoring-active #dashboardCards.fgts-dashboard{margin-top:-2px!important}
+@media(max-width:700px){
+  body.transfer-monitoring-active #dashboardCards.transfer-dashboard .dash-icon,
+  body.jo-register-active #dashboardCards.jo-dashboard .dash-icon,
+  body.fgts-monitoring-active #dashboardCards.fgts-dashboard .dash-icon{
+    width:32px!important;height:32px!important;flex:0 0 32px!important;
+  }
+  body.transfer-monitoring-active #dashboardCards.transfer-dashboard .dash-icon svg,
+  body.jo-register-active #dashboardCards.jo-dashboard .dash-icon svg,
+  body.fgts-monitoring-active #dashboardCards.fgts-dashboard .dash-icon svg{
+    width:30px!important;height:30px!important;
+  }
+}
 </style>
