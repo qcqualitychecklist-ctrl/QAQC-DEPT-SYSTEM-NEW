@@ -2989,6 +2989,67 @@ body.fgts-monitoring-active #monitoringPanel .fgts-table th,body.fgts-monitoring
 @media(max-width:700px){body.fgts-monitoring-active main{padding:8px!important}body.fgts-monitoring-active #dashboardCards.fgts-dashboard{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
 </style>
 
+
+<style id="fgts-match-jo-register-refinements">
+/* Match the J.O Register monitoring table, heading accent and toolbar controls. */
+body.fgts-monitoring-active main>.intro{
+  height:48px!important;min-height:48px!important;max-height:48px!important;
+  margin:0 0 6px!important;padding:0 4px 0 14px!important;
+  border-left-width:4px!important;overflow:hidden!important;
+}
+body.fgts-monitoring-active main>.intro h2,
+body.fgts-monitoring-active main>.intro #pageHeading{font-size:22px!important;margin:0 0 2px!important}
+body.fgts-monitoring-active main>.intro #pageDescription{font-size:12px!important;line-height:1.2!important}
+body.fgts-monitoring-active #monitoringPanel table.fgts-table{
+  table-layout:fixed!important;width:100%!important;min-width:1450px!important;
+  white-space:nowrap!important;font-size:10px!important;border-collapse:collapse!important;
+}
+body.fgts-monitoring-active #monitoringPanel table.fgts-table th,
+body.fgts-monitoring-active #monitoringPanel table.fgts-table td{
+  padding:6px 6px!important;overflow:hidden!important;text-overflow:ellipsis!important;
+  font-size:10px!important;line-height:1.25!important;
+}
+body.fgts-monitoring-active #monitoringPanel table.fgts-table th{
+  background:#17375f!important;color:#fff!important;font-weight:700!important;
+}
+body.fgts-monitoring-active #monitoringPanel table.fgts-table tbody tr{height:34px!important}
+body.fgts-monitoring-active #monitoringPanel>.toolbar{
+  display:flex!important;justify-content:flex-start!important;align-items:center!important;
+  gap:7px!important;flex-wrap:nowrap!important;
+}
+body.fgts-monitoring-active #monitoringPanel>.toolbar #fgtsSortControl{
+  order:0!important;display:inline-flex!important;align-items:center!important;
+  gap:4px!important;margin:0!important;font-size:10px!important;font-weight:700!important;
+}
+body.fgts-monitoring-active #monitoringPanel>.toolbar #fgtsSortSelect{
+  width:112px!important;min-width:112px!important;max-width:112px!important;
+  height:25px!important;min-height:25px!important;padding:3px 5px!important;
+  font-size:9px!important;border-radius:5px!important;
+}
+body.fgts-monitoring-active #monitoringPanel>.toolbar .refresh-btn{
+  order:1!important;width:38px!important;min-width:38px!important;
+  height:30px!important;min-height:30px!important;padding:4px!important;
+}
+body.fgts-monitoring-active #monitoringPanel>.toolbar #pagination{
+  order:2!important;display:flex!important;align-items:center!important;
+  justify-content:flex-start!important;gap:5px!important;margin:0!important;flex:0 0 auto!important;
+}
+body.fgts-monitoring-active #monitoringPanel>.toolbar #pagination button{
+  height:30px!important;min-height:30px!important;padding:5px 9px!important;
+  font-size:10px!important;line-height:1.1!important;border-radius:6px!important;
+}
+body.fgts-monitoring-active #monitoringPanel>.toolbar #pagination .pagination-label{
+  font-size:10px!important;white-space:nowrap!important;
+}
+body.fgts-monitoring-active #monitoringPanel>.toolbar .actions{
+  order:3!important;margin-left:auto!important;
+}
+@media(max-width:700px){
+ body.fgts-monitoring-active main>.intro{height:48px!important;min-height:48px!important;max-height:48px!important}
+ body.fgts-monitoring-active #monitoringPanel>.toolbar{flex-wrap:wrap!important}
+}
+</style>
+
 </head><body>
 
 <section id="publicPdiPage" class="pdi-request-page" style="display:none">
