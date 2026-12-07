@@ -8453,3 +8453,68 @@ body.fgts-monitoring-active #dashboardCards.fgts-dashboard .dash-icon svg{
   body.fgts-monitoring-active #dashboardCards.fgts-dashboard .dash-card{padding:10px 12px!important}
 }
 </style>
+
+
+<style id="shared-dashboard-cards-zoom-safe">
+/* Compact shared cards; let the grid wrap naturally as browser zoom reduces viewport width. */
+body.transfer-monitoring-active #dashboardCards.transfer-dashboard,
+body.jo-register-active #dashboardCards.jo-dashboard,
+body.fgts-monitoring-active #dashboardCards.fgts-dashboard{
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr))!important;
+  grid-auto-flow:row!important;
+  grid-auto-rows:78px!important;
+  gap:10px!important;
+  margin-bottom:12px!important;
+}
+body.transfer-monitoring-active #dashboardCards.transfer-dashboard .dash-card,
+body.jo-register-active #dashboardCards.jo-dashboard .dash-card,
+body.fgts-monitoring-active #dashboardCards.fgts-dashboard .dash-card{
+  height:78px!important;min-height:78px!important;max-height:78px!important;
+  min-width:0!important;padding:9px 13px!important;gap:8px!important;
+  border-radius:9px!important;overflow:hidden!important;
+}
+body.transfer-monitoring-active #dashboardCards.transfer-dashboard .dash-card-info,
+body.jo-register-active #dashboardCards.jo-dashboard .dash-card-info,
+body.fgts-monitoring-active #dashboardCards.fgts-dashboard .dash-card-info{
+  flex:1 1 auto!important;min-width:0!important;overflow:hidden!important;
+}
+body.transfer-monitoring-active #dashboardCards.transfer-dashboard .dash-label,
+body.jo-register-active #dashboardCards.jo-dashboard .dash-label,
+body.fgts-monitoring-active #dashboardCards.fgts-dashboard .dash-label{
+  max-width:100%!important;font-size:13px!important;line-height:1.15!important;
+  white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;
+}
+body.transfer-monitoring-active #dashboardCards.transfer-dashboard .dash-value,
+body.jo-register-active #dashboardCards.jo-dashboard .dash-value,
+body.fgts-monitoring-active #dashboardCards.fgts-dashboard .dash-value{
+  font-size:27px!important;line-height:1.05!important;margin-top:3px!important;
+  white-space:nowrap!important;
+}
+body.transfer-monitoring-active #dashboardCards.transfer-dashboard .dash-icon,
+body.jo-register-active #dashboardCards.jo-dashboard .dash-icon,
+body.fgts-monitoring-active #dashboardCards.fgts-dashboard .dash-icon{
+  width:30px!important;height:30px!important;flex:0 0 30px!important;
+}
+body.transfer-monitoring-active #dashboardCards.transfer-dashboard .dash-icon svg,
+body.jo-register-active #dashboardCards.jo-dashboard .dash-icon svg,
+body.fgts-monitoring-active #dashboardCards.fgts-dashboard .dash-icon svg{
+  width:28px!important;height:28px!important;
+}
+@media(max-width:700px){
+  body.transfer-monitoring-active #dashboardCards.transfer-dashboard,
+  body.jo-register-active #dashboardCards.jo-dashboard,
+  body.fgts-monitoring-active #dashboardCards.fgts-dashboard{
+    grid-template-columns:repeat(auto-fit,minmax(min(100%,145px),1fr))!important;
+    grid-auto-rows:74px!important;gap:8px!important;
+  }
+  body.transfer-monitoring-active #dashboardCards.transfer-dashboard .dash-card,
+  body.jo-register-active #dashboardCards.jo-dashboard .dash-card,
+  body.fgts-monitoring-active #dashboardCards.fgts-dashboard .dash-card{
+    height:74px!important;min-height:74px!important;max-height:74px!important;
+    padding:8px 10px!important;
+  }
+  body.transfer-monitoring-active #dashboardCards.transfer-dashboard .dash-value,
+  body.jo-register-active #dashboardCards.jo-dashboard .dash-value,
+  body.fgts-monitoring-active #dashboardCards.fgts-dashboard .dash-value{font-size:24px!important}
+}
+</style>
