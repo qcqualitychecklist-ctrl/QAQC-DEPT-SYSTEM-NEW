@@ -8563,4 +8563,25 @@ body.fgts-monitoring-active #dashboardCards.fgts-dashboard{margin-top:-2px!impor
     width:30px!important;height:30px!important;
   }
 }
+
+/* Center text consistently inside all oval/pill badges across monitoring modules. */
+body #monitoringPanel .pill,
+body #monitoringPanel [class*="badge"],
+body #monitoringPanel [class*="-pill"],
+body #monitoringPanel .status-tag,
+body #monitoringPanel .category-tag{
+  display:inline-flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  text-align:center!important;
+  vertical-align:middle!important;
+  box-sizing:border-box!important;
+  line-height:1.15!important;
+}
+body #monitoringPanel .pill,
+body #monitoringPanel [class*="badge"],
+body #monitoringPanel [class*="-pill"]{
+  padding-top:4px!important;
+  padding-bottom:4px!important;
+}
 </style>
