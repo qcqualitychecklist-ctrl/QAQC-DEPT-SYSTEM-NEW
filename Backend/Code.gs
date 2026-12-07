@@ -1514,8 +1514,40 @@ function syncFGTSTransferAllocations_() {
   return {ok:true,count:out.length};
 }
 
+function getFGTSMountingLookup_(){
+  const lookup=Object.create(null);
+  try{
+    const ss=SpreadsheetApp.openById(DATABASE_ID),transfer=ss.getSheetByName(TRANSFER_SHEET),alloc=ss.getSheetByName(ALLOCATION_SHEET);
+    if(!transfer||transfer.getLastRow()<2)return lookup;
+    const th=transfer.getRange(1,1,1,transfer.getLastColumn()).getDisplayValues()[0].map(v=>String(v||'').trim()),ti=n=>th.indexOf(n);
+    const rows=transfer.getRange(2,1,transfer.getLastRow()-1,transfer.getLastColumn()).getDisplayValues();
+    const ah=alloc&&alloc.getLastRow()>0?alloc.getRange(1,1,1,alloc.getLastColumn()).getDisplayValues()[0].map(v=>String(v||'').trim()):[];
+    const ai=n=>ah.indexOf(n),allocByRecord=Object.create(null);
+    if(alloc&&alloc.getLastRow()>1&&ai('Transfer Record ID')>=0){
+      alloc.getRange(2,1,alloc.getLastRow()-1,alloc.getLastColumn()).getDisplayValues().forEach(a=>{
+        const id=String(a[ai('Transfer Record ID')]||'').trim();if(!id)return;
+        (allocByRecord[id]||(allocByRecord[id]=[])).push(a);
+      });
+    }
+    const put=(fgts,so,item,mounting)=>{
+      fgts=String(fgts||'').trim();so=String(so||'').trim();item=String(item||'').trim();mounting=String(mounting||'').trim();
+      if(!fgts||!so||!item||!mounting)return;
+      const key=JSON.stringify([fgts.toUpperCase(),so.toUpperCase(),item.toUpperCase()]);
+      if(!lookup[key])lookup[key]=mounting;
+    };
+    rows.forEach(t=>{
+      const id=String(t[ti('Record ID')]||'').trim(),mounting=t[ti('Mounting')],so=t[ti('S.O')],item=t[ti('Item No.')];
+      const links=allocByRecord[id]||[];
+      if(links.length&&ai('FGTS No.')>=0)links.forEach(a=>put(a[ai('FGTS No.')],so,item,mounting));
+      else put(t[ti('FGTS No.')],so,item,mounting);
+    });
+  }catch(e){console.error('Unable to build FGTS Mounting lookup from Transfer Monitoring: '+String(e&&e.message||e));}
+  return lookup;
+}
+function fgtsMountingKey_(fgts,so,item){return JSON.stringify([String(fgts||'').trim().toUpperCase(),String(so||'').trim().toUpperCase(),String(item||'').trim().toUpperCase()]);}
+
 function getFGTSMonitoringRecords_(searchText, skipAllocationSync) {
-  const query=String(searchText||'').trim().toLowerCase(),records=[];
+  const query=String(searchText||'').trim().toLowerCase(),records=[],mountingLookup=getFGTSMountingLookup_();
   const fgtsSS=SpreadsheetApp.openById(FGTS_SOURCE_ID),fgtsSheet=fgtsSS.getSheets().find(s=>s.getSheetId()===FGTS_SOURCE_GID);
   if(!fgtsSheet)throw new Error('Could not find FGTS source sheet tab gid '+FGTS_SOURCE_GID+'.');
   const last=fgtsSheet.getLastRow(),rows=last>=FGTS_SOURCE_START_ROW?fgtsSheet.getRange(FGTS_SOURCE_START_ROW,1,last-FGTS_SOURCE_START_ROW+1,14).getValues():[];
@@ -1553,7 +1585,7 @@ function getFGTSMonitoringRecords_(searchText, skipAllocationSync) {
     const so=String(r[4]||'').trim(),item=String(r[6]||'').trim(),received=joDate_(formatCell_(r[2])),finished=joDate_(formatCell_(r[3]));
     if(!so&&!item&&!String(r[9]||'').trim()&&!String(r[10]||'').trim())return;
     const rd=joParseDate_(received),fd=joParseDate_(finished),leadDays=rd&&fd?Math.max(1,Math.round((fd.getTime()-rd.getTime())/86400000)+1):'';
-    const rec={'Classification':classByJob[fgtsJobKey_(so,item)]||'Others','Lead Days':leadDays,'Date Received':received,'Date Finish':finished,'S.O. no.':so,'Client':r[5]||'','Item no.':item,'Panel Name':r[7]||'','Qty':Number(String(r[8]||'').replace(/,/g,''))||r[8]||'','FGTS no.':r[9]||'','QC-In Charge':r[10]||'','Remarks':r[11]||'','Category':r[13]||''};
+    const rec={'Classification':classByJob[fgtsJobKey_(so,item)]||'Others','Lead Days':leadDays,'Date Received':received,'Date Finish':finished,'S.O. no.':so,'Client':r[5]||'','Item no.':item,'Panel Name':r[7]||'','Qty':Number(String(r[8]||'').replace(/,/g,''))||r[8]||'','FGTS no.':r[9]||'','QC-In Charge':r[10]||'','Remarks':r[11]||'','Category':r[13]||'','Mounting':mountingLookup[fgtsMountingKey_(r[9],so,item)]||''};
     if(!query||Object.values(rec).join(' ').toLowerCase().includes(query))records.push(rec);
   });
   if(skipAllocationSync!==true)syncFGTSTransferAllocations_();
@@ -1563,7 +1595,7 @@ function getFGTSMonitoringRecords_(searchText, skipAllocationSync) {
     derived.getDataRange().getValues().slice(1).forEach(r=>{
       const so=String(r[ix('S.O. Number')]||'').trim(),item=String(r[ix('Item Number')]||'').trim(),received=joDate_(formatCell_(r[ix('Date Received')])),finished=joDate_(formatCell_(r[ix('Date Finished')]));
       const rd=joParseDate_(received),fd=joParseDate_(finished),leadDays=rd&&fd?Math.max(1,Math.round((fd.getTime()-rd.getTime())/86400000)+1):'';
-      const rec={'Classification':classByJob[fgtsJobKey_(so,item)]||'Others','Lead Days':leadDays,'Date Received':received,'Date Finish':finished,'S.O. no.':so,'Client':r[ix('Client Name')]||'','Item no.':item,'Panel Name':r[ix('Panel Name')]||'','Qty':Number(r[ix('Allocated Quantity')])||0,'FGTS no.':r[ix('FGTS Number')]||'','QC-In Charge':r[ix('QC In Charge')]||'','Remarks':r[ix('Remarks')]||'','Category':r[ix('Category')]||''};
+      const rec={'Classification':classByJob[fgtsJobKey_(so,item)]||'Others','Lead Days':leadDays,'Date Received':received,'Date Finish':finished,'S.O. no.':so,'Client':r[ix('Client Name')]||'','Item no.':item,'Panel Name':r[ix('Panel Name')]||'','Qty':Number(r[ix('Allocated Quantity')])||0,'FGTS no.':r[ix('FGTS Number')]||'','QC-In Charge':r[ix('QC In Charge')]||'','Remarks':r[ix('Remarks')]||'','Category':r[ix('Category')]||'','Mounting':mountingLookup[fgtsMountingKey_(r[ix('FGTS Number')],so,item)]||''};
       if(!query||Object.values(rec).join(' ').toLowerCase().includes(query))records.push(rec);
     });
   }
