@@ -4251,28 +4251,7 @@ function openPdiDecisionModal(rec){
   if(decision==='Approved')updated['QC in Charge']=qc.value.trim();
   if(decision==='Rescheduled'){updated['Date of PDI']=date.value;updated.Time=time.value;}
   const logo=document.querySelector('.system-topbar-logo');
-  const requestHtml='<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Pre-Delivery Inspection Request</title>'+pdiRequestPrintStyles()+'</head><body>'+buildPdiRequestMarkup(updated,logo?logo.src:'',decision)+'
-<style id="shared-dashboard-cards-one-row-spacing">
-/* Keep all monitoring dashboard cards on one row at every browser zoom level. */
-body.transfer-monitoring-active #dashboardCards.transfer-dashboard,
-body.jo-register-active #dashboardCards.jo-dashboard,
-body.fgts-monitoring-active #dashboardCards.fgts-dashboard{
-  grid-template-columns:none!important;
-  grid-auto-flow:column!important;
-  grid-auto-columns:minmax(185px,1fr)!important;
-  overflow-x:auto!important;
-  overflow-y:hidden!important;
-  overscroll-behavior-x:contain!important;
-  scrollbar-width:thin!important;
-}
-body.transfer-monitoring-active #dashboardCards.transfer-dashboard .dash-value,
-body.jo-register-active #dashboardCards.jo-dashboard .dash-value,
-body.fgts-monitoring-active #dashboardCards.fgts-dashboard .dash-value{
-  margin-top:7px!important;
-}
-</style>
-
-</body></html>';
+  const requestHtml='<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Pre-Delivery Inspection Request</title>'+pdiRequestPrintStyles()+'</head><body>'+buildPdiRequestMarkup(updated,logo?logo.src:'',decision)+'</body></html>';
   const payload={status:decision,qcInCharge:qc.value.trim(),reason:reason.value.trim(),newDate:date.value,newTime:time.value};
   save.disabled=true;save.textContent='Saving…';
   callServer('updatePdiStatusAndNotify',[ref,payload,requestHtml],result=>{
@@ -6399,6 +6378,26 @@ body.jo-register-active #monitoringPanel table.jo-table tbody td.actioncell butt
 }
 </style>
 
+
+<style id="shared-dashboard-cards-one-row-spacing">
+/* Keep all monitoring dashboard cards on one row at every browser zoom level. */
+body.transfer-monitoring-active #dashboardCards.transfer-dashboard,
+body.jo-register-active #dashboardCards.jo-dashboard,
+body.fgts-monitoring-active #dashboardCards.fgts-dashboard{
+  grid-template-columns:none!important;
+  grid-auto-flow:column!important;
+  grid-auto-columns:minmax(185px,1fr)!important;
+  overflow-x:auto!important;
+  overflow-y:hidden!important;
+  overscroll-behavior-x:contain!important;
+  scrollbar-width:thin!important;
+}
+body.transfer-monitoring-active #dashboardCards.transfer-dashboard .dash-value,
+body.jo-register-active #dashboardCards.jo-dashboard .dash-value,
+body.fgts-monitoring-active #dashboardCards.fgts-dashboard .dash-value{
+  margin-top:7px!important;
+}
+</style>
 </body></html>
 <style id="fgts-overview-axis-legend-bars-v1">
 /* FGTS overview only: clearer chart axes, separated side summaries, top legends and slimmer distribution bars. */
