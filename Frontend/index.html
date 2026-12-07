@@ -8226,3 +8226,32 @@ body.fgts-monitoring-active #monitoringPanel table.fgts-table tbody td .fgts-cat
   body.fgts-monitoring-active #monitoringPanel table.fgts-table{min-width:1450px!important}
 }
 </style>
+
+
+<style id="fgts-header-size-restore-jo-reference">
+/* Restore FGTS heading dimensions to the J.O Register header; only the green accent stays short. */
+body.fgts-monitoring-active main>.intro{
+  box-sizing:border-box!important;
+  height:auto!important;min-height:54px!important;max-height:none!important;
+  margin:0 0 12px!important;padding:0 4px 0 18px!important;
+  align-items:center!important;overflow:visible!important;
+  border-left:0!important;
+}
+body.fgts-monitoring-active main>.intro h2,
+body.fgts-monitoring-active main>.intro #pageHeading{
+  margin:0 0 2px!important;font-size:24px!important;
+  font-weight:800!important;line-height:1.15!important;
+}
+body.fgts-monitoring-active main>.intro #pageDescription{
+  display:block!important;margin:0!important;
+  font-size:13px!important;line-height:1.2!important;
+}
+body.fgts-monitoring-active main>.intro::before{
+  height:25px!important;width:4px!important;
+}
+@media(max-width:700px){
+  body.fgts-monitoring-active main>.intro{
+    height:auto!important;min-height:54px!important;max-height:none!important;
+  }
+}
+</style>
