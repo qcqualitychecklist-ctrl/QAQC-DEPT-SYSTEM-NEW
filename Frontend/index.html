@@ -8374,3 +8374,82 @@ body.jo-register-active #monitoringPanel table.jo-table thead th:nth-child(5){
 @media(max-width:1100px){body.fgts-monitoring-active #dashboardCards.fgts-dashboard{grid-auto-rows:72px!important}}
 @media(max-width:700px){body.fgts-monitoring-active #dashboardCards.fgts-dashboard{grid-auto-rows:72px!important}}
 </style>
+
+
+<style id="shared-dashboard-cards-dec03-reference">
+/* One shared dashboard-card visual standard for Transfer, J.O Register and FGTS.
+   Based on Library reference Screenshot 2026-12-03 141224. */
+body.transfer-monitoring-active #dashboardCards.transfer-dashboard,
+body.jo-register-active #dashboardCards.jo-dashboard,
+body.fgts-monitoring-active #dashboardCards.fgts-dashboard{
+  display:grid!important;
+  grid-auto-rows:96px!important;
+  gap:14px!important;
+  align-items:stretch!important;
+  margin-top:0!important;
+  margin-bottom:12px!important;
+  overflow:visible!important;
+}
+body.transfer-monitoring-active #dashboardCards.transfer-dashboard .dash-card,
+body.jo-register-active #dashboardCards.jo-dashboard .dash-card,
+body.fgts-monitoring-active #dashboardCards.fgts-dashboard .dash-card{
+  display:flex!important;
+  flex-direction:row!important;
+  align-items:center!important;
+  justify-content:space-between!important;
+  box-sizing:border-box!important;
+  width:100%!important;
+  height:96px!important;
+  min-height:96px!important;
+  max-height:96px!important;
+  padding:12px 22px!important;
+  gap:12px!important;
+  border:1px solid #dfe4ea!important;
+  border-radius:11px!important;
+  background:#fff!important;
+  box-shadow:0 1px 3px rgba(15,35,60,.06)!important;
+}
+body.transfer-monitoring-active #dashboardCards.transfer-dashboard .dash-card-info,
+body.jo-register-active #dashboardCards.jo-dashboard .dash-card-info,
+body.fgts-monitoring-active #dashboardCards.fgts-dashboard .dash-card-info{
+  display:flex!important;flex-direction:column!important;
+  align-items:flex-start!important;justify-content:center!important;
+  min-width:0!important;
+}
+body.transfer-monitoring-active #dashboardCards.transfer-dashboard .dash-label,
+body.jo-register-active #dashboardCards.jo-dashboard .dash-label,
+body.fgts-monitoring-active #dashboardCards.fgts-dashboard .dash-label{
+  font-size:16px!important;line-height:1.2!important;
+  font-weight:700!important;white-space:nowrap!important;
+}
+body.transfer-monitoring-active #dashboardCards.transfer-dashboard .dash-value,
+body.jo-register-active #dashboardCards.jo-dashboard .dash-value,
+body.fgts-monitoring-active #dashboardCards.fgts-dashboard .dash-value{
+  font-size:36px!important;line-height:1.08!important;
+  font-weight:800!important;margin-top:4px!important;
+}
+body.transfer-monitoring-active #dashboardCards.transfer-dashboard .dash-icon,
+body.jo-register-active #dashboardCards.jo-dashboard .dash-icon,
+body.fgts-monitoring-active #dashboardCards.fgts-dashboard .dash-icon{
+  display:grid!important;place-items:center!important;
+  width:42px!important;height:42px!important;flex:0 0 42px!important;
+}
+body.transfer-monitoring-active #dashboardCards.transfer-dashboard .dash-icon svg,
+body.jo-register-active #dashboardCards.jo-dashboard .dash-icon svg,
+body.fgts-monitoring-active #dashboardCards.fgts-dashboard .dash-icon svg{
+  display:block!important;width:40px!important;height:40px!important;
+}
+@media(max-width:1100px){
+  body.transfer-monitoring-active #dashboardCards.transfer-dashboard,
+  body.jo-register-active #dashboardCards.jo-dashboard,
+  body.fgts-monitoring-active #dashboardCards.fgts-dashboard{grid-auto-rows:96px!important;gap:10px!important}
+}
+@media(max-width:700px){
+  body.transfer-monitoring-active #dashboardCards.transfer-dashboard,
+  body.jo-register-active #dashboardCards.jo-dashboard,
+  body.fgts-monitoring-active #dashboardCards.fgts-dashboard{grid-auto-rows:96px!important;gap:8px!important}
+  body.transfer-monitoring-active #dashboardCards.transfer-dashboard .dash-card,
+  body.jo-register-active #dashboardCards.jo-dashboard .dash-card,
+  body.fgts-monitoring-active #dashboardCards.fgts-dashboard .dash-card{padding:10px 12px!important}
+}
+</style>
