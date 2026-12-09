@@ -8585,3 +8585,53 @@ body #monitoringPanel [class*="-pill"]{
   padding-bottom:4px!important;
 }
 </style>
+
+
+<style id="dashboard-card-no-clipping-fix">
+/* Keep the label/value group and icon in separate flex areas; wrap cards before content collides. */
+body.transfer-monitoring-active #dashboardCards.transfer-dashboard,
+body.jo-register-active #dashboardCards.jo-dashboard,
+body.fgts-monitoring-active #dashboardCards.fgts-dashboard{
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,195px),1fr))!important;
+}
+body.transfer-monitoring-active #dashboardCards.transfer-dashboard .dash-card,
+body.jo-register-active #dashboardCards.jo-dashboard .dash-card,
+body.fgts-monitoring-active #dashboardCards.fgts-dashboard .dash-card{
+  display:flex!important;flex-direction:row!important;align-items:center!important;
+  justify-content:space-between!important;min-width:0!important;overflow:hidden!important;
+}
+body.transfer-monitoring-active #dashboardCards.transfer-dashboard .dash-card-info,
+body.jo-register-active #dashboardCards.jo-dashboard .dash-card-info,
+body.fgts-monitoring-active #dashboardCards.fgts-dashboard .dash-card-info{
+  display:flex!important;flex:1 1 auto!important;flex-direction:column!important;
+  align-items:flex-start!important;justify-content:center!important;
+  min-width:0!important;overflow:visible!important;
+}
+body.transfer-monitoring-active #dashboardCards.transfer-dashboard .dash-value,
+body.jo-register-active #dashboardCards.jo-dashboard .dash-value,
+body.fgts-monitoring-active #dashboardCards.fgts-dashboard .dash-value{
+  display:block!important;max-width:none!important;width:max-content!important;
+  flex:0 0 auto!important;white-space:nowrap!important;overflow:visible!important;
+  margin-top:3px!important;font-size:25px!important;line-height:1.08!important;
+}
+body.transfer-monitoring-active #dashboardCards.transfer-dashboard .dash-icon,
+body.jo-register-active #dashboardCards.jo-dashboard .dash-icon,
+body.fgts-monitoring-active #dashboardCards.fgts-dashboard .dash-icon{
+  flex:0 0 30px!important;width:30px!important;height:30px!important;margin-left:8px!important;
+}
+body.transfer-monitoring-active #dashboardCards.transfer-dashboard .dash-icon svg,
+body.jo-register-active #dashboardCards.jo-dashboard .dash-icon svg,
+body.fgts-monitoring-active #dashboardCards.fgts-dashboard .dash-icon svg{
+  width:28px!important;height:28px!important;
+}
+@media(max-width:700px){
+  body.transfer-monitoring-active #dashboardCards.transfer-dashboard,
+  body.jo-register-active #dashboardCards.jo-dashboard,
+  body.fgts-monitoring-active #dashboardCards.fgts-dashboard{
+    grid-template-columns:repeat(auto-fit,minmax(min(100%,185px),1fr))!important;
+  }
+  body.transfer-monitoring-active #dashboardCards.transfer-dashboard .dash-value,
+  body.jo-register-active #dashboardCards.jo-dashboard .dash-value,
+  body.fgts-monitoring-active #dashboardCards.fgts-dashboard .dash-value{font-size:23px!important}
+}
+</style>
