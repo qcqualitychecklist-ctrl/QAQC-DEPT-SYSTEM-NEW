@@ -9229,43 +9229,52 @@ body:has(#recordFilters.rework-filterbar) #dashboardCards.rework-dashboard{
 </style>
 
 <style id="rework-final-three-layout-corrections">
-/* Rework only: keep the green header accent anchored instead of letting border/layout changes shift it. */
+/* Rework only: compact heading with a fixed green border accent, matching the shared monitoring shell. */
 body:has(#recordFilters.rework-filterbar) main{
   padding:5px 14px 14px!important;
   background:#fff!important;
 }
 body:has(#recordFilters.rework-filterbar) main>.intro{
   position:relative!important;inset:auto!important;top:auto!important;transform:none!important;
-  box-sizing:border-box!important;height:58px!important;min-height:58px!important;max-height:58px!important;
-  margin:0 0 15px!important;padding:2px 4px 2px 16px!important;
-  border:0!important;background:#fff!important;overflow:visible!important;
-  transition:none!important;
+  display:flex!important;align-items:center!important;box-sizing:border-box!important;width:100%!important;
+  height:48px!important;min-height:48px!important;max-height:48px!important;
+  margin:0 0 8px!important;padding:0 4px 0 14px!important;
+  border:0!important;border-left:7px solid #18a85b!important;
+  background:#fff!important;border-radius:0!important;box-shadow:none!important;
+  overflow:visible!important;transition:none!important;
 }
 body:has(#recordFilters.rework-filterbar) main>.intro::before{
-  content:""!important;position:absolute!important;left:0!important;top:0!important;bottom:0!important;
-  display:block!important;width:7px!important;background:#18a85b!important;
-  margin:0!important;padding:0!important;border:0!important;transform:none!important;
-  transition:none!important;pointer-events:none!important;
+  content:none!important;display:none!important;
 }
-/* Neutral white surfaces for both headline cards; keep their existing colored values and icons. */
+body:has(#recordFilters.rework-filterbar) main>.intro h2,
+body:has(#recordFilters.rework-filterbar) main>.intro #pageHeading{
+  margin:0 0 2px!important;font-size:22px!important;line-height:1.15!important;
+}
+body:has(#recordFilters.rework-filterbar) main>.intro #pageDescription{
+  margin:0!important;font-size:12px!important;line-height:1.2!important;
+}
+/* Keep the two headline cards white; retain their existing colored icons and values. */
 body:has(#recordFilters.rework-filterbar) #dashboardCards.rework-dashboard>.rework-total,
 body:has(#recordFilters.rework-filterbar) #dashboardCards.rework-dashboard>.rework-jo-count{
   background:#fff!important;border-color:#dce3eb!important;
 }
-/* Match the dashboard-to-filter separation used by the other monitoring workspaces. */
+/* Exact same dashboard/filter spacing values used by Transfer Monitoring. */
 body:has(#recordFilters.rework-filterbar) #dashboardCards.rework-dashboard{
-  margin-top:0!important;margin-bottom:16px!important;
+  margin-top:0!important;margin-bottom:12px!important;
 }
 body:has(#recordFilters.rework-filterbar) #recordFilters.rework-filterbar{
-  margin-top:0!important;
+  margin-top:8px!important;
 }
 @media(max-width:700px){
   body:has(#recordFilters.rework-filterbar) main>.intro{
-    height:58px!important;min-height:58px!important;max-height:58px!important;
-    margin-bottom:15px!important;
+    height:48px!important;min-height:48px!important;max-height:48px!important;
+    margin-bottom:8px!important;
   }
   body:has(#recordFilters.rework-filterbar) #dashboardCards.rework-dashboard{
-    margin-bottom:16px!important;
+    margin-bottom:12px!important;
+  }
+  body:has(#recordFilters.rework-filterbar) #recordFilters.rework-filterbar{
+    margin-top:8px!important;
   }
 }
 </style>
