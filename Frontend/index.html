@@ -9280,3 +9280,23 @@ body:has(#recordFilters.rework-filterbar) #recordFilters.rework-filterbar{
   }
 }
 </style>
+
+
+<style id="rework-exact-shared-dashboard-filter-spacing">
+/* Rework uses the exact shared Transfer / J.O dashboard-to-filter spacing. */
+body:has(#recordFilters.rework-filterbar) #monitoringPanel > #dashboardCards.rework-dashboard{
+  box-sizing:border-box!important;
+  margin:0 0 12px!important;
+}
+body:has(#recordFilters.rework-filterbar) #monitoringPanel > #recordFilters.rework-filterbar{
+  box-sizing:border-box!important;
+  margin:0 0 8px!important;
+  padding:7px 8px!important;
+  gap:7px!important;
+}
+@media(max-width:700px){
+  body:has(#recordFilters.rework-filterbar) #monitoringPanel > #dashboardCards.rework-dashboard{
+    margin-bottom:10px!important;
+  }
+}
+</style>
