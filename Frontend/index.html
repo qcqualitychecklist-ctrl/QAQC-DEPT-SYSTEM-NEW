@@ -8784,3 +8784,52 @@ body:has(#recordFilters.rework-filterbar) #monitoringPanel .rework-merged-table 
   }
 }
 </style>
+
+
+<style id="rework-table-match-transfer-jo-table-style">
+/* Match Rework table records to the compact Transfer / J.O Register table treatment. */
+body:has(#recordFilters.rework-filterbar) #monitoringPanel .tablewrap table.rework-merged-table{
+  width:max-content!important;min-width:1370px!important;max-width:none!important;
+  table-layout:auto!important;border-collapse:separate!important;border-spacing:0!important;
+  white-space:nowrap!important;font-size:10px!important;
+}
+body:has(#recordFilters.rework-filterbar) #monitoringPanel .tablewrap table.rework-merged-table thead th{
+  position:sticky!important;top:0!important;z-index:2!important;
+  padding:10px 8px!important;background:#082d5b!important;color:#fff!important;
+  border-right:1px solid #49617e!important;border-bottom:0!important;
+  font-size:10px!important;font-weight:700!important;line-height:1.2!important;
+  white-space:nowrap!important;text-align:center!important;vertical-align:middle!important;
+}
+body:has(#recordFilters.rework-filterbar) #monitoringPanel .tablewrap table.rework-merged-table tbody td{
+  height:52px!important;padding:8px 8px!important;
+  border-right:1px solid #e1e7ef!important;border-bottom:1px solid #e1e7ef!important;
+  background:#fff!important;color:#142b4a!important;
+  font-size:10px!important;font-weight:600!important;text-align:center!important;
+  vertical-align:middle!important;white-space:nowrap!important;
+  box-shadow:none!important;background-image:none!important;
+}
+body:has(#recordFilters.rework-filterbar) #monitoringPanel .tablewrap table.rework-merged-table tbody tr:hover td{
+  background:#f7faff!important;
+}
+body:has(#recordFilters.rework-filterbar) #monitoringPanel .tablewrap table.rework-merged-table tbody td.rework-case-shared,
+body:has(#recordFilters.rework-filterbar) #monitoringPanel .tablewrap table.rework-merged-table tbody td[rowspan]{
+  border-right:1px solid #e1e7ef!important;
+  border-bottom:1px solid #e1e7ef!important;
+  background:#fff!important;
+}
+body:has(#recordFilters.rework-filterbar) #monitoringPanel .tablewrap table.rework-merged-table tbody td.actioncell{
+  border-left:0!important;border-right:1px solid #e1e7ef!important;
+  border-bottom:1px solid #e1e7ef!important;white-space:nowrap!important;
+}
+body:has(#recordFilters.rework-filterbar) #monitoringPanel .tablewrap table.rework-merged-table tbody td.actioncell button{
+  min-height:28px!important;padding:5px 8px!important;font-size:10px!important;
+  line-height:1.1!important;border-radius:6px!important;margin:1px 2px!important;
+}
+body:has(#recordFilters.rework-filterbar) #monitoringPanel .tablewrap table.rework-merged-table tbody td .rework-summary-pill,
+body:has(#recordFilters.rework-filterbar) #monitoringPanel .tablewrap table.rework-merged-table tbody td .rework-type-badge{
+  display:inline-flex!important;align-items:center!important;justify-content:center!important;
+  min-height:22px!important;padding:4px 9px!important;border-radius:999px!important;
+  font-size:10px!important;font-weight:700!important;line-height:1.1!important;
+  white-space:nowrap!important;
+}
+</style>
