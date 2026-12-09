@@ -9108,36 +9108,40 @@ body:has(#recordFilters.rework-filterbar) #monitoringPanel{
   background:#fff!important;border:0!important;border-radius:0!important;box-shadow:none!important;
 }
 body:has(#recordFilters.rework-filterbar) #dashboardCards.rework-dashboard{
-  display:grid!important;grid-template-columns:repeat(6,minmax(0,1fr))!important;
-  grid-auto-flow:row!important;grid-auto-rows:79px!important;gap:10px!important;
-  width:100%!important;height:auto!important;min-height:72px!important;
-  margin:0 0 10px!important;padding:0!important;align-items:stretch!important;
+  display:grid!important;
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr))!important;
+  grid-auto-flow:row!important;
+  grid-auto-rows:78px!important;
+  gap:10px!important;
+  width:100%!important;height:auto!important;min-height:78px!important;
+  margin:0 0 12px!important;padding:0!important;align-items:stretch!important;
   visibility:visible!important;opacity:1!important;overflow:visible!important;
 }
 body:has(#recordFilters.rework-filterbar) #dashboardCards.rework-dashboard>.dash-card{
   display:flex!important;flex-direction:row!important;align-items:center!important;
   justify-content:space-between!important;position:relative!important;box-sizing:border-box!important;
-  width:100%!important;height:79px!important;min-width:0!important;min-height:79px!important;
-  max-height:79px!important;padding:10px 16px!important;margin:0!important;gap:14px!important;
+  width:100%!important;height:78px!important;min-width:0!important;min-height:78px!important;
+  max-height:78px!important;padding:9px 13px!important;margin:0!important;gap:8px!important;
   border:1px solid #dce3eb!important;border-radius:9px!important;background:#fff!important;
   box-shadow:0 1px 3px #142b4a0b!important;overflow:hidden!important;
 }
 body:has(#recordFilters.rework-filterbar) #dashboardCards.rework-dashboard .dash-card-info{
   display:flex!important;flex:1 1 auto!important;flex-direction:column!important;
   align-items:flex-start!important;justify-content:center!important;min-width:0!important;
-  transform:none!important;
+  overflow:hidden!important;transform:none!important;
 }
 body:has(#recordFilters.rework-filterbar) #dashboardCards.rework-dashboard .dash-label{
-  display:block!important;font-size:13px!important;line-height:1.15!important;
-  color:#102d59!important;font-weight:700!important;white-space:nowrap!important;
+  display:block!important;max-width:100%!important;font-size:13px!important;
+  line-height:1.15!important;color:#102d59!important;font-weight:700!important;
+  white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;
 }
 body:has(#recordFilters.rework-filterbar) #dashboardCards.rework-dashboard .dash-value{
-  display:block!important;font-size:25px!important;line-height:1.08!important;
-  margin-top:4px!important;font-weight:800!important;white-space:nowrap!important;
+  display:block!important;font-size:27px!important;line-height:1.05!important;
+  margin-top:11px!important;font-weight:800!important;white-space:nowrap!important;
 }
 body:has(#recordFilters.rework-filterbar) #dashboardCards.rework-dashboard .dash-icon{
   display:grid!important;place-items:center!important;flex:0 0 34px!important;
-  width:34px!important;height:34px!important;margin-left:10px!important;
+  width:34px!important;height:34px!important;margin:0!important;
   opacity:1!important;color:inherit!important;
 }
 body:has(#recordFilters.rework-filterbar) #dashboardCards.rework-dashboard .dash-icon svg{
@@ -9149,6 +9153,25 @@ body:has(#recordFilters.rework-filterbar) #dashboardCards.rework-dashboard>.rewo
 body:has(#recordFilters.rework-filterbar) #dashboardCards.rework-dashboard>.rework-closed .dash-icon{color:#16834a!important}
 body:has(#recordFilters.rework-filterbar) #dashboardCards.rework-dashboard>.rework-count .dash-icon{color:#b42318!important}
 body:has(#recordFilters.rework-filterbar) #dashboardCards.rework-dashboard>.rework-backjob .dash-icon{color:#1d4ed8!important}
+@media(max-width:700px){
+  body:has(#recordFilters.rework-filterbar) #dashboardCards.rework-dashboard{
+    grid-template-columns:repeat(auto-fit,minmax(min(100%,145px),1fr))!important;
+    grid-auto-rows:74px!important;gap:8px!important;
+  }
+  body:has(#recordFilters.rework-filterbar) #dashboardCards.rework-dashboard>.dash-card{
+    height:74px!important;min-height:74px!important;max-height:74px!important;
+    padding:8px 10px!important;
+  }
+  body:has(#recordFilters.rework-filterbar) #dashboardCards.rework-dashboard .dash-value{
+    font-size:24px!important;margin-top:10px!important;
+  }
+  body:has(#recordFilters.rework-filterbar) #dashboardCards.rework-dashboard .dash-icon{
+    width:32px!important;height:32px!important;flex:0 0 32px!important;
+  }
+  body:has(#recordFilters.rework-filterbar) #dashboardCards.rework-dashboard .dash-icon svg{
+    width:30px!important;height:30px!important;
+  }
+}
 /* Match Prev/Next pagination button dimensions exactly. */
 body:has(#recordFilters.rework-filterbar) #monitoringPanel>.toolbar .actions{
   display:flex!important;align-items:center!important;justify-content:flex-end!important;
