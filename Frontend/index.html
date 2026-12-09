@@ -9200,3 +9200,135 @@ body:has(#recordFilters.rework-filterbar) #dashboardCards.rework-dashboard{
   margin-bottom:12px!important;
 }
 </style>
+
+
+<style id="shared-compact-monitoring-standard-v1">
+/* One shared compact standard for Transfer, J.O Register, FGTS and Rework.
+   Keep each module's own card count, data, table columns and workflows. */
+body.transfer-monitoring-active main,
+body.jo-register-active main,
+body.fgts-monitoring-active main,
+body:has(#recordFilters.rework-filterbar) main{
+  padding:5px 14px 14px!important;
+  background:#fff!important;
+}
+body.transfer-monitoring-active main>.intro,
+body.jo-register-active main>.intro,
+body.fgts-monitoring-active main>.intro,
+body:has(#recordFilters.rework-filterbar) main>.intro{
+  position:relative!important;inset:auto!important;top:auto!important;z-index:1!important;
+  display:flex!important;align-items:center!important;float:none!important;transform:none!important;
+  box-sizing:border-box!important;width:100%!important;
+  height:54px!important;min-height:54px!important;max-height:54px!important;
+  margin:0 0 10px!important;padding:0 4px 0 16px!important;
+  background:#fff!important;background-image:none!important;color:#142b4a!important;
+  border:0!important;border-left:6px solid #18a85b!important;border-radius:0!important;
+  clip-path:none!important;box-shadow:none!important;overflow:visible!important;
+}
+body.transfer-monitoring-active main>.intro h2,
+body.transfer-monitoring-active main>.intro #pageHeading,
+body.jo-register-active main>.intro h2,
+body.jo-register-active main>.intro #pageHeading,
+body.fgts-monitoring-active main>.intro h2,
+body.fgts-monitoring-active main>.intro #pageHeading,
+body:has(#recordFilters.rework-filterbar) main>.intro h2,
+body:has(#recordFilters.rework-filterbar) main>.intro #pageHeading{
+  margin:0 0 2px!important;color:#142b4a!important;
+  font-size:23px!important;font-weight:800!important;line-height:1.1!important;
+}
+body.transfer-monitoring-active main>.intro #pageDescription,
+body.jo-register-active main>.intro #pageDescription,
+body.fgts-monitoring-active main>.intro #pageDescription,
+body:has(#recordFilters.rework-filterbar) main>.intro #pageDescription{
+  display:block!important;margin:0!important;color:#142b4a!important;
+  font-size:13px!important;line-height:1.2!important;
+}
+body.transfer-monitoring-active #dashboardCards.transfer-dashboard,
+body.jo-register-active #dashboardCards.jo-dashboard,
+body.fgts-monitoring-active #dashboardCards.fgts-dashboard,
+body:has(#recordFilters.rework-filterbar) #dashboardCards.rework-dashboard{
+  grid-auto-rows:72px!important;gap:8px!important;
+  align-items:stretch!important;align-content:start!important;
+  margin:0 0 10px!important;
+}
+body.transfer-monitoring-active #dashboardCards.transfer-dashboard .dash-card,
+body.jo-register-active #dashboardCards.jo-dashboard .dash-card,
+body.fgts-monitoring-active #dashboardCards.fgts-dashboard .dash-card,
+body:has(#recordFilters.rework-filterbar) #dashboardCards.rework-dashboard .dash-card{
+  display:flex!important;flex-direction:row!important;align-items:center!important;
+  justify-content:space-between!important;box-sizing:border-box!important;
+  width:100%!important;height:72px!important;min-height:72px!important;max-height:72px!important;
+  min-width:0!important;padding:9px 12px!important;gap:8px!important;
+  border:1px solid #dce3eb!important;border-radius:9px!important;
+  background:#fff!important;box-shadow:0 1px 3px rgba(15,35,60,.06)!important;
+  overflow:hidden!important;
+}
+body.transfer-monitoring-active #dashboardCards.transfer-dashboard .dash-card-info,
+body.jo-register-active #dashboardCards.jo-dashboard .dash-card-info,
+body.fgts-monitoring-active #dashboardCards.fgts-dashboard .dash-card-info,
+body:has(#recordFilters.rework-filterbar) #dashboardCards.rework-dashboard .dash-card-info{
+  display:flex!important;flex:1 1 auto!important;flex-direction:column!important;
+  align-items:flex-start!important;justify-content:center!important;min-width:0!important;
+}
+body.transfer-monitoring-active #dashboardCards.transfer-dashboard .dash-label,
+body.jo-register-active #dashboardCards.jo-dashboard .dash-label,
+body.fgts-monitoring-active #dashboardCards.fgts-dashboard .dash-label,
+body:has(#recordFilters.rework-filterbar) #dashboardCards.rework-dashboard .dash-label{
+  display:block!important;max-width:100%!important;overflow:hidden!important;
+  text-overflow:ellipsis!important;white-space:nowrap!important;
+  font-size:13px!important;line-height:1.15!important;font-weight:700!important;
+  color:#102d59!important;
+}
+body.transfer-monitoring-active #dashboardCards.transfer-dashboard .dash-value,
+body.jo-register-active #dashboardCards.jo-dashboard .dash-value,
+body.fgts-monitoring-active #dashboardCards.fgts-dashboard .dash-value,
+body:has(#recordFilters.rework-filterbar) #dashboardCards.rework-dashboard .dash-value{
+  display:block!important;max-width:100%!important;white-space:nowrap!important;
+  font-size:27px!important;line-height:1.08!important;margin-top:3px!important;
+  font-weight:800!important;
+}
+body.transfer-monitoring-active #dashboardCards.transfer-dashboard .dash-icon,
+body.jo-register-active #dashboardCards.jo-dashboard .dash-icon,
+body.fgts-monitoring-active #dashboardCards.fgts-dashboard .dash-icon,
+body:has(#recordFilters.rework-filterbar) #dashboardCards.rework-dashboard .dash-icon{
+  display:grid!important;place-items:center!important;flex:0 0 34px!important;
+  width:34px!important;height:34px!important;margin:0 0 0 6px!important;
+}
+body.transfer-monitoring-active #dashboardCards.transfer-dashboard .dash-icon svg,
+body.jo-register-active #dashboardCards.jo-dashboard .dash-icon svg,
+body.fgts-monitoring-active #dashboardCards.fgts-dashboard .dash-icon svg,
+body:has(#recordFilters.rework-filterbar) #dashboardCards.rework-dashboard .dash-icon svg{
+  display:block!important;width:32px!important;height:32px!important;
+}
+@media(max-width:900px){
+  body.transfer-monitoring-active main>.intro,
+  body.jo-register-active main>.intro,
+  body.fgts-monitoring-active main>.intro,
+  body:has(#recordFilters.rework-filterbar) main>.intro{
+    height:54px!important;min-height:54px!important;max-height:54px!important;
+  }
+  body.transfer-monitoring-active #dashboardCards.transfer-dashboard,
+  body.jo-register-active #dashboardCards.jo-dashboard,
+  body.fgts-monitoring-active #dashboardCards.fgts-dashboard,
+  body:has(#recordFilters.rework-filterbar) #dashboardCards.rework-dashboard{
+    grid-auto-rows:68px!important;gap:8px!important;
+  }
+  body.transfer-monitoring-active #dashboardCards.transfer-dashboard .dash-card,
+  body.jo-register-active #dashboardCards.jo-dashboard .dash-card,
+  body.fgts-monitoring-active #dashboardCards.fgts-dashboard .dash-card,
+  body:has(#recordFilters.rework-filterbar) #dashboardCards.rework-dashboard .dash-card{
+    height:68px!important;min-height:68px!important;max-height:68px!important;
+    padding:8px 10px!important;
+  }
+}
+@media(max-width:600px){
+  body.transfer-monitoring-active main>.intro h2,
+  body.jo-register-active main>.intro h2,
+  body.fgts-monitoring-active main>.intro h2,
+  body:has(#recordFilters.rework-filterbar) main>.intro h2{font-size:20px!important}
+  body.transfer-monitoring-active main>.intro #pageDescription,
+  body.jo-register-active main>.intro #pageDescription,
+  body.fgts-monitoring-active main>.intro #pageDescription,
+  body:has(#recordFilters.rework-filterbar) main>.intro #pageDescription{font-size:12px!important}
+}
+</style>
