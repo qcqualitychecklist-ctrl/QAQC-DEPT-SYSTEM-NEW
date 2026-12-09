@@ -9182,3 +9182,21 @@ body:has(#recordFilters.rework-filterbar) #monitoringPanel table.rework-merged-t
   body:has(#recordFilters.rework-filterbar) #monitoringPanel>.toolbar .actions{margin-left:auto!important;flex-wrap:wrap!important}
 }
 </style>
+
+
+<style id="rework-fgts-shared-page-shell">
+/* Prevent vertical layout jumps when switching between FGTS and Rework Monitoring. */
+body:has(#recordFilters.rework-filterbar) main{
+  padding:5px 14px 14px!important;
+  background:#fff!important;
+}
+body:has(#recordFilters.rework-filterbar) main>.intro{
+  height:58px!important;
+  min-height:58px!important;
+  max-height:58px!important;
+  margin:0 0 12px!important;
+}
+body:has(#recordFilters.rework-filterbar) #dashboardCards.rework-dashboard{
+  margin-bottom:12px!important;
+}
+</style>
