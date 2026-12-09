@@ -9228,5 +9228,44 @@ body:has(#recordFilters.rework-filterbar) #dashboardCards.rework-dashboard{
 }
 </style>
 
-
-
+<style id="rework-final-three-layout-corrections">
+/* Rework only: keep the green header accent anchored instead of letting border/layout changes shift it. */
+body:has(#recordFilters.rework-filterbar) main{
+  padding:5px 14px 14px!important;
+  background:#fff!important;
+}
+body:has(#recordFilters.rework-filterbar) main>.intro{
+  position:relative!important;inset:auto!important;top:auto!important;transform:none!important;
+  box-sizing:border-box!important;height:58px!important;min-height:58px!important;max-height:58px!important;
+  margin:0 0 15px!important;padding:2px 4px 2px 16px!important;
+  border:0!important;background:#fff!important;overflow:visible!important;
+  transition:none!important;
+}
+body:has(#recordFilters.rework-filterbar) main>.intro::before{
+  content:""!important;position:absolute!important;left:0!important;top:0!important;bottom:0!important;
+  display:block!important;width:7px!important;background:#18a85b!important;
+  margin:0!important;padding:0!important;border:0!important;transform:none!important;
+  transition:none!important;pointer-events:none!important;
+}
+/* Neutral white surfaces for both headline cards; keep their existing colored values and icons. */
+body:has(#recordFilters.rework-filterbar) #dashboardCards.rework-dashboard>.rework-total,
+body:has(#recordFilters.rework-filterbar) #dashboardCards.rework-dashboard>.rework-jo-count{
+  background:#fff!important;border-color:#dce3eb!important;
+}
+/* Match the dashboard-to-filter separation used by the other monitoring workspaces. */
+body:has(#recordFilters.rework-filterbar) #dashboardCards.rework-dashboard{
+  margin-top:0!important;margin-bottom:16px!important;
+}
+body:has(#recordFilters.rework-filterbar) #recordFilters.rework-filterbar{
+  margin-top:0!important;
+}
+@media(max-width:700px){
+  body:has(#recordFilters.rework-filterbar) main>.intro{
+    height:58px!important;min-height:58px!important;max-height:58px!important;
+    margin-bottom:15px!important;
+  }
+  body:has(#recordFilters.rework-filterbar) #dashboardCards.rework-dashboard{
+    margin-bottom:16px!important;
+  }
+}
+</style>
