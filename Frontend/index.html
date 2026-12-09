@@ -8833,3 +8833,84 @@ body:has(#recordFilters.rework-filterbar) #monitoringPanel .tablewrap table.rewo
   white-space:nowrap!important;
 }
 </style>
+
+
+<style id="rework-dashboard-cards-visibility-restore">
+/* Restore Rework's six dashboard cards above the filters; override older Rework-only card rules. */
+#dashboardCards.rework-dashboard{
+  display:grid!important;
+  grid-template-columns:repeat(6,minmax(0,1fr))!important;
+  grid-auto-flow:row!important;
+  grid-auto-rows:68px!important;
+  gap:8px!important;
+  width:100%!important;
+  min-height:68px!important;
+  height:auto!important;
+  margin:0 0 9px!important;
+  padding:0!important;
+  visibility:visible!important;
+  opacity:1!important;
+  overflow:visible!important;
+}
+#dashboardCards.rework-dashboard>.dash-card{
+  display:flex!important;
+  flex-direction:row!important;
+  align-items:center!important;
+  justify-content:space-between!important;
+  position:relative!important;
+  visibility:visible!important;
+  opacity:1!important;
+  min-width:0!important;
+  width:100%!important;
+  height:68px!important;
+  min-height:68px!important;
+  max-height:68px!important;
+  padding:9px 11px!important;
+  margin:0!important;
+  border:1px solid #dce3eb!important;
+  border-radius:9px!important;
+  background:#fff!important;
+  box-sizing:border-box!important;
+}
+#dashboardCards.rework-dashboard>.dash-card>.dash-card-info{
+  display:flex!important;
+  flex:1 1 auto!important;
+  flex-direction:column!important;
+  align-items:flex-start!important;
+  justify-content:center!important;
+  min-width:0!important;
+}
+#dashboardCards.rework-dashboard>.dash-card .dash-label{
+  display:block!important;
+  font-size:11px!important;
+  line-height:1.15!important;
+  font-weight:700!important;
+  white-space:nowrap!important;
+  color:#142b4a!important;
+}
+#dashboardCards.rework-dashboard>.dash-card .dash-value{
+  display:block!important;
+  font-size:22px!important;
+  line-height:1.1!important;
+  font-weight:800!important;
+  margin-top:3px!important;
+  white-space:nowrap!important;
+}
+#dashboardCards.rework-dashboard>.dash-card>.dash-icon{
+  display:flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  flex:0 0 27px!important;
+  width:27px!important;
+  height:27px!important;
+}
+#dashboardCards.rework-dashboard>.dash-card>.dash-icon svg{
+  display:block!important;width:26px!important;height:26px!important;
+}
+@media(max-width:1100px){
+  #dashboardCards.rework-dashboard{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+}
+@media(max-width:700px){
+  #dashboardCards.rework-dashboard{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+}
+</style>
