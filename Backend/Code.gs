@@ -227,26 +227,27 @@ function archiveRemovedSourceRecords_(moduleName,oldRecords,newRecords,syncedAt,
   return rows.length;
 }
 function restoreReappearedSourceDeletionMarkers_(moduleName,sourceRecords){
-  // A record that is present again in the live source is a new active source
-  // entry, even when its business fields match a record previously deleted in QAQC.
-  // Keep the archive row for audit history, but deactivate its permanent tombstone.
+  // Keep a QAQC deletion permanent while the matching row is still present in
+  // the external source. Only release the tombstone after a non-empty successful
+  // source read confirms that the row has actually disappeared. This prevents
+  // the next scheduled snapshot from resurrecting a record deleted in QAQC.
   if(!Array.isArray(sourceRecords)||!sourceRecords.length)return 0;
   const keys=new Set(sourceRecords.map(record=>sourceRecordKey_(moduleName,record)));
   const archive=SpreadsheetApp.openById(DATABASE_ID).getSheetByName(SOURCE_ARCHIVE_SHEET_);
   if(!archive||archive.getLastRow()<2)return 0;
   const range=archive.getRange(2,1,archive.getLastRow()-1,6),rows=range.getValues();
-  let restored=0;
+  let released=0;
   rows.forEach(row=>{
     if(String(row[0])!==moduleName||String(row[3])!=='Permanently deleted in QAQC')return;
     const marker=String(row[5]||''),prefix=moduleName+'|';
     if(!marker.startsWith(prefix)||!marker.endsWith('|PERMANENT'))return;
     const key=marker.slice(prefix.length,-'|PERMANENT'.length);
-    if(!keys.has(key))return;
-    row[3]='Restored in source';
-    restored++;
+    if(keys.has(key))return;
+    row[3]='Source row absent after QAQC deletion';
+    released++;
   });
-  if(restored)range.setValues(rows);
-  return restored;
+  if(released)range.setValues(rows);
+  return released;
 }
 function writeSourceSnapshot_(moduleName,result){
   if(!result||!result.ok||!Array.isArray(result.records))return false;
