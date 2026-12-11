@@ -3060,6 +3060,29 @@ body.fgts-monitoring-active #monitoringPanel>.toolbar .actions{
 .rework-attachment-cell{min-width:105px}
 .rework-attachment-cell a{font-size:10px;margin:2px}
 </style>
+<style id="rework-dashboard-title-number-gap-match-shared">
+/* Rework dashboard typography and title-to-number spacing now exactly match Transfer / J.O / FGTS. */
+body:has(#recordFilters.rework-filterbar) #dashboardCards.rework-dashboard .dash-card-info{
+  display:flex!important;
+  flex-direction:column!important;
+  align-items:flex-start!important;
+  justify-content:center!important;
+  min-width:0!important;
+  gap:0!important;
+}
+body:has(#recordFilters.rework-filterbar) #dashboardCards.rework-dashboard .dash-label{
+  font-size:13px!important;
+  line-height:1.15!important;
+  margin:0!important;
+  padding:0!important;
+}
+body:has(#recordFilters.rework-filterbar) #dashboardCards.rework-dashboard .dash-value{
+  font-size:27px!important;
+  line-height:1.05!important;
+  margin:11px 0 0!important;
+  padding:0!important;
+}
+</style>
 </head><body>
 
 <section id="publicPdiPage" class="pdi-request-page" style="display:none">
