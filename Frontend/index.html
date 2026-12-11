@@ -9428,3 +9428,35 @@ body.fgts-monitoring-active main>.intro #pageDescription{
   top:-2px!important;
 }
 </style>
+
+
+<style id="fgts-subtitle-stable-wrapper-alignment">
+/* FGTS only: align the subtitle through the same stacked text wrapper, not a relative offset. */
+body.fgts-monitoring-active main>.intro{
+  display:flex!important;
+  align-items:center!important;
+  justify-content:flex-start!important;
+}
+body.fgts-monitoring-active main>.intro>div{
+  display:flex!important;
+  flex-direction:column!important;
+  align-items:flex-start!important;
+  justify-content:center!important;
+  gap:0!important;
+  min-width:0!important;
+  transform:none!important;
+}
+body.fgts-monitoring-active main>.intro #pageHeading,
+body.fgts-monitoring-active main>.intro h2{
+  margin:0 0 4px!important;
+  line-height:1.15!important;
+}
+body.fgts-monitoring-active main>.intro #pageDescription{
+  position:static!important;
+  top:auto!important;
+  display:block!important;
+  margin:0!important;
+  line-height:1.35!important;
+  transform:none!important;
+}
+</style>
