@@ -4880,6 +4880,7 @@ let reworkDetailCounter=0;
 let reworkExistingAttachments=[];
 let reworkCurrentJOItems=[];
 let reworkJOLookupSequence=0;
+let reworkJOLookupTimer=null;
 function openReworkDetails(rec){
  const id=rec['Rework ID']||'';
  el('reworkViewTitle').textContent='Full Details'+(rec['J.O']?' — J.O '+rec['J.O']:'');
@@ -4894,10 +4895,11 @@ function openEditRework(rec){
 }
 function buildReworkMainFields(values){
  const host=el('reworkMainFields');host.innerHTML='';
- REWORK_MAIN_FIELDS.forEach(([name,type,required])=>{const f=reworkField(name,type,values[name]||'',required);f.input.name=name;f.input.dataset.reworkMain=name;if(name==='Date Finished')f.box.classList.add('full');if(name==='J.O'){f.input.addEventListener('change',()=>lookupReworkJO(f.input.value,false));f.input.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();lookupReworkJO(f.input.value,false)}})}host.append(f.box)});
+ REWORK_MAIN_FIELDS.forEach(([name,type,required])=>{const f=reworkField(name,type,values[name]||'',required);f.input.name=name;f.input.dataset.reworkMain=name;if(name==='Date Finished')f.box.classList.add('full');if(name==='J.O'){f.input.autocomplete='off';f.input.addEventListener('input',()=>{if(reworkJOLookupTimer)clearTimeout(reworkJOLookupTimer);const value=f.input.value;if(!value.trim()){lookupReworkJO('',false);return}reworkJOLookupTimer=setTimeout(()=>lookupReworkJO(f.input.value,false),450)});f.input.addEventListener('change',()=>lookupReworkJO(f.input.value,false));f.input.addEventListener('blur',()=>lookupReworkJO(f.input.value,false));f.input.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();if(reworkJOLookupTimer)clearTimeout(reworkJOLookupTimer);lookupReworkJO(f.input.value,false)}})}host.append(f.box)});
  if(values['J.O'])lookupReworkJO(values['J.O'],true);
 }
 function lookupReworkJO(joNumber,preserveValues){
+ if(reworkJOLookupTimer){clearTimeout(reworkJOLookupTimer);reworkJOLookupTimer=null}
  const jo=String(joNumber||'').trim(),token=++reworkJOLookupSequence;reworkCurrentJOItems=[];
  if(!jo){if(!preserveValues){const so=el('reworkMainFields').querySelector('[data-rework-main="S.O"]'),client=el('reworkMainFields').querySelector('[data-rework-main="Client Name"]');if(so)so.value='';if(client)client.value='';el('reworkDetailsList').querySelectorAll(':scope > .rework-form-item').forEach(card=>{card._reworkJoItems=[];applyReworkItemLookup(card,true)})}return}
  callServer('getReworkJOLookup',[jo],result=>{

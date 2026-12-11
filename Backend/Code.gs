@@ -1662,15 +1662,28 @@ function deleteReworkCase(reworkId) {
 function getReworkJOLookup(joNumber){
   const query=String(joNumber||'').trim();
   if(!query)return {ok:false,message:'Enter a J.O. number.'};
-  // Rework lookups are intentionally limited to the QAQC-owned J.O Register snapshot/cache.
-  const source=readSourceSnapshot_('J.O Register')||readModuleCache_('qaqc_module_v3_J_O_Register');
-  if(!source||!source.ok||!Array.isArray(source.records))return {ok:false,message:'The saved QAQC J.O Register data is not available yet. Open J.O Register and refresh its records first.'};
-  const normalize=value=>String(value==null?'':value).replace(/\u00a0/g,' ').trim().replace(/\s+/g,' ').toUpperCase();
-  const matches=source.records.filter(record=>normalize(record['J.O'])===normalize(query));
-  if(!matches.length)return {ok:false,message:'J.O. '+query+' was not found in the saved QAQC J.O Register data.'};
-  const first=matches[0],items=[],seen=new Set();
-  matches.forEach(record=>{const itemNo=String(record['Item No.']||'').trim(),panel=String(record['Panel Name']||'').trim(),key=normalize(itemNo)+'¦'+normalize(panel);if(!itemNo||seen.has(key))return;seen.add(key);items.push({'Item No.':itemNo,'Panel Name':panel,Qty:record.Qty==null?'':String(record.Qty)})});
-  return {ok:true,jo:query,so:String(first['S.O']||''),client:String(first.Client||''),items:items};
+  try{
+    // Use the same full J.O Register data loader as the monitoring page so
+    // the lookup works with either the permanent snapshot, prepared cache,
+    // or the live source when no snapshot has been prepared yet.
+    const source=getModuleData('J.O Register','',1,100,true,false);
+    if(!source||!source.ok||!Array.isArray(source.records))
+      return {ok:false,message:source&&source.message||'Unable to load J.O Register records.'};
+    const normalize=value=>String(value==null?'':value).replace(/\u00a0/g,' ').trim().replace(/\s+/g,' ').toUpperCase();
+    const matches=source.records.filter(record=>normalize(record['J.O'])===normalize(query));
+    if(!matches.length)return {ok:false,message:'J.O. '+query+' was not found in the current J.O Register records.'};
+    const first=matches[0],items=[],seen=new Set();
+    matches.forEach(record=>{
+      const itemNo=String(record['Item No.']||'').trim(),panel=String(record['Panel Name']||'').trim();
+      const key=normalize(itemNo)+'¦'+normalize(panel);
+      if(!itemNo||seen.has(key))return;
+      seen.add(key);items.push({'Item No.':itemNo,'Panel Name':panel,Qty:record.Qty==null?'':String(record.Qty)});
+    });
+    return {ok:true,jo:query,so:String(first['S.O']||''),client:String(first.Client||''),items:items};
+  }catch(error){
+    console.error('Rework J.O lookup failed: '+String(error&&error.stack||error));
+    return {ok:false,message:'Unable to read J.O Register: '+String(error&&error.message||error)};
+  }
 }
 
 function saveReworkCase_(input) {
