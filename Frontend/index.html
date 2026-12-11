@@ -9540,6 +9540,10 @@ body:has(#recordFilters.rework-filterbar) main>.intro #pageDescription{
   transform:none!important;
 }
 @media(max-width:700px){
+  /* Rework page shell uses the same mobile inset as FGTS; prevent the header block shifting down. */
+  body:has(#recordFilters.rework-filterbar) main{
+    padding:8px!important;
+  }
   body.jo-register-active main>.intro,
   body.transfer-monitoring-active main>.intro,
   body.fgts-monitoring-active main>.intro,
