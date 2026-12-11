@@ -4795,7 +4795,7 @@ function renderReworkTable(){
     typeBadge.title=typeValue;
     typeCell.append(typeBadge);
     tr.append(typeCell);
-    if(idx===0){const attachmentCell=document.createElement('td');attachmentCell.className='rework-attachment-cell';attachmentCell.rowSpan=caseSpan;const attachments=Array.isArray(rec.Attachments)?rec.Attachments:[];if(attachments.length){attachments.forEach((file,i)=>{if(i)attachmentCell.append(document.createTextNode(' '));const link=document.createElement('a');link.href=file.url||'#';link.target='_blank';link.rel='noopener';link.textContent='Picture '+(i+1);link.title=file.fileName||('Open picture '+(i+1));attachmentCell.append(link)})}else attachmentCell.textContent='—';tr.append(attachmentCell);const act=document.createElement('td');act.className='actioncell';act.rowSpan=caseSpan;act.append(button('Full Details','small',()=>openReworkDetails(rec)),document.createTextNode(' '),button('Edit','small primary',()=>openEditRework(rec)),document.createTextNode(' '),button('Delete','small danger',()=>deleteReworkCase(rec)));tr.append(act)}
+    if(idx===0){const attachmentCell=document.createElement('td');attachmentCell.className='rework-attachment-cell';attachmentCell.rowSpan=caseSpan;const attachments=Array.isArray(rec.Attachments)?rec.Attachments:[];if(attachments.length){const view=button('View Attachments','small',()=>openReworkAttachments(rec));view.classList.add('complaint-attachment-icon');view.title='View Attachments ('+attachments.length+')';view.setAttribute('aria-label','View Attachments ('+attachments.length+')');attachmentCell.append(view)}else attachmentCell.textContent='—';tr.append(attachmentCell);const act=document.createElement('td');act.className='actioncell';act.rowSpan=caseSpan;act.append(button('Full Details','small',()=>openReworkDetails(rec)),document.createTextNode(' '),button('Edit','small primary',()=>openEditRework(rec)),document.createTextNode(' '),button('Delete','small danger',()=>deleteReworkCase(rec)));tr.append(act)}
     el('tbody').append(tr);
    });
   });
@@ -4881,6 +4881,26 @@ let reworkExistingAttachments=[];
 let reworkCurrentJOItems=[];
 let reworkJOLookupSequence=0;
 let reworkJOLookupTimer=null;
+function openReworkAttachments(rec){
+ const files=Array.isArray(rec&&rec.Attachments)?rec.Attachments:[],old=el('reworkAttachmentsModal');if(old)old.remove();
+ const modal=document.createElement('div');modal.id='reworkAttachmentsModal';modal.className='modal open';modal.setAttribute('role','dialog');modal.setAttribute('aria-modal','true');
+ const dialog=document.createElement('div');dialog.className='dialog complaint-attachments-dialog';dialog.style.maxWidth='900px';dialog.style.maxHeight='88vh';dialog.style.overflow='auto';
+ const head=document.createElement('div');head.className='dialoghead complaint-attachments-head';const wrap=document.createElement('div'),h=document.createElement('h3'),sub=document.createElement('div');h.textContent='Rework Attachments';sub.className='muted';sub.textContent=String(rec['J.O']||'')+' · '+files.length+' picture(s)';wrap.append(h,sub);head.append(wrap);
+ const body=document.createElement('div');body.className='complaint-attachments-body';body.style.display='grid';body.style.gap='14px';
+ files.forEach((file,index)=>{
+  const card=document.createElement('section');card.style.border='1px solid var(--border,#d9e0e8)';card.style.borderRadius='10px';card.style.padding='12px';
+  const row=document.createElement('div');row.style.display='flex';row.style.alignItems='center';row.style.justifyContent='space-between';row.style.gap='12px';
+  const name=document.createElement('strong');name.textContent=(index+1)+'. '+String(file.fileName||file.name||'Picture');row.append(name);
+  const url=file.url||(file.fileId?'https://drive.google.com/file/d/'+encodeURIComponent(file.fileId)+'/view':'');
+  if(url){const link=document.createElement('a');link.href=url;link.target='_blank';link.rel='noopener';link.textContent='Open in Drive';link.className='small';row.append(link)}
+  card.append(row);
+  const mime=String(file.mimeType||'');
+  if(file.fileId&&mime.startsWith('image/')){const frame=document.createElement('iframe');frame.src='https://drive.google.com/file/d/'+encodeURIComponent(file.fileId)+'/preview';frame.title=String(file.fileName||'Picture preview');frame.style.width='100%';frame.style.height='360px';frame.style.border='0';frame.style.marginTop='10px';card.append(frame)}
+  body.append(card);
+ });
+ const actions=document.createElement('div');actions.className='actions complaint-attachments-actions';actions.style.justifyContent='flex-end';const closeBtn=button('Close','small primary',()=>modal.remove());closeBtn.classList.add('modal-close-uniform');actions.append(closeBtn);
+ dialog.append(head,body,actions);modal.append(dialog);modal.addEventListener('click',e=>{if(e.target===modal)modal.remove()});document.body.append(modal);
+}
 function openReworkDetails(rec){
  const id=rec['Rework ID']||'';
  el('reworkViewTitle').textContent='Full Details'+(rec['J.O']?' — J.O '+rec['J.O']:'');
@@ -9834,6 +9854,33 @@ body:has(#recordFilters.rework-filterbar) #monitoringPanel .tablewrap table.rewo
 @media(max-width:600px){
   body:has(#recordFilters.rework-filterbar) #monitoringPanel .tablewrap{max-height:65vh!important}
   body:has(#recordFilters.rework-filterbar) #monitoringPanel .tablewrap table.rework-merged-table{min-width:1370px!important}
+}
+
+/* Rework Monitoring: restore full-size row icons and compact the Attachment column. */
+#monitoringPanel:has(#recordFilters.rework-filterbar) .rework-merged-table th:nth-child(18),
+#monitoringPanel:has(#recordFilters.rework-filterbar) .rework-merged-table td.rework-attachment-cell{
+ width:68px!important;min-width:68px!important;max-width:68px!important;
+ padding-left:4px!important;padding-right:4px!important;text-align:center!important;
+}
+#monitoringPanel:has(#recordFilters.rework-filterbar) .rework-merged-table th:last-child,
+#monitoringPanel:has(#recordFilters.rework-filterbar) .rework-merged-table td.actioncell{
+ width:112px!important;min-width:112px!important;max-width:112px!important;
+ padding-left:4px!important;padding-right:4px!important;text-align:center!important;
+}
+#monitoringPanel:has(#recordFilters.rework-filterbar) .rework-merged-table td.actioncell button.action-icon-btn{
+ width:30px!important;min-width:30px!important;max-width:30px!important;
+ height:29px!important;padding:4px!important;margin:1px!important;
+}
+#monitoringPanel:has(#recordFilters.rework-filterbar) .rework-merged-table td.actioncell button.action-icon-btn svg{
+ width:18px!important;height:18px!important;display:block!important;
+}
+#monitoringPanel:has(#recordFilters.rework-filterbar) .rework-merged-table td.rework-attachment-cell button.complaint-attachment-icon{
+ width:30px!important;min-width:30px!important;height:27px!important;padding:3px!important;
+ display:inline-flex!important;align-items:center!important;justify-content:center!important;
+}
+#monitoringPanel:has(#recordFilters.rework-filterbar) .rework-merged-table td.rework-attachment-cell button.complaint-attachment-icon svg{
+ width:18px!important;height:18px!important;display:block!important;fill:none!important;
+ stroke:currentColor!important;stroke-width:1.8!important;stroke-linecap:round!important;stroke-linejoin:round!important;
 }
 </style>
 
