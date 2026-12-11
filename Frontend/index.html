@@ -5002,7 +5002,7 @@ async function submitRework(ev){
   let uploaded=[];if(files.length){btn.textContent='Uploading pictures 0%';uploaded=await uploadReworkAttachments(files,data['J.O'],data['S.O'],progress=>btn.textContent='Uploading pictures '+progress+'%')}
   data.Attachments=(data.Attachments||[]).concat(uploaded);btn.textContent='Saving...';const result=await runComplaintServer('saveRecord',['Rework Monitoring',data]);restoreButton();
   if(!result||result.ok===false){showStatus(false,'Save failed',result&&result.message||'No confirmation was returned by the server.');return}
-  delete recordCache['Rework Monitoring::'];showStatus(true,result.message||'Rework saved.','Rework case, descriptions, and attachments saved.');closeModal('reworkModal');loadRecords();
+  delete recordCache['Rework Monitoring::'];showStatus(true,result.message||'Rework saved.','Rework case, descriptions, and attachments saved.');closeModal('reworkModal');refreshCurrentModuleQuietly('Rework Monitoring');
  }catch(err){restoreButton();showStatus(false,'Save failed',err&&err.message?err.message:String(err))}
 }
 
@@ -10024,5 +10024,19 @@ body:has(#recordFilters.rework-filterbar) #monitoringPanel>.toolbar #pagination 
   height:30px!important;min-height:30px!important;max-height:30px!important;
   padding:5px 9px!important;font-size:10px!important;line-height:1.1!important;
   border-radius:6px!important;
+}
+</style>
+
+
+<style id="rework-action-icons-match-fgts-final">
+/* Match the actual FGTS action icon button box and SVG dimensions. */
+body:has(#recordFilters.rework-filterbar) #monitoringPanel table.rework-merged-table td.actioncell button.action-icon-btn{
+  box-sizing:border-box!important;
+  width:26px!important;min-width:26px!important;max-width:26px!important;
+  height:26px!important;min-height:26px!important;max-height:26px!important;
+  padding:4px!important;margin:1px!important;
+}
+body:has(#recordFilters.rework-filterbar) #monitoringPanel table.rework-merged-table td.actioncell button.action-icon-btn svg{
+  width:15px!important;height:15px!important;min-width:15px!important;min-height:15px!important;
 }
 </style>
