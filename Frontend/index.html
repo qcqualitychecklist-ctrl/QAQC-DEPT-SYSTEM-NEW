@@ -6432,9 +6432,12 @@ body:has(#recordFilters.rework-filterbar) #monitoringPanel .tablewrap table.rewo
 
 <style id="rework-header-position-stability-final">
 /* Rework only: match J.O Register and FGTS Monitoring global-header spacing exactly. */
-body:has(#recordFilters.rework-filterbar) main{padding-top:5px!important}
+body:has(#recordFilters.rework-filterbar) .app>main{
+  padding-top:13px!important;padding-left:14px!important;padding-right:14px!important;
+  margin-top:0!important;align-self:start!important;
+}
 body:has(#recordFilters.rework-filterbar) main>.intro{
-  position:relative!important;inset:auto!important;top:auto!important;
+  position:relative!important;inset:auto!important;top:0!important;
   display:flex!important;flex-direction:row!important;align-items:center!important;
   justify-content:flex-start!important;box-sizing:border-box!important;width:100%!important;
   height:58px!important;min-height:58px!important;max-height:58px!important;
