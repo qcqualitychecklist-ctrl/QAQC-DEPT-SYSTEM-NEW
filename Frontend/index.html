@@ -9358,3 +9358,49 @@ body.monitoring-compact-active:has(#recordFilters.ncr-filterbar) main>.intro #pa
   line-height:1.15!important;
 }
 </style>
+
+<style id="fgts-jo-dashboard-vertical-alignment-final">
+/* FGTS Monitoring: use the same fixed heading box and exact dashboard offset as J.O Register. */
+body.fgts-monitoring-active main{
+  padding-top:5px!important;
+  padding-left:14px!important;
+  padding-right:14px!important;
+}
+body.fgts-monitoring-active main>.intro{
+  box-sizing:border-box!important;
+  display:flex!important;
+  align-items:center!important;
+  justify-content:flex-start!important;
+  position:relative!important;
+  top:0!important;
+  height:58px!important;
+  min-height:58px!important;
+  max-height:58px!important;
+  margin:0 0 12px!important;
+  padding:2px 4px 2px 18px!important;
+  transform:none!important;
+}
+body.fgts-monitoring-active #monitoringPanel{
+  margin:0!important;
+  padding:0!important;
+  transform:none!important;
+}
+body.fgts-monitoring-active #monitoringPanel #dashboardCards.fgts-dashboard{
+  box-sizing:border-box!important;
+  position:relative!important;
+  top:0!important;
+  transform:none!important;
+  margin-top:0!important;
+  margin-bottom:12px!important;
+}
+@media(max-width:700px){
+  body.fgts-monitoring-active main{padding:8px!important}
+  body.fgts-monitoring-active main>.intro{
+    height:58px!important;min-height:58px!important;max-height:58px!important;
+    margin:0 0 10px!important;
+  }
+  body.fgts-monitoring-active #monitoringPanel #dashboardCards.fgts-dashboard{
+    margin-top:0!important;margin-bottom:10px!important;
+  }
+}
+</style>
