@@ -9478,8 +9478,11 @@ body.fgts-monitoring-active main>.intro #pageDescription{
 <style id="shared-monitoring-heading-identical-jo-transfer-fgts-final">
 /* One identical heading/subtitle layout for J.O Register, Transfer Monitoring and FGTS Monitoring. */
 body.jo-register-active main>.intro,
+body:has(#recordFilters.rework-filterbar) main>.intro,
 body.transfer-monitoring-active main>.intro,
-body.fgts-monitoring-active main>.intro{
+body:has(#recordFilters.rework-filterbar) main>.intro,
+body.fgts-monitoring-active main>.intro,
+body:has(#recordFilters.rework-filterbar) main>.intro{
   position:relative!important;
   top:auto!important;
   display:flex!important;
@@ -9495,9 +9498,12 @@ body.fgts-monitoring-active main>.intro{
   padding:2px 4px 2px 16px!important;
   transform:none!important;
 }
-body.jo-register-active main>.intro>div,
-body.transfer-monitoring-active main>.intro>div,
-body.fgts-monitoring-active main>.intro>div{
+body.jo-register-active main>.intro,
+body:has(#recordFilters.rework-filterbar) main>.intro>div,
+body.transfer-monitoring-active main>.intro,
+body:has(#recordFilters.rework-filterbar) main>.intro>div,
+body.fgts-monitoring-active main>.intro,
+body:has(#recordFilters.rework-filterbar) main>.intro>div{
   display:block!important;
   flex:0 1 auto!important;
   align-self:center!important;
@@ -9506,12 +9512,18 @@ body.fgts-monitoring-active main>.intro>div{
   padding:0!important;
   transform:none!important;
 }
-body.jo-register-active main>.intro h2,
-body.jo-register-active main>.intro #pageHeading,
-body.transfer-monitoring-active main>.intro h2,
-body.transfer-monitoring-active main>.intro #pageHeading,
-body.fgts-monitoring-active main>.intro h2,
-body.fgts-monitoring-active main>.intro #pageHeading{
+body.jo-register-active main>.intro,
+body:has(#recordFilters.rework-filterbar) main>.intro h2,
+body.jo-register-active main>.intro,
+body:has(#recordFilters.rework-filterbar) main>.intro #pageHeading,
+body.transfer-monitoring-active main>.intro,
+body:has(#recordFilters.rework-filterbar) main>.intro h2,
+body.transfer-monitoring-active main>.intro,
+body:has(#recordFilters.rework-filterbar) main>.intro #pageHeading,
+body.fgts-monitoring-active main>.intro,
+body:has(#recordFilters.rework-filterbar) main>.intro h2,
+body.fgts-monitoring-active main>.intro,
+body:has(#recordFilters.rework-filterbar) main>.intro #pageHeading{
   display:block!important;
   margin:0 0 4px!important;
   padding:0!important;
@@ -9520,9 +9532,12 @@ body.fgts-monitoring-active main>.intro #pageHeading{
   line-height:1.15!important;
   transform:none!important;
 }
-body.jo-register-active main>.intro #pageDescription,
-body.transfer-monitoring-active main>.intro #pageDescription,
-body.fgts-monitoring-active main>.intro #pageDescription{
+body.jo-register-active main>.intro,
+body:has(#recordFilters.rework-filterbar) main>.intro #pageDescription,
+body.transfer-monitoring-active main>.intro,
+body:has(#recordFilters.rework-filterbar) main>.intro #pageDescription,
+body.fgts-monitoring-active main>.intro,
+body:has(#recordFilters.rework-filterbar) main>.intro #pageDescription{
   position:static!important;
   top:auto!important;
   display:block!important;
@@ -9535,25 +9550,37 @@ body.fgts-monitoring-active main>.intro #pageDescription{
 }
 @media(max-width:700px){
   body.jo-register-active main>.intro,
+body:has(#recordFilters.rework-filterbar) main>.intro,
   body.transfer-monitoring-active main>.intro,
-  body.fgts-monitoring-active main>.intro{
+body:has(#recordFilters.rework-filterbar) main>.intro,
+  body.fgts-monitoring-active main>.intro,
+body:has(#recordFilters.rework-filterbar) main>.intro{
     height:58px!important;
     min-height:58px!important;
     max-height:58px!important;
     margin-bottom:10px!important;
     padding-left:16px!important;
   }
-  body.jo-register-active main>.intro h2,
-  body.jo-register-active main>.intro #pageHeading,
-  body.transfer-monitoring-active main>.intro h2,
-  body.transfer-monitoring-active main>.intro #pageHeading,
-  body.fgts-monitoring-active main>.intro h2,
-  body.fgts-monitoring-active main>.intro #pageHeading{
+  body.jo-register-active main>.intro,
+body:has(#recordFilters.rework-filterbar) main>.intro h2,
+  body.jo-register-active main>.intro,
+body:has(#recordFilters.rework-filterbar) main>.intro #pageHeading,
+  body.transfer-monitoring-active main>.intro,
+body:has(#recordFilters.rework-filterbar) main>.intro h2,
+  body.transfer-monitoring-active main>.intro,
+body:has(#recordFilters.rework-filterbar) main>.intro #pageHeading,
+  body.fgts-monitoring-active main>.intro,
+body:has(#recordFilters.rework-filterbar) main>.intro h2,
+  body.fgts-monitoring-active main>.intro,
+body:has(#recordFilters.rework-filterbar) main>.intro #pageHeading{
     font-size:27px!important;
   }
-  body.jo-register-active main>.intro #pageDescription,
-  body.transfer-monitoring-active main>.intro #pageDescription,
-  body.fgts-monitoring-active main>.intro #pageDescription{
+  body.jo-register-active main>.intro,
+body:has(#recordFilters.rework-filterbar) main>.intro #pageDescription,
+  body.transfer-monitoring-active main>.intro,
+body:has(#recordFilters.rework-filterbar) main>.intro #pageDescription,
+  body.fgts-monitoring-active main>.intro,
+body:has(#recordFilters.rework-filterbar) main>.intro #pageDescription{
     font-size:14px!important;
     line-height:1.35!important;
   }
