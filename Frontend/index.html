@@ -4251,7 +4251,60 @@ function openPdiDecisionModal(rec){
   if(decision==='Approved')updated['QC in Charge']=qc.value.trim();
   if(decision==='Rescheduled'){updated['Date of PDI']=date.value;updated.Time=time.value;}
   const logo=document.querySelector('.system-topbar-logo');
-  const requestHtml='<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Pre-Delivery Inspection Request</title>'+pdiRequestPrintStyles()+'</head><body>'+buildPdiRequestMarkup(updated,logo?logo.src:'',decision)+'</body></html>';
+  const requestHtml='<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Pre-Delivery Inspection Request</title>'+pdiRequestPrintStyles()+'</head><body>'+buildPdiRequestMarkup(updated,logo?logo.src:'',decision)+'
+<style id="rework-header-position-stability-final">
+/* Keep Rework's heading box locked to the same origin and text alignment as J.O / FGTS. */
+body:has(#recordFilters.rework-filterbar) main{
+  padding-top:5px!important;
+}
+body:has(#recordFilters.rework-filterbar) main>.intro{
+  position:relative!important;
+  inset:auto!important;
+  top:auto!important;
+  display:flex!important;
+  flex-direction:row!important;
+  align-items:center!important;
+  justify-content:flex-start!important;
+  box-sizing:border-box!important;
+  width:100%!important;
+  height:58px!important;
+  min-height:58px!important;
+  max-height:58px!important;
+  margin:0 0 12px!important;
+  padding:2px 4px 2px 16px!important;
+  transform:none!important;
+  transition:none!important;
+  animation:none!important;
+}
+body:has(#recordFilters.rework-filterbar) main>.intro>div,
+body:has(#recordFilters.rework-filterbar) main>.intro #pageHeading,
+body:has(#recordFilters.rework-filterbar) main>.intro h2,
+body:has(#recordFilters.rework-filterbar) main>.intro #pageDescription{
+  position:static!important;
+  inset:auto!important;
+  top:auto!important;
+  transform:none!important;
+  transition:none!important;
+  animation:none!important;
+}
+body:has(#recordFilters.rework-filterbar) main>.intro>div{
+  display:block!important;
+  flex:0 1 auto!important;
+  align-self:center!important;
+  min-width:0!important;
+  margin:0!important;
+  padding:0!important;
+}
+@media(max-width:700px){
+  body:has(#recordFilters.rework-filterbar) main{padding:8px!important}
+  body:has(#recordFilters.rework-filterbar) main>.intro{
+    height:58px!important;min-height:58px!important;max-height:58px!important;
+    margin:0 0 10px!important;padding-left:16px!important;
+  }
+}
+</style>
+
+</body></html>';
   const payload={status:decision,qcInCharge:qc.value.trim(),reason:reason.value.trim(),newDate:date.value,newTime:time.value};
   save.disabled=true;save.textContent='Saving…';
   callServer('updatePdiStatusAndNotify',[ref,payload,requestHtml],result=>{
