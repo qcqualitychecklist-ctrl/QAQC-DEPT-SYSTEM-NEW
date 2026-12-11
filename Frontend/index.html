@@ -9608,3 +9608,60 @@ body:has(#recordFilters.rework-filterbar) main>.intro #pageDescription{
   }
 }
 </style>
+
+
+<style id="shared-monitoring-header-offset-final">
+/* Lock the monitoring page shell to one shared offset so switching tabs cannot move the header. */
+body.jo-register-active main,
+body.transfer-monitoring-active main,
+body.fgts-monitoring-active main,
+body:has(#recordFilters.rework-filterbar) main{
+  box-sizing:border-box!important;
+  padding:13px 14px 16px!important;
+  margin-top:0!important;
+  background:#fff!important;
+}
+body.jo-register-active main>.intro,
+body.transfer-monitoring-active main>.intro,
+body.fgts-monitoring-active main>.intro,
+body:has(#recordFilters.rework-filterbar) main>.intro{
+  position:relative!important;
+  inset:auto!important;
+  top:auto!important;
+  display:flex!important;
+  align-items:center!important;
+  justify-content:flex-start!important;
+  box-sizing:border-box!important;
+  width:100%!important;
+  height:58px!important;
+  min-height:58px!important;
+  max-height:58px!important;
+  margin:0 0 12px!important;
+  padding:2px 4px 2px 16px!important;
+  transform:none!important;
+  transition:none!important;
+  animation:none!important;
+}
+/* Keep the existing single green accent line aligned across all four monitoring headers. */
+body.jo-register-active main>.intro,
+body.transfer-monitoring-active main>.intro,
+body.fgts-monitoring-active main>.intro,
+body:has(#recordFilters.rework-filterbar) main>.intro{
+  border-left:7px solid #18a85b!important;
+}
+@media(max-width:700px){
+  body.jo-register-active main,
+  body.transfer-monitoring-active main,
+  body.fgts-monitoring-active main,
+  body:has(#recordFilters.rework-filterbar) main{
+    padding:8px!important;
+  }
+  body.jo-register-active main>.intro,
+  body.transfer-monitoring-active main>.intro,
+  body.fgts-monitoring-active main>.intro,
+  body:has(#recordFilters.rework-filterbar) main>.intro{
+    height:58px!important;min-height:58px!important;max-height:58px!important;
+    margin-bottom:10px!important;
+  }
+}
+</style>
