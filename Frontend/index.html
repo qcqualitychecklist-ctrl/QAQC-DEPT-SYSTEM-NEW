@@ -3276,11 +3276,12 @@ body:has(#recordFilters.rework-filterbar) #dashboardCards.rework-dashboard .dash
 <section class="panel ncr-form-section"><div class="allocation-form-head"><div><div class="ncr-section-heading">PERSON IN CHARGE</div><div class="muted">Add one or more persons assigned to this NCR.</div></div><button type="button" onclick="addNcrPicRow()">＋ Add Another</button></div><div id="ncrPicRows" class="ncr-pic-rows"></div></section>
 <div class="actions"><button class="primary" type="submit" id="ncrSave">Save NCR</button><button type="button" onclick="closeModal('ncrModal')">Cancel</button></div></form></div></div>
 <div class="modal" id="ncrCloseModal" role="dialog" aria-modal="true" aria-labelledby="ncrCloseTitle"><div class="dialog ncr-close-dialog"><div class="dialoghead"><div><h3 id="ncrCloseTitle">Close NCR</h3><div class="muted" id="ncrCloseReference">Enter the date this NCR was closed.</div></div></div><form onsubmit="submitNcrClose(event)"><div class="field"><label for="ncrCloseDate">Date Closed *</label><input id="ncrCloseDate" type="date" required></div><div class="actions"><button type="submit" class="primary" id="ncrCloseSave">Save</button><button type="button" onclick="closeModal('ncrCloseModal')">Cancel</button></div></form></div></div>
-<div class="modal" id="reworkModal"><div class="dialog"><div class="dialoghead"><div><h3 id="reworkTitle">Add Rework</h3><div class="muted">Enter the main J.O. / S.O. information, add multiple items, then add each item’s rework descriptions and PICs.</div></div><button type="button" onclick="closeModal('reworkModal')">✕</button></div>
-<form id="reworkForm" onsubmit="submitRework(event)"><input type="hidden" id="reworkRecordId"><div class="fields" id="reworkMainFields"></div>
-<section class="panel rework-attachments-panel" style="margin-top:14px"><div class="allocation-form-head"><h3>Picture Attachments</h3><button type="button" onclick="el('reworkAttachmentInput').click()">＋ Attach Picture</button></div><input id="reworkAttachmentInput" type="file" accept="image/jpeg,image/png,image/gif,image/webp" multiple style="display:none" onchange="renderReworkAttachmentList()"><div id="reworkAttachmentList" class="rework-attachment-list"></div></section>
-<section class="panel" style="margin-top:14px"><div class="allocation-form-head"><h3>Items Under This J.O. / S.O.</h3><button type="button" onclick="addReworkItem({})">＋ Add Item</button></div><div class="muted">Add multiple items for this J.O. Each item can have multiple rework descriptions, and each description can have multiple people in charge.</div><div id="reworkDetailsList"></div></section>
-<div class="actions"><button class="primary" type="submit" id="reworkSave">Save Rework</button><button type="button" onclick="closeModal('reworkModal')">Cancel</button></div></form></div></div>
+<div class="modal" id="reworkModal"><div class="dialog rework-entry-dialog"><div class="dialoghead rework-entry-head"><div><h3 id="reworkTitle">ADD REWORK</h3><div class="muted">Fill in the job details, item, and rework information.</div></div><button type="button" aria-label="Close" onclick="closeModal('reworkModal')">✕</button></div>
+<form id="reworkForm" class="rework-entry-form" onsubmit="submitRework(event)"><input type="hidden" id="reworkRecordId">
+<section class="rework-step-section"><div class="rework-step-heading"><span class="rework-step-number">1</span><div><h4>JOB INFORMATION</h4><p>Enter the job reference. S.O. and Client Name can be filled from the J.O. lookup.</p></div></div><div class="fields" id="reworkMainFields"></div></section>
+<section class="rework-step-section rework-item-section"><div class="rework-step-heading"><span class="rework-step-number">2</span><div><h4>ITEM INFORMATION</h4><p>Add the item affected by the rework. You can add more than one item.</p></div><button type="button" class="rework-add-item-btn" onclick="addReworkItem({})">＋ Add Item</button></div><div id="reworkDetailsList"></div></section>
+<section class="rework-attachments-panel"><div class="rework-attachment-heading"><div><strong>PICTURE ATTACHMENTS (OPTIONAL)</strong><span>Attach supporting photos if available.</span></div><button type="button" onclick="el('reworkAttachmentInput').click()">＋ Attach Pictures</button></div><input id="reworkAttachmentInput" type="file" accept="image/jpeg,image/png,image/gif,image/webp" multiple style="display:none" onchange="renderReworkAttachmentList()"><div id="reworkAttachmentList" class="rework-attachment-list"></div></section>
+<div class="actions rework-entry-actions"><button class="primary" type="submit" id="reworkSave">Save Rework</button><button type="button" onclick="closeModal('reworkModal')">Cancel</button></div></form></div></div>
 <div class="modal" id="reworkViewModal" role="dialog" aria-modal="true" aria-labelledby="reworkViewTitle"><div class="dialog rework-view-dialog"><div class="dialoghead"><div><h3 id="reworkViewTitle">Rework Details</h3><div class="muted" id="reworkViewSubtitle">Case details</div></div></div><div id="reworkViewContent" class="rework-view-content"></div><div class="rework-view-actions"><button type="button" onclick="closeModal('reworkViewModal')">Close</button></div></div></div>
 <div class="modal" id="reworkFinishedModal" role="dialog" aria-modal="true" aria-labelledby="reworkFinishedTitle"><div class="dialog" style="width:min(420px,94vw);max-width:420px"><div class="dialoghead"><div><h3 id="reworkFinishedTitle">Close Rework Section</h3><div class="muted" id="reworkFinishedSubtitle">Enter the date finished.</div></div><button type="button" onclick="closeModal('reworkFinishedModal')">✕</button></div><form id="reworkFinishedForm" onsubmit="submitReworkFinishedDate(event)"><input type="hidden" id="reworkFinishedId"><input type="hidden" id="reworkFinishedSection"><div class="field"><label for="reworkFinishedDate">Date Finished</label><input id="reworkFinishedDate" type="date" required></div><div class="actions"><button class="primary" type="submit" id="reworkFinishedSave">Save Date</button><button type="button" onclick="closeModal('reworkFinishedModal')">Cancel</button></div></form></div></div>
 <div class="modal" id="allocationModal"><div class="dialog allocation-dialog"><div class="dialoghead"><div><h3 id="allocationTitle">FGTS / QC Allocation</h3><div class="muted" id="allocationSubtitle"></div></div><button onclick="closeModal('allocationModal')">✕</button></div>
@@ -4980,10 +4981,10 @@ function addReworkDetail(data,host){
  const grid=document.createElement('div');grid.className='fields';const desc=reworkField('Description of Rework','textarea',data['Description of Rework']||'',true);desc.box.classList.add('full');desc.input.dataset.detailField='Description of Rework';grid.append(desc.box);
  const section=reworkField('Concern Section','select',data['Concern Section']||(data.Assignments||[]).map(a=>a['Concern Section']).find(Boolean)||'',true,REWORK_SECTIONS);section.input.dataset.detailField='Concern Section';grid.append(section.box);
  [['Status',REWORK_STATUSES,'Open'],['Rework or Back Job',REWORK_TYPES,'Rework']].forEach(([name,options,def])=>{const f=reworkField(name,'select',data[name]||def,false,options);f.input.dataset.detailField=name;grid.append(f.box)});const category=reworkField('Category Issue','select',data['Category Issue']||'',true,REWORK_CATEGORIES);category.input.dataset.detailField='Category Issue';grid.append(category.box);const corrective=reworkField('Corrective Action / Resolution','select',data['Corrective Action / Resolution']||'',true,REWORK_CORRECTIVE);corrective.box.classList.add('full');corrective.input.dataset.detailField='Corrective Action / Resolution';grid.append(corrective.box);card.append(grid);
- const assignments=document.createElement('div');assignments.className='rework-assignment-list';const subtitle=document.createElement('div');subtitle.className='rework-subtitle';subtitle.textContent='Person In-Charge';assignments.append(subtitle);const list=document.createElement('div');list.className='rework-assignment-rows';(data.Assignments&&data.Assignments.length?data.Assignments:[{}]).forEach(a=>addReworkAssignment(list,a));assignments.append(list,button('＋ Add Another Person','small',()=>addReworkAssignment(list,{})));card.append(assignments);host.append(card);
+ const assignments=document.createElement('div');assignments.className='rework-assignment-list';const subtitle=document.createElement('div');subtitle.className='rework-subtitle';subtitle.textContent='PERSON IN-CHARGE';const hint=document.createElement('div');hint.className='rework-assignment-hint';hint.textContent='Add all people assigned to this specific rework description.';assignments.append(subtitle,hint);const list=document.createElement('div');list.className='rework-assignment-rows';(data.Assignments&&data.Assignments.length?data.Assignments:[{}]).forEach(a=>addReworkAssignment(list,a));assignments.append(list,button('＋ Add Person','small',()=>addReworkAssignment(list,{})));card.append(assignments);host.append(card);
 }
 function addReworkAssignment(host,data){
- data=data||{};const row=document.createElement('div');row.className='rework-assignment-row';row.dataset.assignmentId=data['Assignment ID']||'';const person=reworkField('Person In-Charge','text',data['Person In-Charge']||'',true);person.input.placeholder='Enter person name';const remove=button('Remove','small danger',()=>{if(host.children.length===1){person.input.value='';return}row.remove()});row.append(person.box,remove);host.append(row);
+ data=data||{};const row=document.createElement('div');row.className='rework-assignment-row';row.dataset.assignmentId=data['Assignment ID']||'';const person=reworkField('Person In-Charge','text',data['Person In-Charge']||'',true);person.input.placeholder='Enter person name';const remove=button('×','small danger',()=>{if(host.children.length===1){person.input.value='';return}row.remove()});remove.classList.add('rework-person-remove');remove.title='Remove person';row.append(person.box,remove);host.append(row);
 }
 function renumberReworkItems(){[...el('reworkDetailsList').querySelectorAll(':scope > .rework-form-item')].forEach((card,i)=>{card.querySelector(':scope > .rework-form-detail-head h4').textContent='Item '+(i+1);[...card.querySelectorAll('.rework-form-detail')].forEach((d,j)=>{const h=d.querySelector('.rework-form-detail-head h4');if(h)h.textContent='Rework Description '+(j+1)})})}
 function collectReworkData(){
@@ -6624,6 +6625,63 @@ body:has(#recordFilters.rework-filterbar) #monitoringPanel #recordFilters.rework
 body:has(#recordFilters.rework-filterbar) #monitoringPanel #recordFilters.rework-filterbar #resetFilters:hover{
   background:#eff6ff!important;border-color:#7da5df!important;color:#174b98!important;
 }
+</style>
+<style id="rework-entry-form-final-design">
+#reworkModal .rework-entry-dialog{width:min(1180px,96vw);max-width:1180px;max-height:94vh;overflow:auto;padding:0;box-sizing:border-box;border-radius:14px}
+#reworkModal .rework-entry-head{position:sticky;top:0;z-index:8;display:flex;align-items:center;justify-content:space-between;padding:17px 24px;margin:0;background:linear-gradient(110deg,#102d68,#173d86);color:#fff;border:0}
+#reworkModal .rework-entry-head h3{font-size:21px;font-weight:850;letter-spacing:.1px;margin:0 0 3px;color:#fff}
+#reworkModal .rework-entry-head .muted{font-size:12px;color:#e4edff;line-height:1.4}
+#reworkModal .rework-entry-head>button{color:#fff;background:#ffffff18;border:1px solid #ffffff44;border-radius:8px;font-size:20px}
+#reworkModal .rework-entry-form{display:flex;flex-direction:column;gap:13px;padding:14px 18px 0}
+#reworkModal .rework-step-section{border:0;border-radius:0;padding:0;background:#fff}
+#reworkModal .rework-step-heading{display:flex;align-items:center;gap:9px;min-height:39px;padding:5px 10px;margin:0 0 10px;background:#e5edff;border-radius:8px}
+#reworkModal .rework-step-number{width:29px;height:29px;min-width:29px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#17b66b;color:#fff;font-size:15px;font-weight:850}
+#reworkModal .rework-step-heading h4{margin:0;color:#122d72;font-size:13px;font-weight:850;letter-spacing:.15px}
+#reworkModal .rework-step-heading p{margin:2px 0 0;color:#52627c;font-size:10px;line-height:1.3}
+#reworkModal #reworkMainFields{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:9px;padding:0 2px;border:0;border-radius:0;box-shadow:none}
+#reworkModal #reworkMainFields .field,#reworkModal .rework-form-item .field{min-width:0}
+#reworkModal #reworkMainFields .field label,#reworkModal .rework-form-item .field label{display:block;font-size:10px;font-weight:800;color:#152b58;margin:0 0 4px}
+#reworkModal input,#reworkModal select,#reworkModal textarea{box-sizing:border-box;min-width:0;width:100%;min-height:34px;padding:7px 9px;border:1px solid #cbd6e8;border-radius:7px;background:#fff;color:#14264c;font-size:11px}
+#reworkModal textarea{min-height:74px;resize:vertical}
+#reworkModal input:focus,#reworkModal select:focus,#reworkModal textarea:focus{outline:none;border-color:#477ce0;box-shadow:0 0 0 2px #dce8ff}
+#reworkModal .rework-auto-field{background:#f0f3f8!important;color:#52617b!important}
+#reworkModal .rework-add-item-btn{margin-left:auto;white-space:nowrap;flex:none}
+#reworkModal .rework-form-item{padding:10px;margin:0 0 12px;border:1px solid #d7e2f4;border-radius:10px;background:#f8faff;box-shadow:none}
+#reworkModal .rework-form-item>.rework-form-detail-head{display:flex;align-items:center;gap:8px;padding:8px 11px;margin:0 0 9px;border:0;border-radius:7px;background:#153575}
+#reworkModal .rework-form-item>.rework-form-detail-head h4{color:#fff;font-size:12px;font-weight:800}
+#reworkModal .rework-form-item>.rework-form-detail-head button{margin-left:auto}
+#reworkModal .rework-form-item>.fields{display:grid;grid-template-columns:1.1fr 1.2fr .65fr;gap:10px;padding:0;margin:0 0 10px;border:0;background:transparent}
+#reworkModal .rework-item-details{margin:0;padding:0;border:0}
+#reworkModal .rework-form-detail{display:grid;grid-template-columns:1.15fr 1fr 1fr auto;gap:9px;align-items:stretch;padding:10px;margin:9px 0;border:1px solid #dce5f5;border-radius:9px;background:#fff;box-shadow:none}
+#reworkModal .rework-form-detail-head{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;margin:0;padding:0 0 6px;border-bottom:1px solid #e7edf7}
+#reworkModal .rework-form-detail-head h4{font-size:11px;color:#1c4d9a;font-weight:850}
+#reworkModal .rework-form-detail .fields{display:contents}
+#reworkModal .rework-form-detail .field{min-width:0}
+#reworkModal .rework-form-detail .field.full{grid-column:auto}
+#reworkModal .rework-form-detail .field:has(textarea){grid-row:2/span 2}
+#reworkModal .rework-form-detail .field:has(textarea) textarea{height:100%;min-height:94px}
+#reworkModal .rework-form-detail .field:has(select){min-width:0}
+#reworkModal .rework-assignment-list{grid-column:1/-1;padding:8px 10px;margin:0;border:1px solid #dce7f7;border-radius:8px;background:#f4f8ff}
+#reworkModal .rework-subtitle{font-size:10px;font-weight:850;color:#153575;letter-spacing:.2px}
+#reworkModal .rework-assignment-hint{font-size:9px;color:#64748b;margin:2px 0 6px}
+#reworkModal .rework-assignment-rows{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+#reworkModal .rework-assignment-row{display:flex;align-items:center;gap:3px;width:auto;max-width:240px;margin:0;padding:3px 5px 3px 8px;border:1px solid #c8dcff;border-radius:18px;background:#e8f1ff}
+#reworkModal .rework-assignment-row .field{margin:0}
+#reworkModal .rework-assignment-row .field label{display:none!important}
+#reworkModal .rework-assignment-row input{width:125px;min-height:25px;padding:3px 4px;border:0;background:transparent;font-size:10px;font-weight:700;box-shadow:none!important}
+#reworkModal .rework-assignment-row input::placeholder{color:#536b93;font-weight:500}
+#reworkModal .rework-assignment-row .rework-person-remove{width:21px;min-width:21px;height:21px;min-height:21px;padding:0;border:0;border-radius:50%;background:#d6e5ff;color:#16418f;font-size:15px;line-height:1}
+#reworkModal .rework-attachments-panel{padding:10px 12px;border-radius:9px;background:#eef3ff;border:0}
+#reworkModal .rework-attachment-heading{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+#reworkModal .rework-attachment-heading>div{display:flex;flex-direction:column;gap:2px;color:#193b87}
+#reworkModal .rework-attachment-heading strong{font-size:11px;font-weight:850}
+#reworkModal .rework-attachment-heading span{font-size:9px;color:#65748d}
+#reworkModal .rework-attachment-heading button{margin-left:0}
+#reworkModal .rework-entry-actions{position:sticky;bottom:0;z-index:7;display:flex;justify-content:flex-end;gap:9px;margin:0 -18px;padding:11px 18px;background:#ffffffed;border-top:1px solid #e0e8f5;backdrop-filter:blur(8px)}
+#reworkModal #reworkSave{min-width:145px;background:#18ad67;border-color:#18ad67;color:#fff;font-weight:850}
+#reworkModal .rework-entry-actions button{min-height:36px;border-radius:8px}
+@media(max-width:850px){#reworkModal .rework-entry-dialog{width:98vw;max-height:96vh}#reworkModal #reworkMainFields{grid-template-columns:repeat(2,minmax(0,1fr))}#reworkModal .rework-form-detail{grid-template-columns:repeat(2,minmax(0,1fr))}#reworkModal .rework-form-detail .field:has(textarea){grid-row:auto;grid-column:1/-1}#reworkModal .rework-form-detail .field:has(textarea) textarea{min-height:65px}}
+@media(max-width:520px){#reworkModal .rework-entry-head{padding:12px 14px}#reworkModal .rework-entry-form{padding:11px 10px 0}#reworkModal #reworkMainFields{grid-template-columns:1fr 1fr}#reworkModal .rework-form-item>.fields{grid-template-columns:1fr 1fr}#reworkModal .rework-form-detail{grid-template-columns:1fr}#reworkModal .rework-form-detail-head{grid-column:1}#reworkModal .rework-entry-actions{margin:0 -10px;padding:9px 10px}}
 </style>
 </body></html>
 <style id="fgts-overview-axis-legend-bars-v1">
