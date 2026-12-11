@@ -686,6 +686,35 @@ function ensureMonitoringReferenceNumbers_(sheet,headerName,prefix,reserveNext){
  }finally{lock.releaseLock();}
 }
 
+function migrateLegacyReworkReferences_(sheet,headers) {
+  const refIndex=headers.indexOf('Ref. No.');
+  const dateIndex=headers.indexOf('Date Issue');
+  if(refIndex<0||dateIndex<0||sheet.getLastRow()<2)return;
+  const lastRow=sheet.getLastRow();
+  const rows=sheet.getRange(2,1,lastRow-1,Math.max(refIndex,dateIndex)+1).getValues();
+  const hasLegacy=rows.some(row=>/^RW-\d{2}-\d+$/.test(String(row[refIndex]||'').trim()));
+  if(!hasLegacy)return;
+  const lock=LockService.getScriptLock();
+  lock.waitLock(15000);
+  try {
+    const groups=Object.create(null);
+    rows.forEach((row,i)=>{
+      const dateKey=reworkRefDateKey_(row[dateIndex]);
+      if(!dateKey)return;
+      (groups[dateKey]||(groups[dateKey]=[])).push(i+2);
+    });
+    Object.keys(groups).forEach(dateKey=>{
+      groups[dateKey].forEach((rowNumber,index)=>{
+        const next='RW-'+dateKey+'-'+String(index+1).padStart(3,'0');
+        if(String(rows[rowNumber-2][refIndex]||'').trim()!==next)
+          sheet.getRange(rowNumber,refIndex+1).setValue(next);
+      });
+    });
+  } finally {
+    lock.releaseLock();
+  }
+}
+
 function getReworkRecords_(searchText) {
   const ss=SpreadsheetApp.openById(DATABASE_ID);
   const main=ss.getSheetByName(REWORK_MAIN_SHEET),details=ss.getSheetByName(REWORK_DETAILS_SHEET),assignments=ss.getSheetByName(REWORK_ASSIGNMENTS_SHEET);
@@ -694,6 +723,7 @@ function getReworkRecords_(searchText) {
   const detailHeaders=details&&details.getLastColumn()>0?details.getRange(1,1,1,details.getLastColumn()).getDisplayValues()[0].map(v=>String(v||'').trim()):[];
   const detailIndex=name=>detailHeaders.indexOf(name);
   const mainHeaders=main.getRange(1,1,1,main.getLastColumn()).getDisplayValues()[0].map(v=>String(v||'').trim());
+  migrateLegacyReworkReferences_(main,mainHeaders);
   const mainIndex=name=>mainHeaders.indexOf(name);
   const mainRows=main.getDataRange().getValues().slice(1);
   const refIndex=mainIndex('Ref. No.');
