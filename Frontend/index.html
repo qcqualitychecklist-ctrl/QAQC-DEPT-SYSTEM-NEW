@@ -9790,3 +9790,30 @@ body:has(#recordFilters.rework-filterbar) #monitoringPanel .tablewrap table.rewo
 }
 </style>
 
+<style id="monitoring-header-text-single-line">
+/* Keep monitoring page title and subtitle on one line; prevent vertical wrapping. */
+body.jo-register-active main>.intro h2,
+body.jo-register-active main>.intro #pageHeading,
+body.transfer-monitoring-active main>.intro h2,
+body.transfer-monitoring-active main>.intro #pageHeading,
+body.fgts-monitoring-active main>.intro h2,
+body.fgts-monitoring-active main>.intro #pageHeading,
+body:has(#recordFilters.rework-filterbar) main>.intro h2,
+body:has(#recordFilters.rework-filterbar) main>.intro #pageHeading,
+body:has(#recordFilters.punchlist-filterbar) main>.intro h2,
+body:has(#recordFilters.punchlist-filterbar) main>.intro #pageHeading,
+body:has(#recordFilters.ncr-filterbar) main>.intro h2,
+body:has(#recordFilters.ncr-filterbar) main>.intro #pageHeading{
+  display:block!important;white-space:nowrap!important;overflow:hidden!important;
+  text-overflow:ellipsis!important;min-width:0!important;max-width:100%!important;
+}
+body.jo-register-active main>.intro #pageDescription,
+body.transfer-monitoring-active main>.intro #pageDescription,
+body.fgts-monitoring-active main>.intro #pageDescription,
+body:has(#recordFilters.rework-filterbar) main>.intro #pageDescription,
+body:has(#recordFilters.punchlist-filterbar) main>.intro #pageDescription,
+body:has(#recordFilters.ncr-filterbar) main>.intro #pageDescription{
+  display:block!important;white-space:nowrap!important;overflow:hidden!important;
+  text-overflow:ellipsis!important;min-width:0!important;max-width:100%!important;
+}
+</style>
