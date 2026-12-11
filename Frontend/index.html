@@ -9614,7 +9614,10 @@ body:has(#recordFilters.rework-filterbar) main>.intro #pageDescription{
 /* Lock the monitoring page shell to one shared offset so switching tabs cannot move the header. */
 body.jo-register-active main,
 body.transfer-monitoring-active main,
-body.fgts-monitoring-active main,
+body.fgts-monitoring-active main{
+  box-sizing:border-box!important;
+  padding:5px 14px 16px!important;
+}
 body:has(#recordFilters.rework-filterbar) main{
   box-sizing:border-box!important;
   padding:13px 14px 16px!important;
