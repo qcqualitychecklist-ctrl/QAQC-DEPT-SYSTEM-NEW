@@ -9430,30 +9430,36 @@ body.fgts-monitoring-active main>.intro #pageDescription{
 </style>
 
 
-<style id="fgts-subtitle-jo-natural-flow-final">
-/* FGTS subtitle: use the same natural title/subtitle stacking as J.O Register.
-   Keep FGTS's existing 58px heading box and 12px dashboard gap unchanged. */
+<style id="fgts-subtitle-copy-jo-flex-alignment-final">
+/* Match J.O Register intro layout exactly: centered flex wrapper with identical text metrics. */
 body.fgts-monitoring-active main>.intro{
-  display:block!important;
-  align-items:initial!important;
-  justify-content:initial!important;
+  position:relative!important;
+  display:flex!important;
+  align-items:center!important;
+  justify-content:flex-start!important;
+  box-sizing:border-box!important;
   height:58px!important;
   min-height:58px!important;
   max-height:58px!important;
+  margin:0 0 12px!important;
   padding:2px 4px 2px 16px!important;
-  box-sizing:border-box!important;
+  transform:none!important;
 }
 body.fgts-monitoring-active main>.intro>div{
   display:block!important;
-  align-items:initial!important;
-  justify-content:initial!important;
+  flex:0 1 auto!important;
+  min-width:0!important;
+  margin:0!important;
+  padding:0!important;
   transform:none!important;
 }
 body.fgts-monitoring-active main>.intro #pageHeading,
 body.fgts-monitoring-active main>.intro h2{
-  font-size:25px!important;
-  line-height:1.15!important;
+  display:block!important;
   margin:0 0 4px!important;
+  font-size:25px!important;
+  font-weight:800!important;
+  line-height:1.15!important;
   transform:none!important;
 }
 body.fgts-monitoring-active main>.intro #pageDescription{
@@ -9461,6 +9467,7 @@ body.fgts-monitoring-active main>.intro #pageDescription{
   top:auto!important;
   display:block!important;
   margin:0!important;
+  padding:0!important;
   font-size:14px!important;
   line-height:1.35!important;
   transform:none!important;
