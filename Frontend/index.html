@@ -4955,9 +4955,9 @@ function lookupReworkJO(joNumber,preserveValues){
  },()=>{if(!preserveValues)showStatus(false,'J.O lookup failed','Unable to read the saved QAQC J.O Register records.')});
 }
 function applyReworkItemLookup(card,clearWhenMissing){
- if(!card)return;const itemInput=card.querySelector('[data-item-field="Item no."]'),panelInput=card.querySelector('[data-item-field="Panel Name"]');if(!itemInput||!panelInput)return;
+ if(!card)return;const itemInput=(card._reworkItemFields||card).querySelector('[data-item-field="Item no."]'),panelInput=(card._reworkItemFields||card).querySelector('[data-item-field="Panel Name"]');if(!itemInput||!panelInput)return;
  const itemNo=String(itemInput.value||'').trim().toUpperCase(),items=card._reworkJoItems||[];if(!itemNo){if(clearWhenMissing)panelInput.value='';return}
- const match=items.find(item=>String(item['Item No.']||'').trim().toUpperCase()===itemNo);if(match)panelInput.value=match['Panel Name']||'';else if(clearWhenMissing)panelInput.value='';
+ const match=items.find(item=>String(item['Item No.']||'').trim().toUpperCase()===itemNo);if(match)panelInput.value=match['Panel Name']||'';else if(clearWhenMissing)panelInput.value='';updateReworkItemBanner(card);
 }
 function renderReworkAttachmentList(){
  const host=el('reworkAttachmentList');if(!host)return;host.innerHTML='';reworkExistingAttachments.forEach((file,i)=>{const a=document.createElement('a');a.href=file.url||'#';a.target='_blank';a.rel='noopener';a.textContent=file.fileName||('Saved Picture '+(i+1));a.title=file.fileName||'Open saved picture';host.append(a)});
@@ -10204,7 +10204,7 @@ body:has(#recordFilters.rework-filterbar) #monitoringPanel table.rework-merged-t
 #reworkModal textarea{min-height:62px!important;resize:vertical!important}
 #reworkModal .rework-auto-field{background:#f1f4f8!important;color:#64748b!important}
 #reworkModal .rework-form-item{margin:0!important;padding:0!important;border:0!important;background:transparent!important;box-shadow:none!important}
-#reworkModal .rework-item-fields{display:none!important}
+
 #reworkModal .rework-item-banner{display:flex!important;align-items:center!important;gap:9px!important;min-height:38px!important;padding:7px 12px!important;margin:0 0 9px!important;border-radius:5px!important;background:#173b72!important;color:#fff!important}
 #reworkModal .rework-item-cube{font-size:16px!important;color:#fff!important}
 #reworkModal .rework-item-banner-title{font-size:12px!important;font-weight:750!important}
