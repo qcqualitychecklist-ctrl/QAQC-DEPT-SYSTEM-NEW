@@ -6431,8 +6431,8 @@ body:has(#recordFilters.rework-filterbar) #monitoringPanel .tablewrap table.rewo
 </style>
 
 <style id="rework-header-position-stability-final">
-/* Keep Rework's heading box locked to the same origin and text alignment as J.O / FGTS. */
-body:has(#recordFilters.rework-filterbar) main{padding-top:5px!important}
+/* Rework only: add clear breathing room below the global header without changing heading height. */
+body:has(#recordFilters.rework-filterbar) main{padding-top:18px!important}
 body:has(#recordFilters.rework-filterbar) main>.intro{
   position:relative!important;inset:auto!important;top:auto!important;
   display:flex!important;flex-direction:row!important;align-items:center!important;
@@ -6453,7 +6453,7 @@ body:has(#recordFilters.rework-filterbar) main>.intro>div{
   min-width:0!important;margin:0!important;padding:0!important;
 }
 @media(max-width:700px){
-  body:has(#recordFilters.rework-filterbar) main{padding:8px!important}
+  body:has(#recordFilters.rework-filterbar) main{padding:18px 8px 14px!important}
   body:has(#recordFilters.rework-filterbar) main>.intro{
     height:58px!important;min-height:58px!important;max-height:58px!important;
     margin:0 0 10px!important;padding-left:16px!important;
