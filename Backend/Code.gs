@@ -616,7 +616,7 @@ function reworkRefDateKey_(value) {
   if(value instanceof Date && !isNaN(value.getTime())) return Utilities.formatDate(value,'Asia/Manila','yyMMdd');
   const raw=String(value==null?'':value).trim();
   if(!raw)return '';
-  const iso=raw.match(/^(\\d{4})-(\\d{1,2})-(\\d{1,2})/);
+  const iso=raw.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
   if(iso){
     const y=Number(iso[1]),m=Number(iso[2]),d=Number(iso[3]);
     const check=new Date(Date.UTC(y,m-1,d));
@@ -637,7 +637,7 @@ function nextReworkReferenceNo_(sheet,dateKey,refIndex) {
   const used=new Set(),last=sheet.getLastRow();
   if(last>1){
     sheet.getRange(2,refIndex+1,last-1,1).getDisplayValues().forEach(r=>{
-      const m=String(r[0]||'').trim().match(/^RW-(\\d{6})-(\\d+)$/);
+      const m=String(r[0]||'').trim().match(/^RW-(\d{6})-(\d+)$/);
       if(m&&m[1]===dateKey){const n=Number(m[2]);if(n>0)used.add(n);}
     });
   }
@@ -649,7 +649,7 @@ function compactReworkReferencesForDate_(sheet,dateKey,refIndex) {
   const range=sheet.getRange(2,refIndex+1,sheet.getLastRow()-1,1),values=range.getDisplayValues();
   const matches=[];
   values.forEach((r,i)=>{
-    const ref=String(r[0]||'').trim(),m=ref.match(/^RW-(\\d{6})-(\\d+)$/);
+    const ref=String(r[0]||'').trim(),m=ref.match(/^RW-(\d{6})-(\d+)$/);
     if(m&&m[1]===dateKey)matches.push({row:i+2,sequence:Number(m[2])});
   });
   matches.sort((a,b)=>a.sequence-b.sequence||a.row-b.row);
