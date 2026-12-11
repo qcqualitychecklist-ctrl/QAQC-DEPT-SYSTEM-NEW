@@ -9670,3 +9670,23 @@ body:has(#recordFilters.rework-filterbar) main>.intro{
   }
 }
 </style>
+
+
+<style id="rework-header-gap-final-fix">
+/* Rework only: preserve the shared 5px main inset and add 15px above the heading itself.
+   This makes the visible gap from the global header 20px even if app-shell padding is reset. */
+body:has(#recordFilters.rework-filterbar) main{
+  padding-top:5px!important;
+}
+body:has(#recordFilters.rework-filterbar) main>.intro{
+  margin-top:15px!important;
+}
+@media(max-width:700px){
+  body:has(#recordFilters.rework-filterbar) main{
+    padding-top:5px!important;
+  }
+  body:has(#recordFilters.rework-filterbar) main>.intro{
+    margin-top:15px!important;
+  }
+}
+</style>
