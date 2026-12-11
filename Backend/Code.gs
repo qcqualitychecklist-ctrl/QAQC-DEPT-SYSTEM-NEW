@@ -611,6 +611,54 @@ function reworkDateOnlyUtc_(value) {
   const parsed=joParseDate_(s);
   return parsed instanceof Date&&!isNaN(parsed.getTime())?Date.UTC(parsed.getFullYear(),parsed.getMonth(),parsed.getDate()):null;
 }
+
+function reworkRefDateKey_(value) {
+  if(value instanceof Date && !isNaN(value.getTime())) return Utilities.formatDate(value,'Asia/Manila','yyMMdd');
+  const raw=String(value==null?'':value).trim();
+  if(!raw)return '';
+  const iso=raw.match(/^(\\d{4})-(\\d{1,2})-(\\d{1,2})/);
+  if(iso){
+    const y=Number(iso[1]),m=Number(iso[2]),d=Number(iso[3]);
+    const check=new Date(Date.UTC(y,m-1,d));
+    if(check.getUTCFullYear()!==y||check.getUTCMonth()!==m-1||check.getUTCDate()!==d)return '';
+    return String(y).slice(-2)+String(m).padStart(2,'0')+String(d).padStart(2,'0');
+  }
+  const parsed=joParseDate_(raw);
+  return parsed instanceof Date&&!isNaN(parsed.getTime())?Utilities.formatDate(parsed,'Asia/Manila','yyMMdd'):'';
+}
+function reworkRefColumn_(sheet) {
+  const headers=sheet.getRange(1,1,1,Math.max(sheet.getLastColumn(),1)).getDisplayValues()[0].map(v=>String(v||'').trim());
+  let index=headers.indexOf('Ref. No.');
+  if(index<0){index=sheet.getLastColumn();sheet.getRange(1,index+1).setValue('Ref. No.').setFontWeight('bold').setBackground('#142b4a').setFontColor('#ffffff');}
+  return index;
+}
+function nextReworkReferenceNo_(sheet,dateKey,refIndex) {
+  if(!dateKey)throw new Error('Date Issue is required to generate the Rework Ref. No.');
+  const used=new Set(),last=sheet.getLastRow();
+  if(last>1){
+    sheet.getRange(2,refIndex+1,last-1,1).getDisplayValues().forEach(r=>{
+      const m=String(r[0]||'').trim().match(/^RW-(\\d{6})-(\\d+)$/);
+      if(m&&m[1]===dateKey){const n=Number(m[2]);if(n>0)used.add(n);}
+    });
+  }
+  let sequence=1;while(used.has(sequence))sequence++;
+  return 'RW-'+dateKey+'-'+String(sequence).padStart(3,'0');
+}
+function compactReworkReferencesForDate_(sheet,dateKey,refIndex) {
+  if(!dateKey||sheet.getLastRow()<2)return;
+  const range=sheet.getRange(2,refIndex+1,sheet.getLastRow()-1,1),values=range.getDisplayValues();
+  const matches=[];
+  values.forEach((r,i)=>{
+    const ref=String(r[0]||'').trim(),m=ref.match(/^RW-(\\d{6})-(\\d+)$/);
+    if(m&&m[1]===dateKey)matches.push({row:i+2,sequence:Number(m[2])});
+  });
+  matches.sort((a,b)=>a.sequence-b.sequence||a.row-b.row);
+  matches.forEach((item,i)=>{
+    const next='RW-'+dateKey+'-'+String(i+1).padStart(3,'0');
+    if(String(values[item.row-2][0]||'').trim()!==next)sheet.getRange(item.row,refIndex+1).setValue(next);
+  });
+}
+
 function reworkLeadTimeDays_(dateIssue,dateClosed) {
   const start=reworkDateOnlyUtc_(dateIssue),end=reworkDateOnlyUtc_(dateClosed);
   return start==null||end==null?'':Math.round((end-start)/86400000)+1;
@@ -642,14 +690,13 @@ function getReworkRecords_(searchText) {
   const ss=SpreadsheetApp.openById(DATABASE_ID);
   const main=ss.getSheetByName(REWORK_MAIN_SHEET),details=ss.getSheetByName(REWORK_DETAILS_SHEET),assignments=ss.getSheetByName(REWORK_ASSIGNMENTS_SHEET);
   if(!main)return {ok:true,records:[],fields:REWORK_MAIN_HEADERS};
-  const refInfo=ensureMonitoringReferenceNumbers_(main,'Ref. No.','RW');
   if(main.getLastRow()<2)return {ok:true,records:[],fields:REWORK_MAIN_HEADERS};
   const detailHeaders=details&&details.getLastColumn()>0?details.getRange(1,1,1,details.getLastColumn()).getDisplayValues()[0].map(v=>String(v||'').trim()):[];
   const detailIndex=name=>detailHeaders.indexOf(name);
   const mainHeaders=main.getRange(1,1,1,main.getLastColumn()).getDisplayValues()[0].map(v=>String(v||'').trim());
   const mainIndex=name=>mainHeaders.indexOf(name);
   const mainRows=main.getDataRange().getValues().slice(1);
-  const refIndex=refInfo.index;
+  const refIndex=mainIndex('Ref. No.');
   const detailRows=details&&details.getLastRow()>1?details.getDataRange().getValues().slice(1):[];
   const assignmentRows=assignments&&assignments.getLastRow()>1?assignments.getDataRange().getValues().slice(1):[];
   const peopleByDetail=Object.create(null);
@@ -1642,21 +1689,26 @@ function fgtsJobKey_(so,item){return JSON.stringify([String(so||'').trim().toUpp
 function deleteReworkCase(reworkId) {
   const id=String(reworkId||'').trim();
   if(!id)throw new Error('Missing Rework ID.');
-  const ss=SpreadsheetApp.openById(DATABASE_ID);
-  const main=ss.getSheetByName(REWORK_MAIN_SHEET),details=ss.getSheetByName(REWORK_DETAILS_SHEET),assignments=ss.getSheetByName(REWORK_ASSIGNMENTS_SHEET);
-  if(!main||!details||!assignments)throw new Error('Rework database tabs are missing.');
-  const mainRows=main.getDataRange().getValues();let mainRow=-1;
-  for(let i=1;i<mainRows.length;i++)if(String(mainRows[i][0])===id){mainRow=i+1;break;}
-  if(mainRow<0)throw new Error('Rework case not found. Refresh and try again.');
-  const detailRows=details.getLastRow()>1?details.getDataRange().getValues():[];
-  const detailIds=[];for(let i=1;i<detailRows.length;i++)if(String(detailRows[i][1])===id)detailIds.push(String(detailRows[i][0]));
-  const detailSet=Object.create(null);detailIds.forEach(v=>detailSet[v]=true);
-  const assignmentRows=assignments.getLastRow()>1?assignments.getDataRange().getValues():[];
-  for(let i=assignmentRows.length-1;i>=1;i--)if(detailSet[String(assignmentRows[i][1])])assignments.deleteRow(i+1);
-  for(let i=detailRows.length-1;i>=1;i--)if(String(detailRows[i][1])===id)details.deleteRow(i+1);
-  main.deleteRow(mainRow);
-  invalidateModuleCache_('Rework Monitoring');
-  return {ok:true,message:'Rework case and linked descriptions/assignments deleted.'};
+  const lock=LockService.getScriptLock();lock.waitLock(15000);
+  try {
+    const ss=SpreadsheetApp.openById(DATABASE_ID);
+    const main=ss.getSheetByName(REWORK_MAIN_SHEET),details=ss.getSheetByName(REWORK_DETAILS_SHEET),assignments=ss.getSheetByName(REWORK_ASSIGNMENTS_SHEET);
+    if(!main||!details||!assignments)throw new Error('Rework database tabs are missing.');
+    const mainRows=main.getDataRange().getValues();let mainRow=-1,deletedDateKey='';
+    const refIndex=reworkRefColumn_(main);
+    for(let i=1;i<mainRows.length;i++)if(String(mainRows[i][0])===id){mainRow=i+1;deletedDateKey=reworkRefDateKey_(mainRows[i][3]);break;}
+    if(mainRow<0)throw new Error('Rework case not found. Refresh and try again.');
+    const detailRows=details.getLastRow()>1?details.getDataRange().getValues():[];
+    const detailIds=[];for(let i=1;i<detailRows.length;i++)if(String(detailRows[i][1])===id)detailIds.push(String(detailRows[i][0]));
+    const detailSet=Object.create(null);detailIds.forEach(v=>detailSet[v]=true);
+    const assignmentRows=assignments.getLastRow()>1?assignments.getDataRange().getValues():[];
+    for(let i=assignmentRows.length-1;i>=1;i--)if(detailSet[String(assignmentRows[i][1])])assignments.deleteRow(i+1);
+    for(let i=detailRows.length-1;i>=1;i--)if(String(detailRows[i][1])===id)details.deleteRow(i+1);
+    main.deleteRow(mainRow);
+    compactReworkReferencesForDate_(main,deletedDateKey,refIndex);
+    invalidateModuleCache_('Rework Monitoring');
+    return {ok:true,message:'Rework case and linked descriptions/assignments deleted. Reference numbers for the same Date Issue were renumbered.'};
+  } finally {lock.releaseLock();}
 }
 
 function getReworkJOLookup(joNumber){
@@ -1688,10 +1740,11 @@ function getReworkJOLookup(joNumber){
 
 function saveReworkCase_(input) {
   if(!input)throw new Error('No rework information received.');
+  const lock=LockService.getScriptLock();lock.waitLock(15000);
+  try {
   const ss=SpreadsheetApp.openById(DATABASE_ID);
   const main=ss.getSheetByName(REWORK_MAIN_SHEET),details=ss.getSheetByName(REWORK_DETAILS_SHEET),assignments=ss.getSheetByName(REWORK_ASSIGNMENTS_SHEET);
   if(!main||!details||!assignments)throw new Error('Rework database tabs are missing. Use Prepare Database after this feature is deployed.');
-  const refInfo=ensureMonitoringReferenceNumbers_(main,'Ref. No.','RW',!String(input['Rework ID']||'').trim());
   let mainHeaders=main.getRange(1,1,1,Math.max(main.getLastColumn(),REWORK_MAIN_HEADERS.length)).getDisplayValues()[0].map(v=>String(v||'').trim());
   REWORK_MAIN_HEADERS.forEach((header,i)=>{if(!mainHeaders[i])main.getRange(1,i+1).setValue(header).setFontWeight('bold').setBackground('#142b4a').setFontColor('#ffffff');});
   mainHeaders=main.getRange(1,1,1,main.getLastColumn()).getDisplayValues()[0].map(v=>String(v||'').trim());
@@ -1714,7 +1767,9 @@ function saveReworkCase_(input) {
   const allDetailsClosed=detailsInput.length>0&&detailsInput.every(d=>String(d.Status||'Open').trim().toLowerCase()==='closed');
   const caseClosedAt=oldMain&&oldMain[12]?oldMain[12]:'';
   const refIndex=mainHeaders.indexOf('Ref. No.');
-  const refNo=oldMain&&refIndex>=0&&oldMain[refIndex]?String(oldMain[refIndex]):'RW-27-'+String(refInfo.next).padStart(3,'0');
+  const existingRef=oldMain&&refIndex>=0?String(oldMain[refIndex]||'').trim():'';
+  const issueDateKey=reworkRefDateKey_(input['Date Issue']);
+  const refNo=existingRef||nextReworkReferenceNo_(main,issueDateKey,refIndex);
   const attachmentsCol=mainHeaders.indexOf('Attachments JSON');let previousAttachments=[];if(oldMain&&attachmentsCol>=0&&oldMain[attachmentsCol]){try{const parsed=JSON.parse(String(oldMain[attachmentsCol]));if(Array.isArray(parsed))previousAttachments=parsed;}catch(e){}}
   const savedAttachments=Array.isArray(input.Attachments)?input.Attachments:previousAttachments;
   const mainRecord={'Rework ID':caseId,'Ref. No.':refNo,'Created At':oldMain?oldMain[1]:now,'Updated At':now,'Date Issue':input['Date Issue']||'','S.O':input['S.O']||'','J.O':input['J.O']||'','Client Name':input['Client Name']||'','Item no.':(detailsInput[0]&&detailsInput[0]['Item no.'])||input['Item no.']||'','Panel Name':(detailsInput[0]&&detailsInput[0]['Panel Name'])||input['Panel Name']||'','Qty':(detailsInput[0]&&detailsInput[0].Qty)||input.Qty||'','Date Received':oldMain?oldMain[10]:'','QC - in - Charge':String(input['QC - in - Charge']||'').trim(),'Date Finished':caseClosedAt,'Attachments JSON':JSON.stringify(savedAttachments)};
@@ -1771,6 +1826,7 @@ function saveReworkCase_(input) {
   if(nextAssignments.length)assignments.getRange(2,1,nextAssignments.length,REWORK_ASSIGNMENT_HEADERS.length).setValues(nextAssignments);
   invalidateModuleCache_('Rework Monitoring');
   return {ok:true,recordId:caseId,message:mainRow>0?'Rework record updated.':'Rework record saved.'};
+  } finally {lock.releaseLock();}
 }
 
 
