@@ -253,7 +253,7 @@ function writeSourceSnapshot_(moduleName,result){
   if(!result||!result.ok||!Array.isArray(result.records))return false;
   // Reappearance in the live source supersedes a prior QAQC-only deletion marker.
   // Preserve the archive row, changing only its reason so the new source row can sync.
-  restoreReappearedSourceDeletionMarkers_(moduleName,result.records);
+  // QAQC permanent-deletion tombstones are intentionally never auto-released.
   const sh=ensureSourceSnapshotSheet_(),last=sh.getLastRow(),stamp=new Date(),kept=[],oldRecords=[],deletedKeys=getPermanentlyDeletedSourceKeys_(moduleName);
   let oldSyncedAt=null;
   if(last>1){
