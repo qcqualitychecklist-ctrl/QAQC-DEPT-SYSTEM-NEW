@@ -4286,65 +4286,7 @@ function openPdiDecisionModal(rec){
   if(decision==='Rescheduled'){updated['Date of PDI']=date.value;updated.Time=time.value;}
   const logo=document.querySelector('.system-topbar-logo');
   const requestHtml='<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Pre-Delivery Inspection Request</title>'+pdiRequestPrintStyles()+'</head><body>'+buildPdiRequestMarkup(updated,logo?logo.src:'',decision)+'\n
-<style id="rework-requested-table-toolbar-and-form-fixes">
-/* Rework Ref. No.: give the complete date-based reference enough room. */
-body:has(#recordFilters.rework-filterbar) #monitoringPanel table.rework-merged-table thead th:first-child,
-body:has(#recordFilters.rework-filterbar) #monitoringPanel table.rework-merged-table tbody td.rework-ref-cell{
-  width:132px!important;min-width:132px!important;max-width:132px!important;
-  padding-left:10px!important;padding-right:10px!important;
-  white-space:nowrap!important;overflow:visible!important;text-overflow:clip!important;
-}
-/* Keep the existing action-button box, but enlarge the SVG artwork inside it. */
-body:has(#recordFilters.rework-filterbar) #monitoringPanel table.rework-merged-table td.actioncell button.action-icon-btn svg{
-  width:22px!important;height:22px!important;min-width:22px!important;min-height:22px!important;
-  stroke-width:2!important;
-}
-body:has(#recordFilters.rework-filterbar) #monitoringPanel table.rework-merged-table td.rework-attachment-cell button.complaint-attachment-icon svg{
-  width:22px!important;height:22px!important;min-width:22px!important;min-height:22px!important;
-}
-/* Open status: light-blue oval with blue label. */
-body:has(#recordFilters.rework-filterbar) #monitoringPanel table.rework-merged-table .rework-status-cell .rework-summary-pill:not(.closed){
-  background:#e0f2fe!important;border:1px solid #bae6fd!important;color:#1761bf!important;
-  box-shadow:none!important;
-}
-body:has(#recordFilters.rework-filterbar) #monitoringPanel table.rework-merged-table .rework-status-cell .rework-summary-pill.closed{
-  background:#dcfce7!important;border:1px solid #bbf7d0!important;color:#166534!important;
-}
-/* Rework toolbar sizing and J.O Register-style Prepare Database button. */
-body:has(#recordFilters.rework-filterbar) #monitoringPanel>.toolbar .refresh-btn{
-  width:38px!important;min-width:38px!important;max-width:38px!important;
-  height:30px!important;min-height:30px!important;max-height:30px!important;
-  padding:4px!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;
-  box-sizing:border-box!important;
-}
-body:has(#recordFilters.rework-filterbar) #monitoringPanel>.toolbar .refresh-btn span{
-  font-size:21px!important;line-height:1!important;
-}
-body:has(#recordFilters.rework-filterbar) #monitoringPanel>.toolbar #pagination{
-  display:inline-flex!important;align-items:center!important;gap:5px!important;
-}
-body:has(#recordFilters.rework-filterbar) #monitoringPanel>.toolbar #pagination button{
-  height:30px!important;min-height:30px!important;padding:5px 9px!important;
-  font-size:10px!important;line-height:1.1!important;border-radius:5px!important;
-}
-body:has(#recordFilters.rework-filterbar) #monitoringPanel>.toolbar #pagination .pagination-label{
-  font-size:10px!important;line-height:1.1!important;
-}
-body:has(#recordFilters.rework-filterbar) #monitoringPanel>.toolbar #setupBtn{
-  height:28px!important;min-height:28px!important;padding:4px 9px!important;
-  font-size:10px!important;line-height:1!important;border-radius:4px!important;
-  color:#174b98!important;border:1px solid #b9cce8!important;background:#fff!important;
-  font-weight:700!important;box-sizing:border-box!important;
-}
-/* Auto-filled Rework fields stay readable but cannot be manually edited. */
-#reworkMainFields .rework-auto-field,
-#reworkDetailsList .rework-auto-field{
-  background:#f1f5f9!important;color:#64748b!important;
-  border-color:#d5deea!important;cursor:not-allowed!important;
-}
-#reworkMainFields .rework-auto-field:focus,
-#reworkDetailsList .rework-auto-field:focus{outline:none!important;box-shadow:none!important}
-</style>
+
 </body></html>';
   const payload={status:decision,qcInCharge:qc.value.trim(),reason:reason.value.trim(),newDate:date.value,newTime:time.value};
   save.disabled=true;save.textContent='Saving…';
@@ -6612,6 +6554,53 @@ body:has(#recordFilters.rework-filterbar) main>.intro>div{
 }
 </style>
 
+
+<style id="rework-requested-table-toolbar-and-form-fixes">
+/* Rework Ref. No.: give the complete date-based reference enough room. */
+body:has(#recordFilters.rework-filterbar) #monitoringPanel table.rework-merged-table thead th:first-child,
+body:has(#recordFilters.rework-filterbar) #monitoringPanel table.rework-merged-table tbody td.rework-ref-cell{
+  width:132px!important;min-width:132px!important;max-width:132px!important;
+  padding-left:10px!important;padding-right:10px!important;white-space:nowrap!important;
+  overflow:visible!important;text-overflow:clip!important;
+}
+/* Preserve the action-button box while enlarging the actual SVG icon. */
+body:has(#recordFilters.rework-filterbar) #monitoringPanel table.rework-merged-table td.actioncell button.action-icon-btn svg{
+  width:22px!important;height:22px!important;min-width:22px!important;min-height:22px!important;stroke-width:2!important;
+}
+body:has(#recordFilters.rework-filterbar) #monitoringPanel table.rework-merged-table td.rework-attachment-cell button.complaint-attachment-icon svg{
+  width:22px!important;height:22px!important;min-width:22px!important;min-height:22px!important;
+}
+/* Open status: light-blue oval with blue label. */
+body:has(#recordFilters.rework-filterbar) #monitoringPanel table.rework-merged-table .rework-status-cell .rework-summary-pill:not(.closed){
+  background:#e0f2fe!important;border:1px solid #bae6fd!important;color:#1761bf!important;box-shadow:none!important;
+}
+body:has(#recordFilters.rework-filterbar) #monitoringPanel table.rework-merged-table .rework-status-cell .rework-summary-pill.closed{
+  background:#dcfce7!important;border:1px solid #bbf7d0!important;color:#166534!important;
+}
+/* Match the FGTS / J.O compact refresh and page controls. */
+body:has(#recordFilters.rework-filterbar) #monitoringPanel>.toolbar .refresh-btn{
+  width:38px!important;min-width:38px!important;max-width:38px!important;height:30px!important;
+  min-height:30px!important;max-height:30px!important;padding:4px!important;display:inline-flex!important;
+  align-items:center!important;justify-content:center!important;box-sizing:border-box!important;
+}
+body:has(#recordFilters.rework-filterbar) #monitoringPanel>.toolbar .refresh-btn span{font-size:21px!important;line-height:1!important}
+body:has(#recordFilters.rework-filterbar) #monitoringPanel>.toolbar #pagination{display:inline-flex!important;align-items:center!important;gap:5px!important}
+body:has(#recordFilters.rework-filterbar) #monitoringPanel>.toolbar #pagination button{
+  height:30px!important;min-height:30px!important;padding:5px 9px!important;font-size:10px!important;
+  line-height:1.1!important;border-radius:5px!important;
+}
+body:has(#recordFilters.rework-filterbar) #monitoringPanel>.toolbar #pagination .pagination-label{font-size:10px!important;line-height:1.1!important}
+body:has(#recordFilters.rework-filterbar) #monitoringPanel>.toolbar #setupBtn{
+  height:28px!important;min-height:28px!important;padding:4px 9px!important;font-size:10px!important;
+  line-height:1!important;border-radius:4px!important;color:#174b98!important;border:1px solid #b9cce8!important;
+  background:#fff!important;font-weight:700!important;box-sizing:border-box!important;
+}
+/* Auto-filled fields are visible but locked against manual entry. */
+#reworkMainFields .rework-auto-field,#reworkDetailsList .rework-auto-field{
+  background:#f1f5f9!important;color:#64748b!important;border-color:#d5deea!important;cursor:not-allowed!important;
+}
+#reworkMainFields .rework-auto-field:focus,#reworkDetailsList .rework-auto-field:focus{outline:none!important;box-shadow:none!important}
+</style>
 </body></html>
 <style id="fgts-overview-axis-legend-bars-v1">
 /* FGTS overview only: clearer chart axes, separated side summaries, top legends and slimmer distribution bars. */
