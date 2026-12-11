@@ -6599,6 +6599,32 @@ body:has(#recordFilters.rework-filterbar) #monitoringPanel>.toolbar #setupBtn{
 }
 #reworkMainFields .rework-auto-field:focus,#reworkDetailsList .rework-auto-field:focus{outline:none!important;box-shadow:none!important}
 </style>
+
+<style id="rework-toolbar-visibility-and-weight-fix">
+/* Rework: keep Prepare Database regular-weight and make the icon-only Clear Filter visible. */
+body:has(#recordFilters.rework-filterbar) #monitoringPanel>.toolbar #setupBtn{
+  font-weight:400!important;
+}
+body:has(#recordFilters.rework-filterbar) #monitoringPanel #recordFilters.rework-filterbar #resetFilters{
+  display:inline-flex!important;visibility:visible!important;opacity:1!important;
+  position:relative!important;flex:0 0 30px!important;width:30px!important;min-width:30px!important;
+  max-width:30px!important;height:29px!important;min-height:29px!important;max-height:29px!important;
+  align-items:center!important;justify-content:center!important;align-self:end!important;
+  padding:4px!important;margin:0!important;overflow:visible!important;
+  border:1px solid #b9cce8!important;border-radius:5px!important;
+  background:#fff!important;color:#2459a9!important;box-shadow:none!important;
+  font-size:0!important;line-height:0!important;cursor:pointer!important;
+}
+body:has(#recordFilters.rework-filterbar) #monitoringPanel #recordFilters.rework-filterbar #resetFilters svg{
+  display:block!important;visibility:visible!important;opacity:1!important;
+  width:17px!important;height:17px!important;min-width:17px!important;min-height:17px!important;
+  fill:none!important;stroke:currentColor!important;stroke-width:1.8!important;
+  stroke-linecap:round!important;stroke-linejoin:round!important;
+}
+body:has(#recordFilters.rework-filterbar) #monitoringPanel #recordFilters.rework-filterbar #resetFilters:hover{
+  background:#eff6ff!important;border-color:#7da5df!important;color:#174b98!important;
+}
+</style>
 </body></html>
 <style id="fgts-overview-axis-legend-bars-v1">
 /* FGTS overview only: clearer chart axes, separated side summaries, top legends and slimmer distribution bars. */
