@@ -4932,10 +4932,10 @@ function openReworkDetails(rec){
  const host=el('reworkViewContent');host.innerHTML='';host.append(buildReworkDetailSummary(rec));openModal('reworkViewModal');
 }
 function openAddRework(){
- el('reworkForm').reset();el('reworkRecordId').value='';el('reworkTitle').textContent='Add Rework';el('reworkSave').textContent='Save';reworkExistingAttachments=[];reworkCurrentJOItems=[];el('reworkAttachmentInput').value='';renderReworkAttachmentList();buildReworkMainFields({});el('reworkDetailsList').innerHTML='';reworkDetailCounter=0;addReworkItem({});openModal('reworkModal');
+ el('reworkForm').reset();el('reworkRecordId').value='';el('reworkTitle').textContent='Add Rework';el('reworkSave').textContent='Save';reworkExistingAttachments=[];reworkCurrentJOItems=[];el('reworkAttachmentInput').value='';renderReworkAttachmentList();buildReworkMainFields({});el('reworkItemFields').innerHTML='';el('reworkDetailsList').innerHTML='';reworkDetailCounter=0;addReworkItem({});openModal('reworkModal');
 }
 function openEditRework(rec){
- el('reworkForm').reset();el('reworkRecordId').value=rec['Rework ID'];el('reworkTitle').textContent='Edit Rework — '+(rec['J.O']||rec['Rework ID']);el('reworkSave').textContent='Save Changes';reworkExistingAttachments=Array.isArray(rec.Attachments)?rec.Attachments.slice():[];reworkCurrentJOItems=[];el('reworkAttachmentInput').value='';renderReworkAttachmentList();buildReworkMainFields(rec);el('reworkDetailsList').innerHTML='';reworkDetailCounter=0;const grouped=new Map();(rec.Details||[]).forEach((d,i)=>{const key=d['Item ID']||[d['Item no.']||rec['Item no.']||'',d['Panel Name']||rec['Panel Name']||'',d.Qty||rec.Qty||''].join('¦');if(!grouped.has(key))grouped.set(key,{item:{'Item ID':key,'Item no.':d['Item no.']||rec['Item no.']||'','Panel Name':d['Panel Name']||rec['Panel Name']||'',Qty:d.Qty||rec.Qty||''},Details:[]});grouped.get(key).Details.push(d)});if(grouped.size)grouped.forEach(g=>addReworkItem(g));else addReworkItem({});openModal('reworkModal');
+ el('reworkForm').reset();el('reworkRecordId').value=rec['Rework ID'];el('reworkTitle').textContent='Edit Rework — '+(rec['J.O']||rec['Rework ID']);el('reworkSave').textContent='Save Changes';reworkExistingAttachments=Array.isArray(rec.Attachments)?rec.Attachments.slice():[];reworkCurrentJOItems=[];el('reworkAttachmentInput').value='';renderReworkAttachmentList();buildReworkMainFields(rec);el('reworkItemFields').innerHTML='';el('reworkDetailsList').innerHTML='';reworkDetailCounter=0;const grouped=new Map();(rec.Details||[]).forEach((d,i)=>{const key=d['Item ID']||[d['Item no.']||rec['Item no.']||'',d['Panel Name']||rec['Panel Name']||'',d.Qty||rec.Qty||''].join('¦');if(!grouped.has(key))grouped.set(key,{item:{'Item ID':key,'Item no.':d['Item no.']||rec['Item no.']||'','Panel Name':d['Panel Name']||rec['Panel Name']||'',Qty:d.Qty||rec.Qty||''},Details:[]});grouped.get(key).Details.push(d)});if(grouped.size)grouped.forEach(g=>addReworkItem(g));else addReworkItem({});openModal('reworkModal');
 }
 function buildReworkMainFields(values){
  const host=el('reworkMainFields');host.innerHTML='';
@@ -10322,4 +10322,73 @@ body:has(#recordFilters.rework-filterbar) #monitoringPanel table.rework-merged-t
 #reworkModal .rework-entry-actions{flex:0 0 auto!important;display:flex!important;align-items:center!important;gap:16px!important;margin:0!important;padding:0!important;border:0!important;background:transparent!important}
 #reworkModal .rework-entry-actions button{display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:9px!important}
 @media(max-width:600px){#reworkModal .rework-modal-footer{align-items:stretch!important;flex-direction:column!important}#reworkModal .rework-entry-actions{justify-content:flex-end!important}}
+</style>
+
+<style id="rework-modal-sizing-and-detail-grid-fix">
+/* Keep the dialog proportional instead of expanding across almost the whole screen. */
+#reworkModal .rework-entry-dialog{width:min(940px,94vw)!important;max-width:940px!important;max-height:90vh!important;overflow:auto!important}
+#reworkModal .rework-entry-head{min-height:64px!important;padding:10px 18px!important;gap:12px!important}
+#reworkModal .rework-entry-head:before{flex-basis:42px!important;width:42px!important;height:42px!important;background-size:26px 26px!important}
+#reworkModal .rework-entry-head h3{font-size:20px!important;line-height:1.15!important}
+#reworkModal .rework-entry-head .muted{font-size:12px!important}
+#reworkModal .rework-entry-head button{font-size:24px!important}
+#reworkModal .rework-entry-form{gap:10px!important;padding:12px 14px 0!important}
+#reworkModal .rework-step-heading{min-height:31px!important;padding:3px 9px!important;margin-bottom:7px!important}
+#reworkModal .rework-step-number{width:26px!important;height:26px!important;min-width:26px!important;font-size:14px!important}
+#reworkModal .rework-step-heading h4{font-size:14px!important}
+#reworkModal #reworkMainFields{gap:10px!important}
+#reworkModal #reworkMainFields .field label,#reworkModal #reworkItemFields .field label{font-size:12px!important;margin-bottom:4px!important}
+#reworkModal #reworkMainFields input,#reworkModal #reworkItemFields input{height:34px!important;min-height:34px!important;padding:5px 8px!important;font-size:13px!important}
+#reworkModal #reworkItemFields>.rework-item-fields{grid-template-columns:1.1fr 1.2fr .65fr!important;gap:10px!important}
+#reworkModal .rework-item-banner{min-height:36px!important;padding:5px 10px!important;margin-bottom:7px!important}
+#reworkModal .rework-item-cube svg{width:20px!important;height:20px!important}
+#reworkModal .rework-item-banner-title{font-size:14px!important}
+#reworkModal .rework-item-banner-title small{font-size:12px!important}
+#reworkModal .rework-item-qty{padding:4px 11px!important;font-size:12px!important}
+#reworkModal .rework-item-details{gap:7px!important}
+#reworkModal .rework-form-detail{grid-template-columns:42px minmax(0,1fr) 68px!important;gap:8px!important;padding:8px!important;border-radius:8px!important}
+#reworkModal .rework-detail-side{padding:8px 6px 0 0!important}
+#reworkModal .rework-detail-number{width:29px!important;height:29px!important;font-size:15px!important}
+#reworkModal .rework-detail-body{display:grid!important;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr) minmax(0,1.15fr)!important;grid-template-rows:auto auto!important;column-gap:12px!important;row-gap:6px!important;align-items:start!important}
+#reworkModal .rework-detail-row-top,#reworkModal .rework-detail-row-bottom{display:contents!important}
+#reworkModal .rework-detail-row-top .rework-description-field{grid-column:1!important;grid-row:1 / span 2!important}
+#reworkModal .rework-detail-row-top .field:nth-child(2){grid-column:2!important;grid-row:1!important}
+#reworkModal .rework-detail-row-top .field:nth-child(3){grid-column:3!important;grid-row:1!important}
+#reworkModal .rework-detail-row-bottom .field{grid-column:2!important;grid-row:2!important}
+#reworkModal .rework-detail-row-bottom .rework-assignment-list{grid-column:3!important;grid-row:2!important}
+#reworkModal .rework-detail-row .field label,#reworkModal .rework-pic-label{font-size:12px!important;margin-bottom:4px!important}
+#reworkModal .rework-detail-row input,#reworkModal .rework-detail-row select,#reworkModal .rework-detail-row textarea{min-height:32px!important;height:32px!important;padding:5px 8px!important;font-size:12px!important}
+#reworkModal .rework-detail-row-top .rework-description-field textarea{height:76px!important;min-height:76px!important}
+#reworkModal .rework-detail-actions{gap:8px!important;align-items:center!important;padding-top:0!important}
+#reworkModal .rework-active-pill{padding:5px 8px!important;font-size:11px!important}
+#reworkModal .rework-delete-detail{width:29px!important;height:29px!important;font-size:14px!important}
+#reworkModal .rework-assignment-row{min-height:28px!important;padding:1px 5px 1px 8px!important}
+#reworkModal .rework-person-chip-input{height:23px!important;min-height:23px!important;font-size:11px!important}
+#reworkModal .rework-person-remove{width:18px!important;height:18px!important;font-size:14px!important}
+#reworkModal .rework-add-person{font-size:11px!important}
+#reworkModal .rework-add-description{min-height:32px!important;padding:5px 12px!important;font-size:12px!important}
+#reworkModal .rework-modal-footer{gap:10px!important;margin:0 -14px!important;padding:8px 14px!important}
+#reworkModal .rework-attachment-heading strong{font-size:12px!important}
+#reworkModal .rework-attachment-heading button{min-height:32px!important;padding:4px 10px!important;font-size:12px!important}
+#reworkModal .rework-entry-actions{gap:8px!important}
+#reworkModal .rework-entry-actions button{min-width:92px!important;min-height:34px!important;padding:5px 12px!important;font-size:12px!important}
+#reworkModal #reworkSave{min-width:126px!important}
+@media(max-width:680px){
+ #reworkModal .rework-entry-dialog{width:96vw!important;max-width:96vw!important}
+ #reworkModal #reworkMainFields{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ #reworkModal #reworkItemFields>.rework-item-fields{grid-template-columns:1fr 1fr!important}
+ #reworkModal .rework-detail-body{grid-template-columns:1fr 1fr!important;grid-template-rows:auto auto auto!important}
+ #reworkModal .rework-detail-row-top .rework-description-field{grid-column:1 / -1!important;grid-row:1!important}
+ #reworkModal .rework-detail-row-top .field:nth-child(2){grid-column:1!important;grid-row:2!important}
+ #reworkModal .rework-detail-row-top .field:nth-child(3){grid-column:2!important;grid-row:2!important}
+ #reworkModal .rework-detail-row-bottom .field{grid-column:1!important;grid-row:3!important}
+ #reworkModal .rework-detail-row-bottom .rework-assignment-list{grid-column:2!important;grid-row:3!important}
+}
+@media(max-width:480px){
+ #reworkModal .rework-form-detail{grid-template-columns:30px minmax(0,1fr) 48px!important}
+ #reworkModal .rework-detail-body{display:flex!important;flex-direction:column!important}
+ #reworkModal .rework-detail-row-top,#reworkModal .rework-detail-row-bottom{display:grid!important;grid-template-columns:1fr!important}
+ #reworkModal .rework-detail-row-top .rework-description-field,#reworkModal .rework-detail-row-top .field:nth-child(2),#reworkModal .rework-detail-row-top .field:nth-child(3),#reworkModal .rework-detail-row-bottom .field,#reworkModal .rework-detail-row-bottom .rework-assignment-list{grid-column:1!important;grid-row:auto!important}
+ #reworkModal .rework-modal-footer{align-items:stretch!important;flex-direction:column!important}
+}
 </style>
