@@ -3050,6 +3050,16 @@ body.fgts-monitoring-active #monitoringPanel>.toolbar .actions{
 }
 </style>
 
+<style id="rework-attachments-lookup">
+.rework-attachments-panel{padding:12px!important}
+.rework-attachments-panel .allocation-form-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.rework-attachments-panel .allocation-form-head h3{margin:0!important}
+.rework-attachment-list{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:10px;min-height:22px;font-size:11px}
+.rework-attachment-list a,.rework-attachment-cell a{display:inline-flex;align-items:center;color:#2459a9;font-weight:700;text-decoration:underline;white-space:nowrap}
+.rework-attachment-list span{font-size:10px;color:#52647b}
+.rework-attachment-cell{min-width:105px}
+.rework-attachment-cell a{font-size:10px;margin:2px}
+</style>
 </head><body>
 
 <section id="publicPdiPage" class="pdi-request-page" style="display:none">
@@ -3245,6 +3255,7 @@ body.fgts-monitoring-active #monitoringPanel>.toolbar .actions{
 <div class="modal" id="ncrCloseModal" role="dialog" aria-modal="true" aria-labelledby="ncrCloseTitle"><div class="dialog ncr-close-dialog"><div class="dialoghead"><div><h3 id="ncrCloseTitle">Close NCR</h3><div class="muted" id="ncrCloseReference">Enter the date this NCR was closed.</div></div></div><form onsubmit="submitNcrClose(event)"><div class="field"><label for="ncrCloseDate">Date Closed *</label><input id="ncrCloseDate" type="date" required></div><div class="actions"><button type="submit" class="primary" id="ncrCloseSave">Save</button><button type="button" onclick="closeModal('ncrCloseModal')">Cancel</button></div></form></div></div>
 <div class="modal" id="reworkModal"><div class="dialog"><div class="dialoghead"><div><h3 id="reworkTitle">Add Rework</h3><div class="muted">Enter the main J.O. / S.O. information, add multiple items, then add each item’s rework descriptions and PICs.</div></div><button type="button" onclick="closeModal('reworkModal')">✕</button></div>
 <form id="reworkForm" onsubmit="submitRework(event)"><input type="hidden" id="reworkRecordId"><div class="fields" id="reworkMainFields"></div>
+<section class="panel rework-attachments-panel" style="margin-top:14px"><div class="allocation-form-head"><h3>Picture Attachments</h3><button type="button" onclick="el('reworkAttachmentInput').click()">＋ Attach Picture</button></div><input id="reworkAttachmentInput" type="file" accept="image/jpeg,image/png,image/gif,image/webp" multiple style="display:none" onchange="renderReworkAttachmentList()"><div id="reworkAttachmentList" class="rework-attachment-list"></div></section>
 <section class="panel" style="margin-top:14px"><div class="allocation-form-head"><h3>Items Under This J.O. / S.O.</h3><button type="button" onclick="addReworkItem({})">＋ Add Item</button></div><div class="muted">Add multiple items for this J.O. Each item can have multiple rework descriptions, and each description can have multiple people in charge.</div><div id="reworkDetailsList"></div></section>
 <div class="actions"><button class="primary" type="submit" id="reworkSave">Save Rework</button><button type="button" onclick="closeModal('reworkModal')">Cancel</button></div></form></div></div>
 <div class="modal" id="reworkViewModal" role="dialog" aria-modal="true" aria-labelledby="reworkViewTitle"><div class="dialog rework-view-dialog"><div class="dialoghead"><div><h3 id="reworkViewTitle">Rework Details</h3><div class="muted" id="reworkViewSubtitle">Case details</div></div></div><div id="reworkViewContent" class="rework-view-content"></div><div class="rework-view-actions"><button type="button" onclick="closeModal('reworkViewModal')">Close</button></div></div></div>
@@ -4743,7 +4754,7 @@ function renderReworkTable(){
  const reworkQty=[...items.values()].reduce((a,b)=>a+b,0);
  el('dashboardCards').innerHTML='';el('dashboardCards').classList.add('rework-dashboard');[['Rework Qty',reworkQty,'rework-total','<svg viewBox="0 0 32 32" aria-hidden="true"><path d="m16 3 12 7v12l-12 7-12-7V10z" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linejoin="round"/><path d="m4 10 12 7 12-7M16 17v12M10 6l12 7" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round"/></svg>'],['J.O Count',jos.size,'rework-jo-count','<svg viewBox="0 0 32 32" aria-hidden="true"><rect x="7" y="5" width="18" height="23" rx="2.5" fill="none" stroke="currentColor" stroke-width="2.3"/><path d="M12 5V3h8v2M11 13h10M11 18h10M11 23h6" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/><path d="m20 22 2 2 4-5" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></svg>'],['Open Cases',open,'rework-open','<svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="12" fill="none" stroke="currentColor" stroke-width="2.5"/><path d="M16 8v8l6 4" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg>'],['Closed Cases',closed,'rework-closed','<svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="12" fill="none" stroke="currentColor" stroke-width="2.5"/><path d="m9 16 5 5 9-10" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>'],['Rework',reworkCount,'rework-count','<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M19 6a8 8 0 0 0-9 10L4 22a3 3 0 0 0 4 4l6-6a8 8 0 0 0 10-9l-5 5-5-5z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/></svg>'],['Back Job',backJobCount,'rework-backjob','<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M7 12V5l-4 4m4-4 4 4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M7 9a12 12 0 1 1-3 12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>']].forEach(v=>{const card=document.createElement('div');card.className='dash-card '+v[2];const info=document.createElement('div');info.className='dash-card-info';const l=document.createElement('div');l.className='dash-label';l.textContent=v[0];const n=document.createElement('div');n.className='dash-value';n.textContent=v[1];const icon=document.createElement('span');icon.className='dash-icon';icon.innerHTML=v[3];info.append(l,n);card.append(info,icon);el('dashboardCards').append(card)});
  const totalPages=Math.max(1,Math.ceil(shown.length/PAGE_SIZE));if(tablePage>totalPages)tablePage=totalPages;const startRow=(tablePage-1)*PAGE_SIZE,rows=shown.slice(startRow,startRow+PAGE_SIZE);
- const heads=['Ref. No.','Date Issue','J.O.','S.O.','Client Name','Item No.','Panel Name','Qty','Concern Section','Description of Rework','Category Issue','Corrective Action / Resolution','Person In-Charge','Status','Date Finished','Lead Time','Rework or Back Job','Action'];
+ const heads=['Ref. No.','Date Issue','J.O.','S.O.','Client Name','Item No.','Panel Name','Qty','Concern Section','Description of Rework','Category Issue','Corrective Action / Resolution','Person In-Charge','Status','Date Finished','Lead Time','Rework or Back Job','Attachment','Action'];
  el('thead').innerHTML='';el('tbody').innerHTML='';el('thead').closest('table').classList.remove('jo-table','fgts-table');el('thead').closest('table').classList.add('rework-table','rework-merged-table');
  const hr=document.createElement('tr');heads.forEach(x=>{const th=document.createElement('th');th.textContent=x;hr.append(th)});el('thead').append(hr);applyMonitoringStatusColumnWidth();
  el('count').textContent=shown.length?(startRow+1)+'–'+Math.min(startRow+PAGE_SIZE,shown.length)+' of '+shown.length+' rework cases':'0 rework cases';renderPagination(shown.length);
@@ -4784,7 +4795,7 @@ function renderReworkTable(){
     typeBadge.title=typeValue;
     typeCell.append(typeBadge);
     tr.append(typeCell);
-    if(idx===0){const act=document.createElement('td');act.className='actioncell';act.rowSpan=caseSpan;act.append(button('Full Details','small',()=>openReworkDetails(rec)),document.createTextNode(' '),button('Edit','small primary',()=>openEditRework(rec)),document.createTextNode(' '),button('Delete','small danger',()=>deleteReworkCase(rec)));tr.append(act)}
+    if(idx===0){const attachmentCell=document.createElement('td');attachmentCell.className='rework-attachment-cell';attachmentCell.rowSpan=caseSpan;const attachments=Array.isArray(rec.Attachments)?rec.Attachments:[];if(attachments.length){attachments.forEach((file,i)=>{if(i)attachmentCell.append(document.createTextNode(' '));const link=document.createElement('a');link.href=file.url||'#';link.target='_blank';link.rel='noopener';link.textContent='Picture '+(i+1);link.title=file.fileName||('Open picture '+(i+1));attachmentCell.append(link)})}else attachmentCell.textContent='—';tr.append(attachmentCell);const act=document.createElement('td');act.className='actioncell';act.rowSpan=caseSpan;act.append(button('Full Details','small',()=>openReworkDetails(rec)),document.createTextNode(' '),button('Edit','small primary',()=>openEditRework(rec)),document.createTextNode(' '),button('Delete','small danger',()=>deleteReworkCase(rec)));tr.append(act)}
     el('tbody').append(tr);
    });
   });
@@ -4866,6 +4877,9 @@ const REWORK_TYPES=['Rework','Backjob'];
 const REWORK_CATEGORIES=['Installation / Workmanship Error','Lacking / Incomplete Components, Parts & Materials','Wrong Component / Incorrect Installation','Damaged / Defective Component','Process / Verification Non-Compliance','Drawing / Engineering Error'];
 const REWORK_CORRECTIVE=['To Correct Workmanship','To Complete Missing Components / Breaker','To Correct Installation','To Replace Defective Breaker / Component','To Repeat Process Until Verified','Engineering Review / Document Revision','Followed Approved Shop Drawing','To Correct Rating of Breaker / Component'];
 let reworkDetailCounter=0;
+let reworkExistingAttachments=[];
+let reworkCurrentJOItems=[];
+let reworkJOLookupSequence=0;
 function openReworkDetails(rec){
  const id=rec['Rework ID']||'';
  el('reworkViewTitle').textContent='Full Details'+(rec['J.O']?' — J.O '+rec['J.O']:'');
@@ -4873,18 +4887,46 @@ function openReworkDetails(rec){
  const host=el('reworkViewContent');host.innerHTML='';host.append(buildReworkDetailSummary(rec));openModal('reworkViewModal');
 }
 function openAddRework(){
- el('reworkForm').reset();el('reworkRecordId').value='';el('reworkTitle').textContent='Add Rework';el('reworkSave').textContent='Save';buildReworkMainFields({});el('reworkDetailsList').innerHTML='';reworkDetailCounter=0;addReworkItem({});openModal('reworkModal');
+ el('reworkForm').reset();el('reworkRecordId').value='';el('reworkTitle').textContent='Add Rework';el('reworkSave').textContent='Save';reworkExistingAttachments=[];reworkCurrentJOItems=[];el('reworkAttachmentInput').value='';renderReworkAttachmentList();buildReworkMainFields({});el('reworkDetailsList').innerHTML='';reworkDetailCounter=0;addReworkItem({});openModal('reworkModal');
 }
 function openEditRework(rec){
- el('reworkForm').reset();el('reworkRecordId').value=rec['Rework ID'];el('reworkTitle').textContent='Edit Rework — '+(rec['J.O']||rec['Rework ID']);el('reworkSave').textContent='Save Changes';buildReworkMainFields(rec);el('reworkDetailsList').innerHTML='';reworkDetailCounter=0;const grouped=new Map();(rec.Details||[]).forEach((d,i)=>{const key=d['Item ID']||[d['Item no.']||rec['Item no.']||'',d['Panel Name']||rec['Panel Name']||'',d.Qty||rec.Qty||''].join('¦');if(!grouped.has(key))grouped.set(key,{item:{'Item ID':key,'Item no.':d['Item no.']||rec['Item no.']||'','Panel Name':d['Panel Name']||rec['Panel Name']||'',Qty:d.Qty||rec.Qty||''},Details:[]});grouped.get(key).Details.push(d)});if(grouped.size)grouped.forEach(g=>addReworkItem(g));else addReworkItem({});openModal('reworkModal');
+ el('reworkForm').reset();el('reworkRecordId').value=rec['Rework ID'];el('reworkTitle').textContent='Edit Rework — '+(rec['J.O']||rec['Rework ID']);el('reworkSave').textContent='Save Changes';reworkExistingAttachments=Array.isArray(rec.Attachments)?rec.Attachments.slice():[];reworkCurrentJOItems=[];el('reworkAttachmentInput').value='';renderReworkAttachmentList();buildReworkMainFields(rec);el('reworkDetailsList').innerHTML='';reworkDetailCounter=0;const grouped=new Map();(rec.Details||[]).forEach((d,i)=>{const key=d['Item ID']||[d['Item no.']||rec['Item no.']||'',d['Panel Name']||rec['Panel Name']||'',d.Qty||rec.Qty||''].join('¦');if(!grouped.has(key))grouped.set(key,{item:{'Item ID':key,'Item no.':d['Item no.']||rec['Item no.']||'','Panel Name':d['Panel Name']||rec['Panel Name']||'',Qty:d.Qty||rec.Qty||''},Details:[]});grouped.get(key).Details.push(d)});if(grouped.size)grouped.forEach(g=>addReworkItem(g));else addReworkItem({});openModal('reworkModal');
 }
 function buildReworkMainFields(values){
  const host=el('reworkMainFields');host.innerHTML='';
- REWORK_MAIN_FIELDS.forEach(([name,type,required])=>{const f=reworkField(name,type,values[name]||'',required);f.input.name=name;f.input.dataset.reworkMain=name;if(name==='Date Finished')f.box.classList.add('full');host.append(f.box)});
+ REWORK_MAIN_FIELDS.forEach(([name,type,required])=>{const f=reworkField(name,type,values[name]||'',required);f.input.name=name;f.input.dataset.reworkMain=name;if(name==='Date Finished')f.box.classList.add('full');if(name==='J.O'){f.input.addEventListener('change',()=>lookupReworkJO(f.input.value,false));f.input.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();lookupReworkJO(f.input.value,false)}})}host.append(f.box)});
+ if(values['J.O'])lookupReworkJO(values['J.O'],true);
+}
+function lookupReworkJO(joNumber,preserveValues){
+ const jo=String(joNumber||'').trim(),token=++reworkJOLookupSequence;reworkCurrentJOItems=[];
+ if(!jo){if(!preserveValues){const so=el('reworkMainFields').querySelector('[data-rework-main="S.O"]'),client=el('reworkMainFields').querySelector('[data-rework-main="Client Name"]');if(so)so.value='';if(client)client.value='';el('reworkDetailsList').querySelectorAll(':scope > .rework-form-item').forEach(card=>{card._reworkJoItems=[];applyReworkItemLookup(card,false)})}return}
+ callServer('getReworkJOLookup',[jo],result=>{
+  const current=el('reworkMainFields').querySelector('[data-rework-main="J.O"]');if(token!==reworkJOLookupSequence||!current||String(current.value||'').trim()!==jo)return;
+  if(!result||!result.ok){if(!preserveValues){const so=el('reworkMainFields').querySelector('[data-rework-main="S.O"]'),client=el('reworkMainFields').querySelector('[data-rework-main="Client Name"]');if(so)so.value='';if(client)client.value='';el('reworkDetailsList').querySelectorAll(':scope > .rework-form-item').forEach(card=>{card._reworkJoItems=[];applyReworkItemLookup(card,false)})}showStatus(false,'J.O not found',result&&result.message||'No matching J.O was found in the QAQC J.O Register database.');return}
+  const so=el('reworkMainFields').querySelector('[data-rework-main="S.O"]'),client=el('reworkMainFields').querySelector('[data-rework-main="Client Name"]');if(so)so.value=result.so||'';if(client)client.value=result.client||'';
+  reworkCurrentJOItems=Array.isArray(result.items)?result.items:[];el('reworkDetailsList').querySelectorAll(':scope > .rework-form-item').forEach(card=>{card._reworkJoItems=reworkCurrentJOItems.slice();applyReworkItemLookup(card,!preserveValues)});
+ },()=>{if(!preserveValues)showStatus(false,'J.O lookup failed','Unable to read the saved QAQC J.O Register records.')});
+}
+function applyReworkItemLookup(card,clearWhenMissing){
+ if(!card)return;const itemInput=card.querySelector('[data-item-field="Item no."]'),panelInput=card.querySelector('[data-item-field="Panel Name"]');if(!itemInput||!panelInput)return;
+ const itemNo=String(itemInput.value||'').trim().toUpperCase(),items=card._reworkJoItems||[];if(!itemNo){if(clearWhenMissing)panelInput.value='';return}
+ const match=items.find(item=>String(item['Item No.']||'').trim().toUpperCase()===itemNo);if(match)panelInput.value=match['Panel Name']||'';else if(clearWhenMissing)panelInput.value='';
+}
+function renderReworkAttachmentList(){
+ const host=el('reworkAttachmentList');if(!host)return;host.innerHTML='';reworkExistingAttachments.forEach((file,i)=>{const a=document.createElement('a');a.href=file.url||'#';a.target='_blank';a.rel='noopener';a.textContent=file.fileName||('Saved Picture '+(i+1));a.title=file.fileName||'Open saved picture';host.append(a)});
+ const selected=[...(el('reworkAttachmentInput')?.files||[])];selected.forEach((file,i)=>{const span=document.createElement('span');span.textContent=(reworkExistingAttachments.length+i+1)+'. '+file.name;host.append(span)});
+ if(!reworkExistingAttachments.length&&!selected.length){const empty=document.createElement('span');empty.className='muted';empty.textContent='No pictures attached.';host.append(empty)}
+}
+async function uploadReworkAttachments(files,jo,so,onProgress){
+ const uploaded=[],chunkSize=8*1024*1024,total=files.reduce((n,file)=>n+file.size,0);let completed=0;
+ for(const file of files){const started=await runComplaintServer('startReworkAttachmentUpload',[file.name,file.type,file.size,jo,so]);if(!started||!started.ok||!started.uploadToken)throw new Error(started&&started.message||'Unable to prepare the picture upload.');let result=null;
+  for(let start=0;start<file.size;start+=chunkSize){const end=Math.min(start+chunkSize,file.size),encoded=await readComplaintBlobBase64(file.slice(start,end));result=await runComplaintServer('uploadReworkAttachmentChunk',[started.uploadToken,encoded,start,end,file.size,file.type]);if(!result||!result.ok)throw new Error(result&&result.message||'A picture could not be uploaded.');completed+=end-start;if(onProgress)onProgress(Math.min(100,Math.round(completed/total*100)))}
+  if(!result||!result.done||!result.file)throw new Error('The picture upload did not finish for '+file.name+'.');uploaded.push({fileId:result.file.id,fileName:file.name,mimeType:file.type,size:file.size,url:result.file.webViewLink||'',folderName:started.folderName||''});
+ }return uploaded;
 }
 function addReworkItem(data){
  data=data||{};const card=document.createElement('section');card.className='rework-form-item';card.dataset.itemKey=String((data.item&&data.item['Item ID'])||data.itemKey||('ITEM-'+Date.now()+'-'+Math.random().toString(36).slice(2,8)));const head=document.createElement('div');head.className='rework-form-detail-head';const title=document.createElement('h4');title.textContent='Item '+(el('reworkDetailsList').children.length+1);const remove=button('Remove Item','small danger',()=>{if(el('reworkDetailsList').children.length===1){showStatus(false,'Required item','At least one item is required.');return}card.remove();renumberReworkItems()});head.append(title,remove);card.append(head);
- const fields=document.createElement('div');fields.className='fields';[['Item no.','text'],['Panel Name','text'],['Qty','number']].forEach(([name,type])=>{const f=reworkField(name,type,(data.item&&data.item[name])||'',name==='Panel Name');f.input.dataset.itemField=name;if(name==='Qty')f.input.min='0';fields.append(f.box)});card.append(fields);
+ const fields=document.createElement('div');fields.className='fields';[['Item no.','text'],['Panel Name','text'],['Qty','number']].forEach(([name,type])=>{const f=reworkField(name,type,(data.item&&data.item[name])||'',name==='Panel Name');f.input.dataset.itemField=name;if(name==='Qty')f.input.min='0';if(name==='Item no.'){f.input.addEventListener('change',()=>applyReworkItemLookup(card,true));f.input.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();applyReworkItemLookup(card,true)}})}fields.append(f.box)});card._reworkJoItems=reworkCurrentJOItems.slice();card.append(fields);applyReworkItemLookup(card,false);
  const list=document.createElement('div');list.className='rework-item-details';(data.Details&&data.Details.length?data.Details:[{}]).forEach(d=>addReworkDetail(d,list));card.append(list,button('＋ Add Rework Description','small',()=>addReworkDetail({},list)));el('reworkDetailsList').append(card);renumberReworkItems();
 }
 function addReworkDetail(data,host){
@@ -4900,21 +4942,22 @@ function addReworkAssignment(host,data){
 }
 function renumberReworkItems(){[...el('reworkDetailsList').querySelectorAll(':scope > .rework-form-item')].forEach((card,i)=>{card.querySelector(':scope > .rework-form-detail-head h4').textContent='Item '+(i+1);[...card.querySelectorAll('.rework-form-detail')].forEach((d,j)=>{const h=d.querySelector('.rework-form-detail-head h4');if(h)h.textContent='Rework Description '+(j+1)})})}
 function collectReworkData(){
- const out={};el('reworkMainFields').querySelectorAll('[data-rework-main]').forEach(input=>out[input.dataset.reworkMain]=input.value.trim());out['Rework ID']=el('reworkRecordId').value;out.Details=[];
+ const out={};el('reworkMainFields').querySelectorAll('[data-rework-main]').forEach(input=>out[input.dataset.reworkMain]=input.value.trim());out['Rework ID']=el('reworkRecordId').value;out.Attachments=reworkExistingAttachments.slice();out.Details=[];
  [...el('reworkDetailsList').querySelectorAll(':scope > .rework-form-item')].forEach(item=>{const itemData={};item.querySelectorAll('[data-item-field]').forEach(input=>itemData[input.dataset.itemField]=input.value.trim());item.querySelectorAll('.rework-form-detail').forEach(card=>{const d={'Detail ID':card.dataset.detailId||'','Item ID':item.dataset.itemKey||'',Assignments:[],'Item no.':itemData['Item no.']||'','Panel Name':itemData['Panel Name']||'','Qty':itemData.Qty||''};card.querySelectorAll('[data-detail-field]').forEach(input=>d[input.dataset.detailField]=input.value.trim());d.Assignments=[...card.querySelectorAll('.rework-assignment-row')].map(row=>({'Assignment ID':row.dataset.assignmentId||'','Person In-Charge':row.querySelector('input').value.trim()})).filter(a=>a['Person In-Charge']);out.Details.push(d)})});return out;
 }
-function submitRework(ev){
- ev.preventDefault();const data=collectReworkData();
+async function submitRework(ev){
+ ev.preventDefault();const data=collectReworkData(),files=[...(el('reworkAttachmentInput')?.files||[])],totalBytes=files.reduce((n,file)=>n+file.size,0);
  if(!data.Details.length){showStatus(false,'Add a description','Add at least one Rework Description.');return}
  for(let i=0;i<data.Details.length;i++){const d=data.Details[i];if(!d['Description of Rework']){showStatus(false,'Description required','Enter Description of Rework for entry '+(i+1)+'.');return}if(!d['Concern Section']){showStatus(false,'Concern Section required','Choose a Concern Section for description '+(i+1)+'.');return}if(!d.Assignments.length){showStatus(false,'Person required','Enter at least one Person In-Charge for description '+(i+1)+'.');return}}
- const btn=el('reworkSave'),originalText=btn.textContent;btn.disabled=true;btn.textContent='Saving...';
- const restoreButton=()=>{btn.disabled=false;btn.textContent=originalText};
+ if(totalBytes>200*1024*1024){showStatus(false,'Attachment limit','The combined picture size must not exceed 200 MB.');return}
+ const invalid=files.find(file=>!/^image\/(jpeg|png|gif|webp)$/.test(file.type));if(invalid){showStatus(false,'Unsupported picture','Only JPG, PNG, GIF, and WEBP pictures are allowed.');return}
+ if(files.length&&(!data['J.O']||!data['S.O'])){showStatus(false,'J.O. and S.O. required','Enter a valid J.O. and S.O. before uploading pictures.');return}
+ const btn=el('reworkSave'),originalText=btn.textContent;btn.disabled=true;const restoreButton=()=>{btn.disabled=false;btn.textContent=originalText};
  try{
-  callServer('saveRecord',['Rework Monitoring',data],r=>{
-   restoreButton();
-   if(!r||r.ok===false){showStatus(false,'Save failed',r&&r.message?r.message:'No confirmation was returned by the server.');return}
-   delete recordCache['Rework Monitoring::'];showStatus(true,r.message||'Rework saved.','Rework case and descriptions saved.');closeModal('reworkModal');loadRecords();
-  },restoreButton);
+  let uploaded=[];if(files.length){btn.textContent='Uploading pictures 0%';uploaded=await uploadReworkAttachments(files,data['J.O'],data['S.O'],progress=>btn.textContent='Uploading pictures '+progress+'%')}
+  data.Attachments=(data.Attachments||[]).concat(uploaded);btn.textContent='Saving...';const result=await runComplaintServer('saveRecord',['Rework Monitoring',data]);restoreButton();
+  if(!result||result.ok===false){showStatus(false,'Save failed',result&&result.message||'No confirmation was returned by the server.');return}
+  delete recordCache['Rework Monitoring::'];showStatus(true,result.message||'Rework saved.','Rework case, descriptions, and attachments saved.');closeModal('reworkModal');loadRecords();
  }catch(err){restoreButton();showStatus(false,'Save failed',err&&err.message?err.message:String(err))}
 }
 

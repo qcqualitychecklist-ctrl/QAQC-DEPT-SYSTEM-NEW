@@ -29,7 +29,7 @@ const REWORK_HEADERS = ['Date Issue','S.O','J.O','Client Name','Item no.','Panel
 const REWORK_MAIN_SHEET = 'Rework Main';
 const REWORK_DETAILS_SHEET = 'Rework Details';
 const REWORK_ASSIGNMENTS_SHEET = 'Rework Assignments';
-const REWORK_MAIN_HEADERS = ['Rework ID','Created At','Updated At','Date Issue','S.O','J.O','Client Name','Item no.','Panel Name','Qty','Date Received','QC - in - Charge','Date Finished','Ref. No.']; // Reference is appended to preserve all existing column positions.
+const REWORK_MAIN_HEADERS = ['Rework ID','Created At','Updated At','Date Issue','S.O','J.O','Client Name','Item no.','Panel Name','Qty','Date Received','QC - in - Charge','Date Finished','Ref. No.','Attachments JSON']; // Reference is appended to preserve all existing column positions.
 const REWORK_DETAILS_HEADERS = ['Detail ID','Rework ID','Created At','Updated At','Description of Rework','QC - in - Charge','Lead Time','Status','Rework or Back Job','Category Issue','Corrective Action / Resolution','Concern Section','Closed At','Date Finished','Item no.','Panel Name','Qty','Item ID'];
 const REWORK_ASSIGNMENT_HEADERS = ['Assignment ID','Detail ID','Person In-Charge','Concern Section','Created At','Updated At'];
 const REWORK_CONCERN_SECTIONS = ['Engineering','Machineries','Fabrication','PC','Busbarring','Final Assy','Warehouse','Wiring'];
@@ -646,6 +646,8 @@ function getReworkRecords_(searchText) {
   if(main.getLastRow()<2)return {ok:true,records:[],fields:REWORK_MAIN_HEADERS};
   const detailHeaders=details&&details.getLastColumn()>0?details.getRange(1,1,1,details.getLastColumn()).getDisplayValues()[0].map(v=>String(v||'').trim()):[];
   const detailIndex=name=>detailHeaders.indexOf(name);
+  const mainHeaders=main.getRange(1,1,1,main.getLastColumn()).getDisplayValues()[0].map(v=>String(v||'').trim());
+  const mainIndex=name=>mainHeaders.indexOf(name);
   const mainRows=main.getDataRange().getValues().slice(1);
   const refIndex=refInfo.index;
   const detailRows=details&&details.getLastRow()>1?details.getDataRange().getValues().slice(1):[];
@@ -689,8 +691,9 @@ function getReworkRecords_(searchText) {
     const closureDates=allClosed?detailList.map(d=>String(d['Closed At']||'')).filter(Boolean).sort():[];
     const finishedDate=formatCell_(r[12]||(closureDates.length?closureDates[closureDates.length-1]:''));
     const leadTime=allClosed&&finishedDate?reworkLeadTimeDays_(r[3],finishedDate):'';
+    let attachments=[];const attachmentsCol=mainIndex('Attachments JSON');if(attachmentsCol>=0&&r[attachmentsCol]){try{const parsed=JSON.parse(String(r[attachmentsCol]));if(Array.isArray(parsed))attachments=parsed;}catch(e){}}
     const obj={
-      'Rework ID':id,'Ref. No.':String(r[refIndex]||''),'Created At':formatCell_(r[1]),'Updated At':formatCell_(r[2]),
+      'Rework ID':id,'Ref. No.':String(r[refIndex]||''),'Created At':formatCell_(r[1]),'Updated At':formatCell_(r[2]),'Attachments':attachments,
       'Date Issue':formatCell_(r[3]),'S.O':String(r[4]||''),'J.O':String(r[5]||''),
       'Client Name':String(r[6]||''),'Item no.':String(r[7]||''),'Panel Name':String(r[8]||''),
       'Qty':r[9]==null?'':String(r[9]),'Date Received':'',
@@ -810,6 +813,38 @@ function saveComplaint_(input){
  if(row>0)sh.getRange(row,1,1,out.length).setValues([out]);else sh.appendRow(out);
  invalidateComplaintCache_();
  return {ok:true,recordId:id,message:row>0?'Complaint updated.':'Complaint saved.'};
+}
+
+function startReworkAttachmentUpload(fileName,mimeType,fileSize,joNumber,soNumber){
+ const name=String(fileName||'picture').trim(),mime=String(mimeType||''),size=Number(fileSize||0),jo=String(joNumber||'').trim(),so=String(soNumber||'').trim();
+ if(!name||!size||size>200*1024*1024)throw new Error('Invalid picture name or size. Maximum picture size is 200 MB.');
+ if(!/^image\/(jpeg|png|gif|webp)$/.test(mime))throw new Error('Only JPG, PNG, GIF, and WEBP pictures are allowed.');
+ if(!jo||!so)throw new Error('J.O. and S.O. are required before uploading pictures.');
+ const clean=value=>String(value||'').replace(/[\\/:*?"<>|#%{}~&]/g,'-').replace(/\s+/g,' ').trim().slice(0,80)||'Not Set';
+ const rootName='QAQC Rework Attachments',roots=DriveApp.getFoldersByName(rootName),root=roots.hasNext()?roots.next():DriveApp.createFolder(rootName);
+ const stamp=Utilities.formatDate(new Date(),Session.getScriptTimeZone(),'yyyyMMdd-HHmmss'),folderName='JO '+clean(jo)+' - SO '+clean(so)+' - Picture '+stamp+'-'+Utilities.getUuid().slice(0,6);
+ const pictureFolder=root.createFolder(folderName),metadata={name:name,mimeType:mime,parents:[pictureFolder.getId()]};
+ const response=UrlFetchApp.fetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=resumable&fields=id,name,mimeType,webViewLink',{
+  method:'post',contentType:'application/json; charset=UTF-8',payload:JSON.stringify(metadata),
+  headers:{Authorization:'Bearer '+ScriptApp.getOAuthToken(),'X-Upload-Content-Type':mime,'X-Upload-Content-Length':String(size)},
+  muteHttpExceptions:true,followRedirects:false
+ });
+ const code=response.getResponseCode(),headers=response.getHeaders(),sessionUrl=headers.Location||headers.location||'';
+ if(code!==200||!sessionUrl)throw new Error('Google Drive could not start the Rework picture upload. HTTP '+code+'.');
+ const token=Utilities.getUuid().replace(/-/g,'');CacheService.getScriptCache().put('rework_upload_'+token,sessionUrl,3600);
+ return {ok:true,uploadToken:token,folderName:folderName};
+}
+function uploadReworkAttachmentChunk(uploadToken,base64Chunk,start,end,total,mimeType){
+ const token=String(uploadToken||''),sessionUrl=CacheService.getScriptCache().get('rework_upload_'+token);
+ if(!sessionUrl)throw new Error('Rework picture upload session expired. Please select the pictures again.');
+ const from=Number(start),to=Number(end),size=Number(total),mime=String(mimeType||'');
+ if(!isFinite(from)||!isFinite(to)||!isFinite(size)||from<0||to<=from||to>size||to-from>8*1024*1024)throw new Error('Invalid picture upload chunk range.');
+ const bytes=Utilities.base64Decode(String(base64Chunk||''));
+ if(bytes.length!==to-from)throw new Error('Picture chunk size did not match the requested range.');
+ const response=UrlFetchApp.fetch(sessionUrl,{method:'put',contentType:mime,payload:bytes,headers:{'Content-Range':'bytes '+from+'-'+(to-1)+'/'+size},muteHttpExceptions:true,followRedirects:false});
+ const code=response.getResponseCode();if(code===308)return {ok:true,done:false};
+ if(code===200||code===201){const file=JSON.parse(response.getContentText()||'{}');CacheService.getScriptCache().remove('rework_upload_'+token);if(!file.id)throw new Error('Google Drive completed the picture upload but did not return a file ID.');const uploadedFile=DriveApp.getFileById(file.id);uploadedFile.setSharing(DriveApp.Access.ANYONE_WITH_LINK,DriveApp.Permission.VIEW);file.webViewLink=uploadedFile.getUrl();return {ok:true,done:true,file:file}}
+ throw new Error('Google Drive Rework picture upload failed. HTTP '+code+': '+response.getContentText().slice(0,300));
 }
 
 function startComplaintAttachmentUpload(fileName,mimeType,fileSize){
@@ -1624,6 +1659,20 @@ function deleteReworkCase(reworkId) {
   return {ok:true,message:'Rework case and linked descriptions/assignments deleted.'};
 }
 
+function getReworkJOLookup(joNumber){
+  const query=String(joNumber||'').trim();
+  if(!query)return {ok:false,message:'Enter a J.O. number.'};
+  // Rework lookups are intentionally limited to the QAQC-owned J.O Register snapshot/cache.
+  const source=readSourceSnapshot_('J.O Register')||readModuleCache_('qaqc_module_v3_J_O_Register');
+  if(!source||!source.ok||!Array.isArray(source.records))return {ok:false,message:'The saved QAQC J.O Register data is not available yet. Open J.O Register and refresh its records first.'};
+  const normalize=value=>String(value==null?'':value).replace(/\u00a0/g,' ').trim().replace(/\s+/g,' ').toUpperCase();
+  const matches=source.records.filter(record=>normalize(record['J.O'])===normalize(query));
+  if(!matches.length)return {ok:false,message:'J.O. '+query+' was not found in the saved QAQC J.O Register data.'};
+  const first=matches[0],items=[],seen=new Set();
+  matches.forEach(record=>{const itemNo=String(record['Item No.']||'').trim(),panel=String(record['Panel Name']||'').trim(),key=normalize(itemNo)+'¦'+normalize(panel);if(!itemNo||seen.has(key))return;seen.add(key);items.push({'Item No.':itemNo,'Panel Name':panel,Qty:record.Qty==null?'':String(record.Qty)})});
+  return {ok:true,jo:query,so:String(first['S.O']||''),client:String(first.Client||''),items:items};
+}
+
 function saveReworkCase_(input) {
   if(!input)throw new Error('No rework information received.');
   const ss=SpreadsheetApp.openById(DATABASE_ID);
@@ -1652,7 +1701,9 @@ function saveReworkCase_(input) {
   const caseClosedAt=oldMain&&oldMain[12]?oldMain[12]:'';
   const refIndex=mainHeaders.indexOf('Ref. No.');
   const refNo=oldMain&&refIndex>=0&&oldMain[refIndex]?String(oldMain[refIndex]):'RW-27-'+String(refInfo.next).padStart(3,'0');
-  const mainRecord={'Rework ID':caseId,'Ref. No.':refNo,'Created At':oldMain?oldMain[1]:now,'Updated At':now,'Date Issue':input['Date Issue']||'','S.O':input['S.O']||'','J.O':input['J.O']||'','Client Name':input['Client Name']||'','Item no.':(detailsInput[0]&&detailsInput[0]['Item no.'])||input['Item no.']||'','Panel Name':(detailsInput[0]&&detailsInput[0]['Panel Name'])||input['Panel Name']||'','Qty':(detailsInput[0]&&detailsInput[0].Qty)||input.Qty||'','Date Received':oldMain?oldMain[10]:'','QC - in - Charge':String(input['QC - in - Charge']||'').trim(),'Date Finished':caseClosedAt};
+  const attachmentsCol=mainHeaders.indexOf('Attachments JSON');let previousAttachments=[];if(oldMain&&attachmentsCol>=0&&oldMain[attachmentsCol]){try{const parsed=JSON.parse(String(oldMain[attachmentsCol]));if(Array.isArray(parsed))previousAttachments=parsed;}catch(e){}}
+  const savedAttachments=Array.isArray(input.Attachments)?input.Attachments:previousAttachments;
+  const mainRecord={'Rework ID':caseId,'Ref. No.':refNo,'Created At':oldMain?oldMain[1]:now,'Updated At':now,'Date Issue':input['Date Issue']||'','S.O':input['S.O']||'','J.O':input['J.O']||'','Client Name':input['Client Name']||'','Item no.':(detailsInput[0]&&detailsInput[0]['Item no.'])||input['Item no.']||'','Panel Name':(detailsInput[0]&&detailsInput[0]['Panel Name'])||input['Panel Name']||'','Qty':(detailsInput[0]&&detailsInput[0].Qty)||input.Qty||'','Date Received':oldMain?oldMain[10]:'','QC - in - Charge':String(input['QC - in - Charge']||'').trim(),'Date Finished':caseClosedAt,'Attachments JSON':JSON.stringify(savedAttachments)};
   const mainOut=REWORK_MAIN_HEADERS.map(h=>mainRecord[h]??'');
   const oldDetailRows=details.getLastRow()>1?details.getDataRange().getValues().slice(1):[];
   const oldAssignmentRows=assignments.getLastRow()>1?assignments.getDataRange().getValues().slice(1):[];
