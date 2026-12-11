@@ -9510,16 +9510,34 @@ body:has(#recordFilters.rework-filterbar) #recordFilters.rework-filterbar{
 
 
 <style id="rework-exact-shared-dashboard-filter-spacing">
-/* Rework uses the exact shared Transfer / J.O dashboard-to-filter spacing. */
+/* Match Rework filter bar spacing and control dimensions to FGTS without changing dashboard offset. */
 body:has(#recordFilters.rework-filterbar) #monitoringPanel > #dashboardCards.rework-dashboard{
   box-sizing:border-box!important;
   margin:0 0 12px!important;
 }
 body:has(#recordFilters.rework-filterbar) #monitoringPanel > #recordFilters.rework-filterbar{
   box-sizing:border-box!important;
-  margin:0 0 8px!important;
-  padding:7px 8px!important;
-  gap:7px!important;
+  margin:0 0 9px!important;
+  padding:7px!important;
+  gap:6px!important;
+}
+body:has(#recordFilters.rework-filterbar) #recordFilters.rework-filterbar .field label{
+  font-size:9px!important;
+  margin-bottom:3px!important;
+  line-height:normal!important;
+}
+body:has(#recordFilters.rework-filterbar) #recordFilters.rework-filterbar input,
+body:has(#recordFilters.rework-filterbar) #recordFilters.rework-filterbar select{
+  height:29px!important;
+  min-height:29px!important;
+  padding:5px 6px!important;
+  font-size:10px!important;
+}
+body:has(#recordFilters.rework-filterbar) #recordFilters.rework-filterbar>button{
+  height:29px!important;
+  min-height:29px!important;
+  padding:5px 7px!important;
+  font-size:10px!important;
 }
 @media(max-width:700px){
   body:has(#recordFilters.rework-filterbar) #monitoringPanel > #dashboardCards.rework-dashboard{
