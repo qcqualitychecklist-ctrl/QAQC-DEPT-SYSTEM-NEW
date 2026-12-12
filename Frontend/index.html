@@ -4960,8 +4960,7 @@ function openReworkAttachments(rec){
   body.append(card);
  });
  if(!files.length){const empty=document.createElement('div');empty.className='rework-attachments-empty';empty.textContent='No pictures attached to this Rework record.';body.append(empty)}
- const actions=document.createElement('div');actions.className='rework-attachments-actions';const closeBtn=button('Close','small primary',()=>modal.remove());closeBtn.classList.add('modal-close-uniform');actions.append(closeBtn);
- dialog.append(head,body,actions);modal.append(dialog);modal.addEventListener('click',e=>{if(e.target===modal)modal.remove()});document.body.append(modal);
+ dialog.append(head,body);modal.append(dialog);modal.addEventListener('click',e=>{if(e.target===modal){e.preventDefault();e.stopPropagation()}});document.body.append(modal);
 }
 function openReworkDetails(rec){
  const id=rec['Rework ID']||'';
@@ -10879,13 +10878,12 @@ body.rework-monitoring-active #monitoringPanel>.toolbar{
 #reworkModal .rework-entry-head{flex:0 0 auto!important}
 #reworkModal #reworkForm{display:flex!important;flex:1 1 auto!important;flex-direction:column!important;min-height:0!important;overflow-y:auto!important;overscroll-behavior:contain!important}
 #reworkModal .rework-entry-actions{
- position:sticky!important;bottom:0!important;z-index:20!important;flex:0 0 auto!important;
+ position:static!important;inset:auto!important;z-index:auto!important;flex:0 0 auto!important;
  visibility:visible!important;opacity:1!important;pointer-events:auto!important;
  display:flex!important;justify-content:flex-end!important;align-items:center!important;
- width:100%!important;margin:0!important;padding:11px 16px!important;
- background:#fff!important;border-top:1px solid #dce5f0!important;
- box-shadow:0 -4px 12px rgba(20,45,80,.06)!important;
- backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+ width:100%!important;margin:14px 0 0!important;padding:12px 0 2px!important;
+ background:transparent!important;border-top:1px solid #dce5f0!important;
+ box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
 }
 #reworkModal .rework-entry-actions button{flex:0 0 auto!important}
 @media(max-width:700px){
@@ -10960,4 +10958,12 @@ body.rework-monitoring-active #monitoringPanel>.toolbar{
  #reworkAttachmentsModal .rework-attachments-dialog{width:96vw!important;max-width:96vw!important;max-height:92vh!important}
  #reworkAttachmentsModal .rework-attachments-body{grid-template-columns:minmax(0,1fr)!important;padding:10px!important}
 }
+</style>
+
+<style id="rework-actions-flow-bottom-final">
+/* Rework actions belong after all form sections, not a sticky footer. */
+#reworkModal .rework-entry-dialog{display:block!important;overflow:visible!important;max-height:88vh!important}
+#reworkModal #reworkForm{display:block!important;overflow-y:auto!important;max-height:calc(88vh - 76px)!important;min-height:0!important}
+#reworkModal .rework-entry-actions{position:static!important;bottom:auto!important;inset:auto!important;z-index:auto!important;margin:14px 0 0!important;padding:12px 0 2px!important;background:transparent!important;border-top:1px solid #dce5f0!important;box-shadow:none!important}
+#reworkAttachmentsModal .rework-attachments-actions{display:none!important}
 </style>
