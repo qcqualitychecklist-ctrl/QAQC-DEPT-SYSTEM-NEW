@@ -10830,11 +10830,11 @@ body.transfer-monitoring-active #monitoringPanel #recordFilters #resetFilters{
 #reworkModal #reworkSave:active{
  font-weight:600!important;text-shadow:none!important;
 }
-/* Reduce the vertical whitespace surrounding the Rework Monitoring toolbar only. */
+/* Rework toolbar follows the same 28px control height and 7px record gap as FGTS. */
 body.rework-monitoring-active #monitoringPanel>.toolbar{
  padding-top:0!important;padding-bottom:0!important;
- margin-top:0!important;margin-bottom:4px!important;
- min-height:24px!important;
+ margin-top:0!important;margin-bottom:7px!important;
+ min-height:28px!important;
 }
 
 <style id="rework-item-type-and-attachment-layout-fix">
@@ -11084,8 +11084,27 @@ body.rework-monitoring-active #monitoringPanel>.toolbar{
 #reworkModal .rework-person-entry-input{flex:1 1 110px!important;width:110px!important;min-width:90px!important;max-width:100%!important;height:25px!important;min-height:25px!important;padding:2px 3px!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;font-size:10px!important}
 #reworkModal .rework-person-entry-input:focus{outline:none!important;box-shadow:none!important}
 #reworkModal .rework-assignment-list .rework-add-person{display:none!important}
-/* Match the FGTS toolbar-to-record spacing: 7px, with no relative offsets. */
-body:has(#recordFilters.rework-filterbar) #monitoringPanel>.toolbar{position:static!important;top:auto!important;margin-bottom:7px!important}
-body:has(#recordFilters.rework-filterbar) #monitoringPanel>.tablewrap{position:static!important;top:auto!important;margin-bottom:0!important}
+/* Final Rework toolbar + table alignment: same control height and 7px gap as FGTS. */
+body:has(#recordFilters.rework-filterbar) #monitoringPanel>.toolbar{
+ position:static!important;top:auto!important;transform:none!important;
+ display:flex!important;align-items:center!important;
+ min-height:28px!important;height:28px!important;
+ margin:0 0 7px!important;padding:0!important;
+}
+body:has(#recordFilters.rework-filterbar) #monitoringPanel>.toolbar #pagination,
+body:has(#recordFilters.rework-filterbar) #monitoringPanel>.toolbar #pagination button,
+body:has(#recordFilters.rework-filterbar) #monitoringPanel>.toolbar .actions,
+body:has(#recordFilters.rework-filterbar) #monitoringPanel>.toolbar .actions button{
+ height:28px!important;min-height:28px!important;max-height:28px!important;
+ box-sizing:border-box!important;align-self:center!important;
+}
+body:has(#recordFilters.rework-filterbar) #monitoringPanel>.toolbar .actions button{
+ padding:4px 9px!important;font-size:10px!important;line-height:1!important;
+ border-radius:6px!important;
+}
+body:has(#recordFilters.rework-filterbar) #monitoringPanel>.tablewrap{
+ position:static!important;top:auto!important;transform:none!important;
+ margin:0!important;
+}
 @media(max-width:600px){#reworkModal .rework-pic-entry{max-height:112px}}
 </style>
