@@ -4976,7 +4976,7 @@ function addReworkItem(data){
  const banner=document.createElement('div');banner.className='rework-item-banner';banner.innerHTML='<span class="rework-item-cube" aria-hidden="true"><svg viewBox="0 0 24 24" width="27" height="27" fill="white"><path d="M12 2 2.5 7v10L12 22l9.5-5V7L12 2Zm0 2.3 6.8 3.6-6.8 3.5-6.8-3.5L12 4.3Zm-7.5 5.1 6.5 3.4v6.5l-6.5-3.4V9.4Zm9 9.9v-6.5l6.5-3.4v6.5l-6.5 3.4Z"/></svg></span><strong class="rework-item-banner-title">Item: <span class="rework-banner-panel">—</span> <small>(<span class="rework-banner-number">—</span>)</small></strong><span class="rework-item-qty">Qty: <b>—</b></span>';card._reworkBanner=banner;card.append(banner);
  const list=document.createElement('div');list.className='rework-item-details';(data.Details&&data.Details.length?data.Details:[{}]).forEach(d=>addReworkDetail(d,list));card.append(list,button('＋ Add Rework Description','small rework-add-description',()=>addReworkDetail({},list)));el('reworkDetailsList').append(card);updateReworkItemBanner(card);renumberReworkItems();
 }
-function updateReworkItemBanner(card){if(!card)return;const get=n=>card._reworkItemFields?.querySelector('[data-item-field="'+n+'"]')?.value||'—';card.querySelector('.rework-banner-panel').textContent=get('Panel Name');card.querySelector('.rework-banner-number').textContent=get('Item no.');card.querySelector('.rework-item-qty b').textContent=get('Qty');}
+function updateReworkItemBanner(card){if(!card)return;const get=n=>card._reworkItemFields?.querySelector('[data-item-field="'+n+'"]')?.value||'—';const panel=card.querySelector('.rework-banner-panel'),number=card.querySelector('.rework-banner-number'),qty=card.querySelector('.rework-item-qty b');if(!panel||!number||!qty)return;panel.textContent=get('Panel Name');number.textContent=get('Item no.');qty.textContent=get('Qty');}
 function addReworkDetail(data,host){
  data=data||{};host=host||el('reworkDetailsList');const card=document.createElement('section');card.className='rework-form-detail';card.dataset.detailId=data['Detail ID']||'';
  const side=document.createElement('div');side.className='rework-detail-side';const number=document.createElement('span');number.className='rework-detail-number';number.textContent=String(host.querySelectorAll('.rework-form-detail').length+1);side.append(number);
@@ -10313,5 +10313,23 @@ body.transfer-monitoring-active #monitoringPanel #transferSortSelect{
   min-height:28px!important;box-sizing:border-box!important;
   padding:4px 9px!important;font-size:10px!important;line-height:1!important;
   border-radius:6px!important;
+}
+</style>
+
+
+<style id="qaqc-final-sort-and-rework-tooltip-match">
+/* FGTS sort dropdown should match the compact Transfer selector width, not stretch to 145px. */
+body.fgts-monitoring-active #monitoringPanel>.toolbar #fgtsSortSelect{
+ width:112px!important;min-width:112px!important;max-width:112px!important;
+ height:28px!important;min-height:28px!important;max-height:28px!important;
+ box-sizing:border-box!important;padding:4px 9px!important;
+ font-size:10px!important;line-height:1!important;border-radius:6px!important;
+}
+/* Rework table cells use the same compact cell inset and hover title anchor as FGTS/Transfer. */
+body.rework-monitoring-active #monitoringPanel table.rework-merged-table tbody td{
+ box-sizing:border-box!important;padding:6px 6px!important;
+}
+body.rework-monitoring-active #monitoringPanel table.rework-merged-table tbody td[title]{
+ cursor:help!important;
 }
 </style>
