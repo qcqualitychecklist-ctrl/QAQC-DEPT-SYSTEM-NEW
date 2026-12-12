@@ -11084,7 +11084,8 @@ body.rework-monitoring-active #monitoringPanel>.toolbar{
 #reworkModal .rework-person-entry-input{flex:1 1 110px!important;width:110px!important;min-width:90px!important;max-width:100%!important;height:25px!important;min-height:25px!important;padding:2px 3px!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;font-size:10px!important}
 #reworkModal .rework-person-entry-input:focus{outline:none!important;box-shadow:none!important}
 #reworkModal .rework-assignment-list .rework-add-person{display:none!important}
-body:has(#recordFilters.rework-filterbar) #monitoringPanel>.toolbar{position:relative!important;top:-6px!important;margin-bottom:-6px!important}
-body:has(#recordFilters.rework-filterbar) #monitoringPanel>.tablewrap{position:relative!important;top:4px!important;margin-bottom:4px!important}
+/* Match the FGTS toolbar-to-record spacing: 7px, with no relative offsets. */
+body:has(#recordFilters.rework-filterbar) #monitoringPanel>.toolbar{position:static!important;top:auto!important;margin-bottom:7px!important}
+body:has(#recordFilters.rework-filterbar) #monitoringPanel>.tablewrap{position:static!important;top:auto!important;margin-bottom:0!important}
 @media(max-width:600px){#reworkModal .rework-pic-entry{max-height:112px}}
 </style>
