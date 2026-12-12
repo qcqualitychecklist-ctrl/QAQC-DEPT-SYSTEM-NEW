@@ -1362,6 +1362,7 @@ function ensurePunchlistReferencesByJO_(sh){
 
 function getPunchlistRecords_(searchText){
  const ss=SpreadsheetApp.openById(DATABASE_ID),sh=ss.getSheetByName(PUNCHLIST_SHEET);
+ if(sh&&sh.getLastColumn()>0){const h=sh.getRange(1,1,1,sh.getLastColumn()).getDisplayValues()[0].map(v=>String(v||'').trim());if(!h.includes('Classification'))sh.getRange(1,sh.getLastColumn()+1).setValue('Classification').setFontWeight('bold').setBackground('#142b4a').setFontColor('#ffffff');}
  if(!sh)return {ok:true,records:[],fields:PUNCHLIST_HEADERS};
  ensurePunchlistReferencesByJO_(sh);
  if(sh.getLastRow()<2)return {ok:true,records:[],fields:PUNCHLIST_HEADERS};
@@ -1374,6 +1375,7 @@ function savePunchlist_(input){
  if(!input)throw new Error('No punchlist data received.');
  const ss=SpreadsheetApp.openById(DATABASE_ID),sh=ss.getSheetByName(PUNCHLIST_SHEET);
  if(!sh)throw new Error('Click Prepare Database first to create the Punchlist Monitoring tab.');
+ if(sh.getLastColumn()>0){const existing=sh.getRange(1,1,1,sh.getLastColumn()).getDisplayValues()[0].map(v=>String(v||'').trim());if(!existing.includes('Classification'))sh.getRange(1,sh.getLastColumn()+1).setValue('Classification').setFontWeight('bold').setBackground('#142b4a').setFontColor('#ffffff');}
  const refInfo=ensurePunchlistReferencesByJO_(sh);
  const id=String(input['Punchlist ID']||'').trim(),now=new Date(),data=sh.getDataRange().getValues(),headers=data[0].map(String);
  let rowIndex=-1;
