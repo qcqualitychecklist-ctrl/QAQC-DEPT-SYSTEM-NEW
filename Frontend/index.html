@@ -7002,18 +7002,8 @@ body:has(#recordFilters.punchlist-filterbar) #monitoringPanel #recordFilters.pun
   display:block!important;width:15px!important;height:15px!important;fill:none!important;
   stroke:currentColor!important;stroke-width:1.8!important;stroke-linecap:round!important;stroke-linejoin:round!important;
 }
-@media(max-width:900px){
-  body:has(#recordFilters.punchlist-filterbar) #monitoringPanel #recordFilters.punchlist-filterbar{
-    grid-template-columns:repeat(3,minmax(0,1fr)) 30px!important;
-  }
-  body:has(#recordFilters.punchlist-filterbar) #monitoringPanel #recordFilters.punchlist-filterbar #resetFilters{grid-column:4!important}
-}
-@media(max-width:700px){
-  body:has(#recordFilters.punchlist-filterbar) #monitoringPanel #recordFilters.punchlist-filterbar{
-    grid-template-columns:repeat(2,minmax(0,1fr)) 30px!important;
-  }
-  body:has(#recordFilters.punchlist-filterbar) #monitoringPanel #recordFilters.punchlist-filterbar #resetFilters{grid-column:3!important}
-}
+/* Keep all five Punchlist filters and the clear icon on one row at every desktop width. */
+body:has(#recordFilters.punchlist-filterbar) #monitoringPanel #recordFilters.punchlist-filterbar{grid-template-columns:repeat(5,minmax(0,1fr)) 30px!important;flex-wrap:nowrap!important}
 /* Keep only the existing Punchlist toolbar buttons; no extra controls or position overrides. */
 /* Table record presentation: match the compact navy header, centered rows and cell padding of Rework/FGTS. */
 body:has(#recordFilters.punchlist-filterbar) #monitoringPanel>.tablewrap{
