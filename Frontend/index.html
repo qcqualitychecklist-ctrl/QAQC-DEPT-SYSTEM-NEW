@@ -6880,7 +6880,20 @@ body.transfer-monitoring-active #monitoringPanel>.toolbar #saveTransferRowsBtn{
  }
 }
 </style>
-</body></html>
+<style id="rework-actions-reveal-on-scroll">
+#reworkModal .rework-entry-actions{visibility:hidden!important;opacity:0!important;pointer-events:none!important;transition:opacity .18s ease,visibility .18s ease!important;background:transparent!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;box-shadow:none!important}
+#reworkModal.rework-actions-visible .rework-entry-actions{visibility:visible!important;opacity:1!important;pointer-events:auto!important}
+#reworkModal .rework-entry-actions,#reworkModal .rework-entry-actions::before,#reworkModal .rework-entry-actions::after{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+</style><script id="rework-actions-scroll-reveal-script">
+(function(){
+ const modal=document.getElementById('reworkModal');if(!modal||modal.dataset.actionRevealBound==='1')return;
+ modal.dataset.actionRevealBound='1';let wasOpen=false;
+ function update(){const d=modal.querySelector('.rework-entry-dialog'),f=modal.querySelector('#reworkForm');const y=Math.max(d?.scrollTop||0,f?.scrollTop||0,modal.scrollTop||0);modal.classList.toggle('rework-actions-visible',y>45)}
+ modal.addEventListener('scroll',update,true);
+ const observer=new MutationObserver(()=>{const open=modal.classList.contains('open')||modal.style.display==='block'||getComputedStyle(modal).display!=='none';if(open!==wasOpen){wasOpen=open;modal.classList.remove('rework-actions-visible');update()}});
+ observer.observe(modal,{attributes:true,attributeFilter:['class','style']});
+})();
+</script></body></html>
 <style id="fgts-overview-axis-legend-bars-v1">
 /* FGTS overview only: clearer chart axes, separated side summaries, top legends and slimmer distribution bars. */
 #fgtsReportView .fgts-ov-chart-main{min-width:0;padding-right:5px}
