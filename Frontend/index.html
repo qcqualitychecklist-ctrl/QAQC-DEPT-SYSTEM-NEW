@@ -10378,15 +10378,17 @@ body:has(#recordFilters.rework-filterbar) #monitoringPanel table.rework-merged-t
 #reworkModal .rework-detail-side{display:flex!important;justify-content:center!important;align-items:flex-start!important;padding:10px 0 0!important;border-right:2px solid #3478e8!important}
 #reworkModal .rework-detail-number{display:flex!important;align-items:center!important;justify-content:center!important;width:38px!important;height:38px!important;border-radius:50%!important;background:#1265e8!important;color:#fff!important;font-size:18px!important;font-weight:850!important}
 #reworkModal .rework-detail-body{
-  display:grid!important;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr) minmax(0,1.15fr)!important;
-  grid-template-rows:auto auto!important;column-gap:16px!important;row-gap:8px!important;align-items:start!important;min-width:0!important;
+  display:grid!important;grid-template-columns:minmax(0,1.2fr) repeat(3,minmax(0,1fr))!important;
+  grid-template-rows:auto auto!important;column-gap:12px!important;row-gap:8px!important;align-items:start!important;min-width:0!important;
 }
 #reworkModal .rework-detail-row-top,#reworkModal .rework-detail-row-bottom{display:contents!important}
+/* Keep Description of Rework in its existing left-side position and height. */
 #reworkModal .rework-detail-row-top .rework-description-field{grid-column:1!important;grid-row:1 / span 2!important}
 #reworkModal .rework-detail-row-top .field:nth-child(2){grid-column:2!important;grid-row:1!important}
 #reworkModal .rework-detail-row-top .field:nth-child(3){grid-column:3!important;grid-row:1!important}
-#reworkModal .rework-detail-row-bottom .field{grid-column:2!important;grid-row:2!important}
-#reworkModal .rework-detail-row-bottom .rework-assignment-list{grid-column:3!important;grid-row:2!important;min-width:0!important}
+/* Raise Corrective Action beside Concern Section and Category Issue. */
+#reworkModal .rework-detail-row-bottom .field{grid-column:4!important;grid-row:1!important}
+#reworkModal .rework-detail-row-bottom .rework-assignment-list{grid-column:2 / 5!important;grid-row:2!important;min-width:0!important}
 #reworkModal .rework-detail-row .field{min-width:0!important;margin:0!important}
 #reworkModal .rework-detail-row .field label,#reworkModal .rework-pic-label{font-size:14px!important;font-weight:800!important;margin:0 0 5px!important;color:#10295d!important}
 #reworkModal .rework-detail-row textarea{resize:vertical!important;min-height:94px!important;height:94px!important}
@@ -10422,12 +10424,12 @@ body:has(#recordFilters.rework-filterbar) #monitoringPanel table.rework-merged-t
  #reworkModal #reworkMainFields>.field:nth-child(n){grid-column:auto!important}
  #reworkModal #reworkItemFields>.rework-item-fields{grid-template-columns:1fr 1fr!important}
  #reworkModal .rework-form-detail{grid-template-columns:38px minmax(0,1fr) 52px!important}
- #reworkModal .rework-detail-body{grid-template-columns:1fr 1fr!important;grid-template-rows:auto auto auto!important}
+ #reworkModal .rework-detail-body{grid-template-columns:repeat(2,minmax(0,1fr))!important;grid-template-rows:auto auto auto auto!important}
  #reworkModal .rework-detail-row-top .rework-description-field{grid-column:1 / -1!important;grid-row:1!important}
  #reworkModal .rework-detail-row-top .field:nth-child(2){grid-column:1!important;grid-row:2!important}
  #reworkModal .rework-detail-row-top .field:nth-child(3){grid-column:2!important;grid-row:2!important}
- #reworkModal .rework-detail-row-bottom .field{grid-column:1!important;grid-row:3!important}
- #reworkModal .rework-detail-row-bottom .rework-assignment-list{grid-column:2!important;grid-row:3!important}
+ #reworkModal .rework-detail-row-bottom .field{grid-column:1 / -1!important;grid-row:3!important}
+ #reworkModal .rework-detail-row-bottom .rework-assignment-list{grid-column:1 / -1!important;grid-row:4!important}
  #reworkModal .rework-modal-footer{align-items:stretch!important;flex-direction:column!important}
  #reworkModal .rework-entry-actions{justify-content:flex-end!important}
 }
@@ -11083,6 +11085,6 @@ body.rework-monitoring-active #monitoringPanel>.toolbar{
 #reworkModal .rework-person-entry-input:focus{outline:none!important;box-shadow:none!important}
 #reworkModal .rework-assignment-list .rework-add-person{display:none!important}
 body:has(#recordFilters.rework-filterbar) #monitoringPanel>.toolbar{position:relative!important;top:-6px!important;margin-bottom:-6px!important}
-body:has(#recordFilters.rework-filterbar) #monitoringPanel>.tablewrap{position:relative!important;top:-6px!important;margin-bottom:-6px!important}
+body:has(#recordFilters.rework-filterbar) #monitoringPanel>.tablewrap{position:relative!important;top:-1px!important;margin-bottom:-1px!important}
 @media(max-width:600px){#reworkModal .rework-pic-entry{max-height:112px}}
 </style>
