@@ -4938,22 +4938,29 @@ let reworkJOLookupSequence=0;
 let reworkJOLookupTimer=null;
 function openReworkAttachments(rec){
  const files=Array.isArray(rec&&rec.Attachments)?rec.Attachments:[],old=el('reworkAttachmentsModal');if(old)old.remove();
- const modal=document.createElement('div');modal.id='reworkAttachmentsModal';modal.className='modal open';modal.setAttribute('role','dialog');modal.setAttribute('aria-modal','true');
- const dialog=document.createElement('div');dialog.className='dialog complaint-attachments-dialog';dialog.style.maxWidth='900px';dialog.style.maxHeight='88vh';dialog.style.overflow='auto';
- const head=document.createElement('div');head.className='dialoghead complaint-attachments-head';const wrap=document.createElement('div'),h=document.createElement('h3'),sub=document.createElement('div');h.textContent='Rework Attachments';sub.className='muted';sub.textContent=String(rec['J.O']||'')+' · '+files.length+' picture(s)';wrap.append(h,sub);head.append(wrap);
- const body=document.createElement('div');body.className='complaint-attachments-body';body.style.display='grid';body.style.gap='14px';
+ const modal=document.createElement('div');modal.id='reworkAttachmentsModal';modal.className='modal open rework-attachments-modal';modal.setAttribute('role','dialog');modal.setAttribute('aria-modal','true');modal.setAttribute('aria-labelledby','reworkAttachmentsTitle');
+ const dialog=document.createElement('div');dialog.className='dialog rework-attachments-dialog';
+ const head=document.createElement('div');head.className='rework-attachments-head';
+ const titleWrap=document.createElement('div');titleWrap.className='rework-attachments-title-wrap';
+ const mark=document.createElement('span');mark.className='rework-attachments-mark';mark.textContent='▧';
+ const textWrap=document.createElement('div');const h=document.createElement('h3'),sub=document.createElement('div');h.id='reworkAttachmentsTitle';h.textContent='PICTURE ATTACHMENTS';sub.className='rework-attachments-subtitle';sub.textContent='J.O. '+String(rec['J.O']||'—')+'  ·  '+files.length+' picture(s)';textWrap.append(h,sub);titleWrap.append(mark,textWrap);
+ const closeTop=button('✕','rework-attachments-close',()=>modal.remove());closeTop.setAttribute('aria-label','Close attachments');head.append(titleWrap,closeTop);
+ const body=document.createElement('div');body.className='rework-attachments-body';
  files.forEach((file,index)=>{
-  const card=document.createElement('section');card.style.border='1px solid var(--border,#d9e0e8)';card.style.borderRadius='10px';card.style.padding='12px';
-  const row=document.createElement('div');row.style.display='flex';row.style.alignItems='center';row.style.justifyContent='space-between';row.style.gap='12px';
-  const name=document.createElement('strong');name.textContent=(index+1)+'. '+String(file.fileName||file.name||'Picture');row.append(name);
+  const card=document.createElement('section');card.className='rework-attachment-preview-card';
+  const row=document.createElement('div');row.className='rework-attachment-preview-heading';
+  const num=document.createElement('span');num.className='rework-attachment-preview-number';num.textContent=String(index+1);
+  const name=document.createElement('strong');name.className='rework-attachment-preview-name';name.textContent=String(file.fileName||file.name||'Picture '+(index+1));row.append(num,name);
   const url=file.url||(file.fileId?'https://drive.google.com/file/d/'+encodeURIComponent(file.fileId)+'/view':'');
-  if(url){const link=document.createElement('a');link.href=url;link.target='_blank';link.rel='noopener';link.textContent='Open in Drive';link.className='small';row.append(link)}
+  if(url){const link=document.createElement('a');link.href=url;link.target='_blank';link.rel='noopener';link.textContent='Open original';link.className='rework-attachment-open-link';row.append(link)}
   card.append(row);
   const mime=String(file.mimeType||'');
-  if(file.fileId&&mime.startsWith('image/')){const frame=document.createElement('iframe');frame.src='https://drive.google.com/file/d/'+encodeURIComponent(file.fileId)+'/preview';frame.title=String(file.fileName||'Picture preview');frame.style.width='100%';frame.style.height='360px';frame.style.border='0';frame.style.marginTop='10px';card.append(frame)}
+  if(file.fileId&&mime.startsWith('image/')){const preview=document.createElement('div');preview.className='rework-attachment-image-frame';const frame=document.createElement('iframe');frame.src='https://drive.google.com/file/d/'+encodeURIComponent(file.fileId)+'/preview';frame.title=String(file.fileName||'Picture preview');frame.loading='lazy';frame.allow='autoplay';preview.append(frame);card.append(preview)}
+  else{const note=document.createElement('div');note.className='rework-attachment-preview-unavailable';note.textContent='Preview unavailable. Use “Open original” to view this file.';card.append(note)}
   body.append(card);
  });
- const actions=document.createElement('div');actions.className='actions complaint-attachments-actions';actions.style.justifyContent='flex-end';const closeBtn=button('Close','small primary',()=>modal.remove());closeBtn.classList.add('modal-close-uniform');actions.append(closeBtn);
+ if(!files.length){const empty=document.createElement('div');empty.className='rework-attachments-empty';empty.textContent='No pictures attached to this Rework record.';body.append(empty)}
+ const actions=document.createElement('div');actions.className='rework-attachments-actions';const closeBtn=button('Close','small primary',()=>modal.remove());closeBtn.classList.add('modal-close-uniform');actions.append(closeBtn);
  dialog.append(head,body,actions);modal.append(dialog);modal.addEventListener('click',e=>{if(e.target===modal)modal.remove()});document.body.append(modal);
 }
 function openReworkDetails(rec){
@@ -6880,20 +6887,7 @@ body.transfer-monitoring-active #monitoringPanel>.toolbar #saveTransferRowsBtn{
  }
 }
 </style>
-<style id="rework-actions-reveal-on-scroll">
-#reworkModal .rework-entry-actions{visibility:hidden!important;opacity:0!important;pointer-events:none!important;transition:opacity .18s ease,visibility .18s ease!important;background:transparent!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;box-shadow:none!important}
-#reworkModal.rework-actions-visible .rework-entry-actions{visibility:visible!important;opacity:1!important;pointer-events:auto!important}
-#reworkModal .rework-entry-actions,#reworkModal .rework-entry-actions::before,#reworkModal .rework-entry-actions::after{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
-</style><script id="rework-actions-scroll-reveal-script">
-(function(){
- const modal=document.getElementById('reworkModal');if(!modal||modal.dataset.actionRevealBound==='1')return;
- modal.dataset.actionRevealBound='1';let wasOpen=false;
- function update(){const d=modal.querySelector('.rework-entry-dialog'),f=modal.querySelector('#reworkForm');const y=Math.max(d?.scrollTop||0,f?.scrollTop||0,modal.scrollTop||0);modal.classList.toggle('rework-actions-visible',y>45)}
- modal.addEventListener('scroll',update,true);
- const observer=new MutationObserver(()=>{const open=modal.classList.contains('open')||modal.style.display==='block'||getComputedStyle(modal).display!=='none';if(open!==wasOpen){wasOpen=open;modal.classList.remove('rework-actions-visible');update()}});
- observer.observe(modal,{attributes:true,attributeFilter:['class','style']});
-})();
-</script></body></html>
+</body></html>
 <style id="fgts-overview-axis-legend-bars-v1">
 /* FGTS overview only: clearer chart axes, separated side summaries, top legends and slimmer distribution bars. */
 #fgtsReportView .fgts-ov-chart-main{min-width:0;padding-right:5px}
@@ -10877,4 +10871,93 @@ body.rework-monitoring-active #monitoringPanel>.toolbar{
  }
 }
 </style>
+</style>
+
+<style id="rework-bottom-actions-and-attachment-viewer-polish">
+/* Keep Add/Edit Rework actions permanently anchored at the bottom of the form viewport. */
+#reworkModal .rework-entry-dialog{display:flex!important;flex-direction:column!important;overflow:hidden!important;max-height:88vh!important}
+#reworkModal .rework-entry-head{flex:0 0 auto!important}
+#reworkModal #reworkForm{display:flex!important;flex:1 1 auto!important;flex-direction:column!important;min-height:0!important;overflow-y:auto!important;overscroll-behavior:contain!important}
+#reworkModal .rework-entry-actions{
+ position:sticky!important;bottom:0!important;z-index:20!important;flex:0 0 auto!important;
+ visibility:visible!important;opacity:1!important;pointer-events:auto!important;
+ display:flex!important;justify-content:flex-end!important;align-items:center!important;
+ width:100%!important;margin:0!important;padding:11px 16px!important;
+ background:#fff!important;border-top:1px solid #dce5f0!important;
+ box-shadow:0 -4px 12px rgba(20,45,80,.06)!important;
+ backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+}
+#reworkModal .rework-entry-actions button{flex:0 0 auto!important}
+@media(max-width:700px){
+ #reworkModal .rework-entry-actions{padding:9px 12px!important;gap:8px!important}
+}
+/* Dedicated Rework attachment viewer, using the same indigo/green visual language as Add Rework. */
+#reworkAttachmentsModal{z-index:10020!important;padding:18px!important}
+#reworkAttachmentsModal .rework-attachments-dialog{
+ display:flex!important;flex-direction:column!important;width:min(940px,94vw)!important;max-width:940px!important;
+ max-height:88vh!important;min-height:0!important;overflow:hidden!important;padding:0!important;
+ border:1px solid #d9e4f2!important;border-radius:14px!important;background:#f7f9fc!important;
+ box-shadow:0 18px 55px rgba(12,35,70,.24)!important
+}
+#reworkAttachmentsModal .rework-attachments-head{
+ display:flex!important;align-items:center!important;justify-content:space-between!important;gap:14px!important;
+ flex:0 0 auto!important;padding:14px 18px!important;background:#10295d!important;color:#fff!important;
+ border-bottom:3px solid #08a83e!important
+}
+#reworkAttachmentsModal .rework-attachments-title-wrap{display:flex!important;align-items:center!important;gap:12px!important;min-width:0!important}
+#reworkAttachmentsModal .rework-attachments-mark{
+ display:grid!important;place-items:center!important;flex:0 0 38px!important;width:38px!important;height:38px!important;
+ border-radius:10px!important;background:#08a83e!important;color:#fff!important;font-size:22px!important;font-weight:800!important
+}
+#reworkAttachmentsModal .rework-attachments-head h3{margin:0 0 4px!important;color:#fff!important;font-size:16px!important;font-weight:850!important;letter-spacing:.35px!important}
+#reworkAttachmentsModal .rework-attachments-subtitle{color:#d7e5fb!important;font-size:11px!important}
+#reworkAttachmentsModal .rework-attachments-close{
+ display:inline-flex!important;align-items:center!important;justify-content:center!important;flex:0 0 30px!important;
+ width:30px!important;height:30px!important;padding:0!important;border:1px solid rgba(255,255,255,.45)!important;
+ border-radius:7px!important;background:transparent!important;color:#fff!important;font-size:16px!important
+}
+#reworkAttachmentsModal .rework-attachments-body{
+ display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;align-content:start!important;
+ gap:12px!important;min-height:0!important;overflow-y:auto!important;padding:14px!important
+}
+#reworkAttachmentsModal .rework-attachment-preview-card{
+ min-width:0!important;overflow:hidden!important;border:1px solid #dce5f0!important;border-radius:10px!important;
+ background:#fff!important;box-shadow:0 2px 7px rgba(20,45,80,.045)!important
+}
+#reworkAttachmentsModal .rework-attachment-preview-heading{
+ display:flex!important;align-items:center!important;gap:8px!important;min-height:43px!important;padding:7px 10px!important;
+ border-bottom:1px solid #e8eef6!important
+}
+#reworkAttachmentsModal .rework-attachment-preview-number{
+ display:grid!important;place-items:center!important;flex:0 0 23px!important;width:23px!important;height:23px!important;
+ border-radius:7px!important;background:#e9f2ff!important;color:#1455b8!important;font-size:11px!important;font-weight:850!important
+}
+#reworkAttachmentsModal .rework-attachment-preview-name{
+ flex:1 1 auto!important;min-width:0!important;overflow-wrap:anywhere!important;color:#10295d!important;
+ font-size:12px!important;font-weight:750!important;line-height:1.3!important
+}
+#reworkAttachmentsModal .rework-attachment-open-link{
+ flex:0 0 auto!important;color:#1264d8!important;font-size:10px!important;font-weight:750!important;text-decoration:none!important;white-space:nowrap!important
+}
+#reworkAttachmentsModal .rework-attachment-image-frame{
+ width:100%!important;aspect-ratio:4/3!important;min-height:180px!important;max-height:390px!important;
+ overflow:hidden!important;background:#edf2f8!important
+}
+#reworkAttachmentsModal .rework-attachment-image-frame iframe{display:block!important;width:100%!important;height:100%!important;min-height:220px!important;border:0!important}
+#reworkAttachmentsModal .rework-attachment-preview-unavailable,
+#reworkAttachmentsModal .rework-attachments-empty{
+ padding:28px 14px!important;text-align:center!important;color:#66758b!important;font-size:12px!important
+}
+#reworkAttachmentsModal .rework-attachments-actions{
+ display:flex!important;justify-content:flex-end!important;flex:0 0 auto!important;
+ padding:10px 16px!important;border-top:1px solid #dce5f0!important;background:#fff!important
+}
+#reworkAttachmentsModal .rework-attachments-actions button{
+ min-width:88px!important;min-height:32px!important;border-radius:7px!important;font-size:11px!important;font-weight:750!important
+}
+@media(max-width:650px){
+ #reworkAttachmentsModal{padding:8px!important}
+ #reworkAttachmentsModal .rework-attachments-dialog{width:96vw!important;max-width:96vw!important;max-height:92vh!important}
+ #reworkAttachmentsModal .rework-attachments-body{grid-template-columns:minmax(0,1fr)!important;padding:10px!important}
+}
 </style>
