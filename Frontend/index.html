@@ -4764,8 +4764,8 @@ function submitEditPunchlist(ev){
 function renderReworkTable(){
  const reworkToolbar=document.querySelector('#monitoringPanel>.toolbar');
  if(reworkToolbar){
-  reworkToolbar.querySelectorAll('[id*="sort" i],[class*="sort-control" i]').forEach(node=>node.remove());
-  [...reworkToolbar.querySelectorAll('label,select')].forEach(node=>{
+  reworkToolbar.querySelectorAll('select,[id*="sort" i],[class*="sort-control" i]').forEach(node=>node.remove());
+  [...reworkToolbar.querySelectorAll('label')].forEach(node=>{
    const marker=[node.textContent,node.id,node.className,node.getAttribute('aria-label'),node.title].join(' ');
    if(/sort/i.test(marker))node.remove();
   });
@@ -4981,7 +4981,7 @@ async function uploadReworkAttachments(files,jo,so,onProgress){
 function addReworkItem(data){
  data=data||{};const card=document.createElement('section');card.className='rework-form-item';card.dataset.itemKey=String((data.item&&data.item['Item ID'])||data.itemKey||('ITEM-'+Date.now()+'-'+Math.random().toString(36).slice(2,8)));
  const fields=document.createElement('div');fields.className='fields rework-item-fields';[['Item no.','text'],['Panel Name','text'],['Qty','number']].forEach(([name,type])=>{const f=reworkField(name,type,(data.item&&data.item[name])||'',name!=='Panel Name');f.input.dataset.itemField=name;if(name==='Panel Name'){f.input.readOnly=true;f.input.classList.add('rework-auto-field');f.input.placeholder='Automatically filled from Item No.'}if(name==='Qty')f.input.min='0';if(name==='Item no.'){f.input.addEventListener('change',()=>applyReworkItemLookup(card,true));f.input.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();applyReworkItemLookup(card,true)}})}fields.append(f.box)});card._reworkItemFields=fields;card._reworkJoItems=reworkCurrentJOItems.slice();el('reworkItemFields').append(fields);applyReworkItemLookup(card,false);
- const banner=document.createElement('div');banner.className='rework-item-banner';banner.innerHTML='<span class="rework-item-cube" aria-hidden="true"><svg viewBox="0 0 24 24" width="27" height="27" fill="white"><path d="M12 2 2.5 7v10L12 22l9.5-5V7L12 2Zm0 2.3 6.8 3.6-6.8 3.5-6.8-3.5L12 4.3Zm-7.5 5.1 6.5 3.4v6.5l-6.5-3.4V9.4Zm9 9.9v-6.5l6.5-3.4v6.5l-6.5 3.4Z"/></svg></span><strong class="rework-item-banner-title">Item: <span class="rework-banner-panel">—</span> <small>(<span class="rework-banner-number">—</span>)</small></strong><span class="rework-item-qty">Qty: <b>—</b></span>';card._reworkBanner=banner;card.append(banner);
+ const banner=document.createElement('div');banner.className='rework-item-banner';banner.innerHTML='<span class="rework-item-cube" aria-hidden="true"><svg viewBox="0 0 24 24" width="27" height="27" fill="white"><path d="M12 2 2.5 7v10L12 22l9.5-5V7L12 2Zm0 2.3 6.8 3.6-6.8 3.5-6.8-3.5L12 4.3Zm-7.5 5.1 6.5 3.4v6.5l-6.5-3.4V9.4Zm9 9.9v-6.5l6.5-3.4v6.5l-6.5 3.4Z"/></svg></span><strong class="rework-item-banner-title"><span class="rework-banner-prefix">Item:</span><span class="rework-banner-panel">—</span><small>(<span class="rework-banner-number">—</span>)</small></strong><span class="rework-item-qty">Qty: <b>—</b></span>';card._reworkBanner=banner;card.append(banner);
  const list=document.createElement('div');list.className='rework-item-details';(data.Details&&data.Details.length?data.Details:[{}]).forEach(d=>addReworkDetail(d,list));const addDescriptionWrap=document.createElement('div');addDescriptionWrap.className='rework-add-description-wrap';addDescriptionWrap.append(button('＋ Add Rework Description','small rework-add-description',()=>addReworkDetail({},list)));card.append(list,addDescriptionWrap);el('reworkDetailsList').append(card);updateReworkItemBanner(card);renumberReworkItems();
 }
 function updateReworkItemBanner(card){if(!card)return;const get=n=>card._reworkItemFields?.querySelector('[data-item-field="'+n+'"]')?.value||'—';const panel=card.querySelector('.rework-banner-panel'),number=card.querySelector('.rework-banner-number'),qty=card.querySelector('.rework-item-qty b');if(!panel||!number||!qty)return;panel.textContent=get('Panel Name');panel.setAttribute('title',get('Panel Name'));panel.setAttribute('aria-label',get('Panel Name'));number.textContent=get('Item no.');qty.textContent=get('Qty');}
@@ -10609,7 +10609,7 @@ body.fgts-monitoring-active #monitoringPanel>.toolbar #fgtsSortControl select{
   node.classList.add('is-visible');
   const b=node.getBoundingClientRect();
   let x=Math.max(pad,Math.min(window.innerWidth-pad-b.width,r.left+r.width/2-b.width/2));
-  const gap=anchor.closest('table.rework-merged-table')?2:7;
+  const gap=anchor.closest('table.rework-merged-table')?0:7;
   let y=r.bottom+gap;
   if(y+b.height>window.innerHeight-pad)y=r.top-b.height-gap;
   if(y<pad)y=Math.max(pad,Math.min(window.innerHeight-pad-b.height,r.bottom+gap));
