@@ -4762,6 +4762,14 @@ function submitEditPunchlist(ev){
  callServer('saveRecord',['Punchlist Monitoring',data],r=>{btn.disabled=false;if(!r||r.ok===false){showStatus(false,'Edit failed',r&&r.message||'Unable to update punchlist.');return}closeModal('punchlistEditModal');delete recordCache['Punchlist Monitoring::'];showStatus(true,'Punchlist updated',r.message||'Punchlist updated.');refreshCurrentModuleQuietly('Punchlist Monitoring')},err=>{btn.disabled=false;showStatus(false,'Edit failed',err&&err.message||String(err))});
 }
 function renderReworkTable(){
+ const reworkToolbar=document.querySelector('#monitoringPanel>.toolbar');
+ if(reworkToolbar){
+  reworkToolbar.querySelectorAll('[id*="sort" i],[class*="sort-control" i]').forEach(node=>node.remove());
+  [...reworkToolbar.querySelectorAll('label,select')].forEach(node=>{
+   const marker=[node.textContent,node.id,node.className,node.getAttribute('aria-label'),node.title].join(' ');
+   if(/sort/i.test(marker))node.remove();
+  });
+ }
  el('recordFilters')?.classList.add('rework-filterbar');el('dashboardCards')?.classList.remove('punchlist-dashboard','ncr-dashboard','complaint-dashboard','pdi-dashboard');el('dashboardCards')?.classList.add('rework-dashboard');
  const fromLabel=el('monthFrom')?.parentElement?.querySelector('label'),toLabel=el('monthTo')?.parentElement?.querySelector('label');
  if(fromLabel)fromLabel.textContent='Month From (Date Issue)';if(toLabel)toLabel.textContent='Month To (Date Issue)';
@@ -10601,9 +10609,10 @@ body.fgts-monitoring-active #monitoringPanel>.toolbar #fgtsSortControl select{
   node.classList.add('is-visible');
   const b=node.getBoundingClientRect();
   let x=Math.max(pad,Math.min(window.innerWidth-pad-b.width,r.left+r.width/2-b.width/2));
-  let y=r.bottom+7;
-  if(y+b.height>window.innerHeight-pad)y=r.top-b.height-7;
-  if(y<pad)y=Math.max(pad,Math.min(window.innerHeight-pad-b.height,r.bottom+7));
+  const gap=anchor.closest('table.rework-merged-table')?2:7;
+  let y=r.bottom+gap;
+  if(y+b.height>window.innerHeight-pad)y=r.top-b.height-gap;
+  if(y<pad)y=Math.max(pad,Math.min(window.innerHeight-pad-b.height,r.bottom+gap));
   node.style.left=Math.round(x)+'px';node.style.top=Math.round(y)+'px';
  }
  document.addEventListener('pointerover',function(e){
