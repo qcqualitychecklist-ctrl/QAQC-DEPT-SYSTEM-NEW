@@ -11619,3 +11619,34 @@ body:has(#recordFilters.punchlist-filterbar) #dashboardCards.punchlist-dashboard
   line-height:1.1!important;
 }
 </style>
+
+<style id="dashboard-sizing-final-selector-safe-20261212">
+/* Final shared dashboard sizing. Target the dashboard IDs directly so
+   page-body state classes cannot prevent the rules from applying. */
+#dashboardCards.transfer-dashboard,
+#dashboardCards.jo-dashboard,
+#dashboardCards.fgts-dashboard,
+#dashboardCards.rework-dashboard,
+#dashboardCards.punchlist-dashboard{
+  grid-auto-rows:78px!important;
+  align-items:stretch!important;
+}
+#dashboardCards.transfer-dashboard>.dash-card,
+#dashboardCards.jo-dashboard>.dash-card,
+#dashboardCards.fgts-dashboard>.dash-card,
+#dashboardCards.rework-dashboard>.dash-card,
+#dashboardCards.punchlist-dashboard>.dash-card{
+  box-sizing:border-box!important;
+  height:78px!important;
+  min-height:78px!important;
+  max-height:78px!important;
+}
+#dashboardCards.transfer-dashboard .dash-value,
+#dashboardCards.jo-dashboard .dash-value,
+#dashboardCards.fgts-dashboard .dash-value,
+#dashboardCards.rework-dashboard .dash-value,
+#dashboardCards.punchlist-dashboard .dash-value{
+  font-size:29px!important;
+  line-height:1.1!important;
+}
+</style>
