@@ -4371,76 +4371,7 @@ function openPdiDecisionModal(rec){
   if(decision==='Rescheduled'){updated['Date of PDI']=date.value;updated.Time=time.value;}
   const logo=document.querySelector('.system-topbar-logo');
   const requestHtml='<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Pre-Delivery Inspection Request</title>'+pdiRequestPrintStyles()+'</head><body>'+buildPdiRequestMarkup(updated,logo?logo.src:'',decision)+'
-<style id="qaqc-20261212-punchlist-dashboard-and-clear-icon-normalization">
-/* Punchlist only: six cards, same 6-column / 54px geometry as J.O Register. */
-body:has(#recordFilters.punchlist-filterbar) #dashboardCards.punchlist-dashboard{
-  display:grid!important;
-  grid-template-columns:repeat(6,minmax(0,1fr))!important;
-  grid-auto-rows:54px!important;
-  grid-auto-flow:row!important;
-  gap:6px!important;
-  align-items:stretch!important;
-  align-content:start!important;
-  width:100%!important;
-  min-width:0!important;
-  overflow:visible!important;
-  margin:0 0 9px!important;
-  padding:0!important;
-}
-body:has(#recordFilters.punchlist-filterbar) #dashboardCards.punchlist-dashboard>.dash-card{
-  width:100%!important;
-  min-width:0!important;
-  min-height:54px!important;
-  height:54px!important;
-  max-height:54px!important;
-  box-sizing:border-box!important;
-  padding:8px 9px!important;
-  border-radius:8px!important;
-  display:flex!important;
-  flex-direction:row!important;
-  align-items:center!important;
-  justify-content:space-between!important;
-  gap:6px!important;
-  overflow:hidden!important;
-}
-body:has(#recordFilters.punchlist-filterbar) #dashboardCards.punchlist-dashboard .dash-card-info{
-  display:flex!important;flex:1 1 auto!important;flex-direction:column!important;
-  align-items:flex-start!important;justify-content:center!important;min-width:0!important;
-}
-body:has(#recordFilters.punchlist-filterbar) #dashboardCards.punchlist-dashboard .dash-label{
-  display:block!important;min-width:0!important;max-width:100%!important;
-  overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important;
-  font-size:9px!important;line-height:1.2!important;
-}
-body:has(#recordFilters.punchlist-filterbar) #dashboardCards.punchlist-dashboard .dash-value{
-  display:block!important;min-width:0!important;overflow:hidden!important;
-  text-overflow:ellipsis!important;white-space:nowrap!important;
-  font-size:18px!important;line-height:1.15!important;margin-top:4px!important;
-}
-body:has(#recordFilters.punchlist-filterbar) #dashboardCards.punchlist-dashboard .dash-icon{
-  display:grid!important;place-items:center!important;flex:0 0 24px!important;
-  width:24px!important;height:24px!important;margin:0!important;
-}
-body:has(#recordFilters.punchlist-filterbar) #dashboardCards.punchlist-dashboard .dash-icon svg{
-  display:block!important;width:20px!important;height:20px!important;
-}
-@media(max-width:1100px){
-  body:has(#recordFilters.punchlist-filterbar) #dashboardCards.punchlist-dashboard{grid-template-columns:repeat(3,minmax(0,1fr))!important}
-}
-@media(max-width:600px){
-  body:has(#recordFilters.punchlist-filterbar) #dashboardCards.punchlist-dashboard{grid-template-columns:repeat(2,minmax(0,1fr))!important}
-}
-/* One fixed drawing size for the Clear Filter funnel on every monitoring page. */
-body:has(#monitoringPanel) #monitoringPanel #recordFilters #resetFilters svg{
-  display:block!important;visibility:visible!important;opacity:1!important;
-  width:15px!important;height:15px!important;
-  min-width:15px!important;min-height:15px!important;
-  max-width:15px!important;max-height:15px!important;
-  flex:0 0 15px!important;box-sizing:border-box!important;
-  fill:none!important;stroke:currentColor!important;stroke-width:1.8!important;
-  stroke-linecap:round!important;stroke-linejoin:round!important;
-}
-</style>
+
 
 </body></html>';
   const payload={status:decision,qcInCharge:qc.value.trim(),reason:reason.value.trim(),newDate:date.value,newTime:time.value};
@@ -7180,6 +7111,76 @@ body:has(#recordFilters.punchlist-filterbar) #monitoringPanel .tablewrap table.p
 }
 </style>
 
+<style id="qaqc-20261212-punchlist-dashboard-and-clear-icon-normalization">
+/* Punchlist only: six cards, same 6-column / 54px geometry as J.O Register. */
+body:has(#recordFilters.punchlist-filterbar) #dashboardCards.punchlist-dashboard{
+  display:grid!important;
+  grid-template-columns:repeat(6,minmax(0,1fr))!important;
+  grid-auto-rows:54px!important;
+  grid-auto-flow:row!important;
+  gap:6px!important;
+  align-items:stretch!important;
+  align-content:start!important;
+  width:100%!important;
+  min-width:0!important;
+  overflow:visible!important;
+  margin:0 0 9px!important;
+  padding:0!important;
+}
+body:has(#recordFilters.punchlist-filterbar) #dashboardCards.punchlist-dashboard>.dash-card{
+  width:100%!important;
+  min-width:0!important;
+  min-height:54px!important;
+  height:54px!important;
+  max-height:54px!important;
+  box-sizing:border-box!important;
+  padding:8px 9px!important;
+  border-radius:8px!important;
+  display:flex!important;
+  flex-direction:row!important;
+  align-items:center!important;
+  justify-content:space-between!important;
+  gap:6px!important;
+  overflow:hidden!important;
+}
+body:has(#recordFilters.punchlist-filterbar) #dashboardCards.punchlist-dashboard .dash-card-info{
+  display:flex!important;flex:1 1 auto!important;flex-direction:column!important;
+  align-items:flex-start!important;justify-content:center!important;min-width:0!important;
+}
+body:has(#recordFilters.punchlist-filterbar) #dashboardCards.punchlist-dashboard .dash-label{
+  display:block!important;min-width:0!important;max-width:100%!important;
+  overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important;
+  font-size:9px!important;line-height:1.2!important;
+}
+body:has(#recordFilters.punchlist-filterbar) #dashboardCards.punchlist-dashboard .dash-value{
+  display:block!important;min-width:0!important;overflow:hidden!important;
+  text-overflow:ellipsis!important;white-space:nowrap!important;
+  font-size:18px!important;line-height:1.15!important;margin-top:4px!important;
+}
+body:has(#recordFilters.punchlist-filterbar) #dashboardCards.punchlist-dashboard .dash-icon{
+  display:grid!important;place-items:center!important;flex:0 0 24px!important;
+  width:24px!important;height:24px!important;margin:0!important;
+}
+body:has(#recordFilters.punchlist-filterbar) #dashboardCards.punchlist-dashboard .dash-icon svg{
+  display:block!important;width:20px!important;height:20px!important;
+}
+@media(max-width:1100px){
+  body:has(#recordFilters.punchlist-filterbar) #dashboardCards.punchlist-dashboard{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+}
+@media(max-width:600px){
+  body:has(#recordFilters.punchlist-filterbar) #dashboardCards.punchlist-dashboard{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+}
+/* One fixed drawing size for the Clear Filter funnel on every monitoring page. */
+body:has(#monitoringPanel) #monitoringPanel #recordFilters #resetFilters svg{
+  display:block!important;visibility:visible!important;opacity:1!important;
+  width:15px!important;height:15px!important;
+  min-width:15px!important;min-height:15px!important;
+  max-width:15px!important;max-height:15px!important;
+  flex:0 0 15px!important;box-sizing:border-box!important;
+  fill:none!important;stroke:currentColor!important;stroke-width:1.8!important;
+  stroke-linecap:round!important;stroke-linejoin:round!important;
+}
+</style>
 </body></html>
 <style id="fgts-overview-axis-legend-bars-v1">
 /* FGTS overview only: clearer chart axes, separated side summaries, top legends and slimmer distribution bars. */
