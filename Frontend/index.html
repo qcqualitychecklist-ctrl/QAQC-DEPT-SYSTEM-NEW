@@ -11865,3 +11865,32 @@ body:has(#recordFilters.punchlist-filterbar) #dashboardCards.punchlist-dashboard
 </style>
 
 
+
+
+<style id="punchlist-icon-color-and-title-position-20261212">
+/* Punchlist dashboard icons must use the same distinct color as their numbers. */
+#dashboardCards.punchlist-dashboard>.punchlist-total .dash-value,
+#dashboardCards.punchlist-dashboard>.punchlist-total .dash-icon{color:#2563eb!important}
+#dashboardCards.punchlist-dashboard>.punchlist-qty .dash-value,
+#dashboardCards.punchlist-dashboard>.punchlist-qty .dash-icon{color:#7c3aed!important}
+#dashboardCards.punchlist-dashboard>.punchlist-delayed .dash-value,
+#dashboardCards.punchlist-dashboard>.punchlist-delayed .dash-icon{color:#dc2626!important}
+#dashboardCards.punchlist-dashboard>.punchlist-ontime .dash-value,
+#dashboardCards.punchlist-dashboard>.punchlist-ontime .dash-icon{color:#16a34a!important}
+#dashboardCards.punchlist-dashboard>.punchlist-plant .dash-value,
+#dashboardCards.punchlist-dashboard>.punchlist-plant .dash-icon{color:#0891b2!important}
+#dashboardCards.punchlist-dashboard>.punchlist-client .dash-value,
+#dashboardCards.punchlist-dashboard>.punchlist-client .dash-icon{color:#d97706!important}
+#dashboardCards.punchlist-dashboard .dash-icon svg,
+#dashboardCards.punchlist-dashboard .dash-icon svg *{
+  color:inherit!important;stroke:currentColor!important;fill:none!important;
+}
+/* Lower the Punchlist title/subtitle group slightly without changing their 4px gap. */
+body:has(#recordFilters.punchlist-filterbar) main>.intro>div:first-child{
+  transform:translateY(2px)!important;
+}
+body:has(#recordFilters.punchlist-filterbar) main>.intro h2,
+body:has(#recordFilters.punchlist-filterbar) main>.intro #pageHeading{
+  margin-bottom:4px!important;
+}
+</style>
