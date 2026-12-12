@@ -4287,70 +4287,7 @@ function openPdiDecisionModal(rec){
   if(decision==='Rescheduled'){updated['Date of PDI']=date.value;updated.Time=time.value;}
   const logo=document.querySelector('.system-topbar-logo');
   const requestHtml='<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Pre-Delivery Inspection Request</title>'+pdiRequestPrintStyles()+'</head><body>'+buildPdiRequestMarkup(updated,logo?logo.src:'',decision)+'\n
-<style id="transfer-rework-requested-toolbar-polish">
-/* Transfer Monitoring only: darker Sort label and shorter Add Row / Save All controls. */
-body.transfer-monitoring-active #monitoringPanel>.toolbar #transferSortControl{
-  color:#111827!important;font-weight:800!important;
-}
-body.transfer-monitoring-active #monitoringPanel>.toolbar #transferSortControl select{
-  font-weight:800!important;
-}
-body.transfer-monitoring-active #monitoringPanel>.toolbar #addTransferRowBtn,
-body.transfer-monitoring-active #monitoringPanel>.toolbar #saveTransferRowsBtn{
-  height:26px!important;min-height:26px!important;max-height:26px!important;
-  padding:4px 7px!important;font-size:9px!important;line-height:1!important;
-  border-radius:5px!important;gap:5px!important;
-}
-body.transfer-monitoring-active #monitoringPanel>.toolbar #saveTransferRowsBtn{
-  display:inline-flex!important;align-items:center!important;justify-content:center!important;
-}
-body.transfer-monitoring-active #monitoringPanel>.toolbar #saveTransferRowsBtn svg{
-  display:block!important;flex:0 0 13px!important;width:13px!important;height:13px!important;
-}
 
-/* Match the J.O Register Clear Filters button dimensions (38 x 38px). */
-body.transfer-monitoring-active #monitoringPanel #recordFilters #resetFilters{
-  width:38px!important;min-width:38px!important;max-width:38px!important;flex:0 0 38px!important;
-  height:38px!important;min-height:38px!important;max-height:38px!important;
-  padding:7px 12px!important;align-self:end!important;border-radius:7px!important;
-}
-body.transfer-monitoring-active #monitoringPanel #recordFilters #resetFilters svg{
-  width:15px!important;height:15px!important;
-}
-</style>
-
-<style id="rework-requested-number-button-tooltip-polish">
-/* Keep the section and per-description number markers truly circular in Add and Edit. */
-#reworkModal .rework-step-number{
-  display:inline-flex!important;flex:0 0 25px!important;
-  width:25px!important;min-width:25px!important;max-width:25px!important;
-  height:25px!important;min-height:25px!important;max-height:25px!important;
-  aspect-ratio:1/1!important;box-sizing:border-box!important;border-radius:50%!important;
-  padding:0!important;line-height:1!important;
-}
-#reworkModal .rework-detail-number{
-  display:inline-flex!important;flex:0 0 32px!important;
-  width:32px!important;min-width:32px!important;max-width:32px!important;
-  height:32px!important;min-height:32px!important;max-height:32px!important;
-  aspect-ratio:1/1!important;box-sizing:border-box!important;border-radius:50%!important;
-  padding:0!important;line-height:1!important;
-}
-/* Rework's Add button uses the same blue as Transfer Monitoring's Add Row. */
-body.rework-monitoring-active #monitoringPanel>.toolbar #addReworkBtn{
-  background:#3978d4!important;border-color:#3978d4!important;color:#fff!important;
-}
-body.rework-monitoring-active #monitoringPanel>.toolbar #addReworkBtn:hover{
-  background:#2868c5!important;border-color:#2868c5!important;
-}
-/* Rework tooltip is handled by the same shared anchor-and-placement behavior as FGTS. */
-#monitoringPanel table.rework-merged-table td[title],
-#monitoringPanel table.rework-merged-table td [title]{cursor:help!important}
-body.rework-monitoring-active #monitoringPanel>.toolbar #reworkSortControl,
-body.rework-monitoring-active #monitoringPanel>.toolbar #reworkSortSelect,
-body.rework-monitoring-active #monitoringPanel>.toolbar .rework-sort-control{
-  display:none!important;
-}
-</style>
 
 </body></html>';
   const payload={status:decision,qcInCharge:qc.value.trim(),reason:reason.value.trim(),newDate:date.value,newTime:time.value};
@@ -6771,6 +6708,70 @@ body:has(#recordFilters.rework-filterbar) #monitoringPanel #recordFilters.rework
 #reworkModal .rework-assignment-list{padding:12px;margin-top:14px;border:1px dashed #c8d8eb;border-radius:10px;background:#f8fbff}
 #reworkModal .rework-assignment-hint{font-size:10px;color:#64748b;margin:4px 0 10px}
 @media(max-width:700px){#reworkModal .rework-assignment-row input.rework-person-chip-input{width:120px;max-width:48vw}}
+</style>
+<style id="transfer-rework-requested-toolbar-polish">
+/* Transfer Monitoring only: darker Sort label and shorter Add Row / Save All controls. */
+body.transfer-monitoring-active #monitoringPanel>.toolbar #transferSortControl{
+  color:#111827!important;font-weight:800!important;
+}
+body.transfer-monitoring-active #monitoringPanel>.toolbar #transferSortControl select{
+  font-weight:800!important;
+}
+body.transfer-monitoring-active #monitoringPanel>.toolbar #addTransferRowBtn,
+body.transfer-monitoring-active #monitoringPanel>.toolbar #saveTransferRowsBtn{
+  height:26px!important;min-height:26px!important;max-height:26px!important;
+  padding:4px 7px!important;font-size:9px!important;line-height:1!important;
+  border-radius:5px!important;gap:5px!important;
+}
+body.transfer-monitoring-active #monitoringPanel>.toolbar #saveTransferRowsBtn{
+  display:inline-flex!important;align-items:center!important;justify-content:center!important;
+}
+body.transfer-monitoring-active #monitoringPanel>.toolbar #saveTransferRowsBtn svg{
+  display:block!important;flex:0 0 13px!important;width:13px!important;height:13px!important;
+}
+
+/* Match the J.O Register Clear Filters button dimensions (38 x 38px). */
+body.transfer-monitoring-active #monitoringPanel #recordFilters #resetFilters{
+  width:38px!important;min-width:38px!important;max-width:38px!important;flex:0 0 38px!important;
+  height:38px!important;min-height:38px!important;max-height:38px!important;
+  padding:7px 12px!important;align-self:end!important;border-radius:7px!important;
+}
+body.transfer-monitoring-active #monitoringPanel #recordFilters #resetFilters svg{
+  width:15px!important;height:15px!important;
+}
+</style>
+
+<style id="rework-requested-number-button-tooltip-polish">
+/* Keep the section and per-description number markers truly circular in Add and Edit. */
+#reworkModal .rework-step-number{
+  display:inline-flex!important;flex:0 0 25px!important;
+  width:25px!important;min-width:25px!important;max-width:25px!important;
+  height:25px!important;min-height:25px!important;max-height:25px!important;
+  aspect-ratio:1/1!important;box-sizing:border-box!important;border-radius:50%!important;
+  padding:0!important;line-height:1!important;
+}
+#reworkModal .rework-detail-number{
+  display:inline-flex!important;flex:0 0 32px!important;
+  width:32px!important;min-width:32px!important;max-width:32px!important;
+  height:32px!important;min-height:32px!important;max-height:32px!important;
+  aspect-ratio:1/1!important;box-sizing:border-box!important;border-radius:50%!important;
+  padding:0!important;line-height:1!important;
+}
+/* Rework's Add button uses the same blue as Transfer Monitoring's Add Row. */
+body.rework-monitoring-active #monitoringPanel>.toolbar #addReworkBtn{
+  background:#3978d4!important;border-color:#3978d4!important;color:#fff!important;
+}
+body.rework-monitoring-active #monitoringPanel>.toolbar #addReworkBtn:hover{
+  background:#2868c5!important;border-color:#2868c5!important;
+}
+/* Rework tooltip is handled by the same shared anchor-and-placement behavior as FGTS. */
+#monitoringPanel table.rework-merged-table td[title],
+#monitoringPanel table.rework-merged-table td [title]{cursor:help!important}
+body.rework-monitoring-active #monitoringPanel>.toolbar #reworkSortControl,
+body.rework-monitoring-active #monitoringPanel>.toolbar #reworkSortSelect,
+body.rework-monitoring-active #monitoringPanel>.toolbar .rework-sort-control{
+  display:none!important;
+}
 </style>
 </body></html>
 <style id="fgts-overview-axis-legend-bars-v1">
