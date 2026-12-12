@@ -11653,13 +11653,13 @@ body:has(#recordFilters.punchlist-filterbar) #dashboardCards.punchlist-dashboard
 
 
 <style id="requested-monitoring-adjustments-20261212">
-/* Punchlist only: lift dashboard slightly and match the other monitoring card typography. */
+/* Punchlist only: lift dashboard slightly and match J.O Register card typography. */
 body:has(#recordFilters.punchlist-filterbar) #dashboardCards.punchlist-dashboard{
   transform:translateY(-4px)!important;
   margin-bottom:16px!important;
 }
 body:has(#recordFilters.punchlist-filterbar) #dashboardCards.punchlist-dashboard .dash-label{
-  font-size:13px!important;
+  font-size:11px!important;
   line-height:1.15!important;
 }
 /* Give each Punchlist metric its own number and icon color. */
@@ -11675,20 +11675,20 @@ body:has(#recordFilters.punchlist-filterbar) #dashboardCards.punchlist-dashboard
 #dashboardCards.punchlist-dashboard>.punchlist-plant .dash-icon{color:#0891b2!important}
 #dashboardCards.punchlist-dashboard>.punchlist-client .dash-value,
 #dashboardCards.punchlist-dashboard>.punchlist-client .dash-icon{color:#d97706!important}
-/* Punchlist module title matches J.O Register's 25px heading. */
+/* Match Punchlist page title to the 27px J.O Register monitoring title. */
 body:has(#recordFilters.punchlist-filterbar) main>.intro h2,
 body:has(#recordFilters.punchlist-filterbar) main>.intro #pageHeading{
-  font-size:25px!important;line-height:1.15!important;
+  font-size:27px!important;line-height:1.15!important;
 }
-/* Previous / Next: exact J.O Register pagination button geometry on these modules. */
+/* Transfer, FGTS and Rework pagination: copy J.O Register button geometry exactly. */
 body.transfer-monitoring-active #monitoringPanel>.toolbar #pagination button,
 body.fgts-monitoring-active #monitoringPanel>.toolbar #pagination button,
 body:has(#recordFilters.rework-filterbar) #monitoringPanel>.toolbar #pagination button{
   display:inline-flex!important;align-items:center!important;justify-content:center!important;
   box-sizing:border-box!important;width:auto!important;min-width:0!important;
   height:30px!important;min-height:30px!important;max-height:30px!important;
-  padding:5px 9px!important;font-size:10px!important;line-height:1.1!important;
-  border:1px solid var(--line)!important;border-radius:6px!important;
+  padding:5px 9px!important;font-size:10px!important;line-height:normal!important;
+  font-weight:400!important;border:1px solid var(--line)!important;border-radius:6px!important;
   white-space:nowrap!important;
 }
 body.transfer-monitoring-active #monitoringPanel>.toolbar #pagination .pagination-label,
