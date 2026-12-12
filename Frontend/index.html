@@ -3708,7 +3708,7 @@ function renderPagination(filteredCount){
  const host=el('pagination');if(!host)return;host.innerHTML='';
  const pages=Math.max(1,Math.ceil(filteredCount/PAGE_SIZE));
  const transferToolbar=currentPage==='Transfer Monitoring';
- const prev=button(transferToolbar?'‹ Prev':'‹  Previous','',()=>{if(tablePage>1){tablePage--;renderTable()}});
+ const prev=button('‹  Previous','',()=>{if(tablePage>1){tablePage--;renderTable()}});
  prev.setAttribute('aria-label','Previous page');prev.disabled=tablePage<=1;host.appendChild(prev);
  const label=document.createElement('span');label.className='pagination-label';
  label.textContent=recordsLoadedFully?'Page '+tablePage+' of '+pages:(records.length?'Loading pages…':'Loading records…');
@@ -11648,5 +11648,52 @@ body:has(#recordFilters.punchlist-filterbar) #dashboardCards.punchlist-dashboard
 #dashboardCards.punchlist-dashboard .dash-value{
   font-size:29px!important;
   line-height:1.1!important;
+}
+</style>
+
+
+<style id="requested-monitoring-adjustments-20261212">
+/* Punchlist only: lift dashboard slightly and match the other monitoring card typography. */
+body:has(#recordFilters.punchlist-filterbar) #dashboardCards.punchlist-dashboard{
+  transform:translateY(-4px)!important;
+  margin-bottom:16px!important;
+}
+body:has(#recordFilters.punchlist-filterbar) #dashboardCards.punchlist-dashboard .dash-label{
+  font-size:13px!important;
+  line-height:1.15!important;
+}
+/* Give each Punchlist metric its own number and icon color. */
+#dashboardCards.punchlist-dashboard>.punchlist-total .dash-value,
+#dashboardCards.punchlist-dashboard>.punchlist-total .dash-icon{color:#2563eb!important}
+#dashboardCards.punchlist-dashboard>.punchlist-qty .dash-value,
+#dashboardCards.punchlist-dashboard>.punchlist-qty .dash-icon{color:#7c3aed!important}
+#dashboardCards.punchlist-dashboard>.punchlist-delayed .dash-value,
+#dashboardCards.punchlist-dashboard>.punchlist-delayed .dash-icon{color:#dc2626!important}
+#dashboardCards.punchlist-dashboard>.punchlist-ontime .dash-value,
+#dashboardCards.punchlist-dashboard>.punchlist-ontime .dash-icon{color:#16a34a!important}
+#dashboardCards.punchlist-dashboard>.punchlist-plant .dash-value,
+#dashboardCards.punchlist-dashboard>.punchlist-plant .dash-icon{color:#0891b2!important}
+#dashboardCards.punchlist-dashboard>.punchlist-client .dash-value,
+#dashboardCards.punchlist-dashboard>.punchlist-client .dash-icon{color:#d97706!important}
+/* Punchlist module title matches J.O Register's 25px heading. */
+body:has(#recordFilters.punchlist-filterbar) main>.intro h2,
+body:has(#recordFilters.punchlist-filterbar) main>.intro #pageHeading{
+  font-size:25px!important;line-height:1.15!important;
+}
+/* Previous / Next: exact J.O Register pagination button geometry on these modules. */
+body.transfer-monitoring-active #monitoringPanel>.toolbar #pagination button,
+body.fgts-monitoring-active #monitoringPanel>.toolbar #pagination button,
+body:has(#recordFilters.rework-filterbar) #monitoringPanel>.toolbar #pagination button{
+  display:inline-flex!important;align-items:center!important;justify-content:center!important;
+  box-sizing:border-box!important;width:auto!important;min-width:0!important;
+  height:30px!important;min-height:30px!important;max-height:30px!important;
+  padding:5px 9px!important;font-size:10px!important;line-height:1.1!important;
+  border:1px solid var(--line)!important;border-radius:6px!important;
+  white-space:nowrap!important;
+}
+body.transfer-monitoring-active #monitoringPanel>.toolbar #pagination .pagination-label,
+body.fgts-monitoring-active #monitoringPanel>.toolbar #pagination .pagination-label,
+body:has(#recordFilters.rework-filterbar) #monitoringPanel>.toolbar #pagination .pagination-label{
+  font-size:10px!important;line-height:1.1!important;
 }
 </style>
