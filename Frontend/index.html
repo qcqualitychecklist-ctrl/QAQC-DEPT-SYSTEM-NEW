@@ -11864,35 +11864,4 @@ body:has(#recordFilters.punchlist-filterbar) #dashboardCards.punchlist-dashboard
 }
 </style>
 
-<style id="exact-jo-pagination-and-punchlist-final-alignment-20261212">
-/* Match Previous/Next buttons to J.O Register exactly: natural text width, same padding and height. */
-body.transfer-monitoring-active #monitoringPanel>.toolbar #pagination button,
-body.fgts-monitoring-active #monitoringPanel>.toolbar #pagination button,
-body:has(#recordFilters.rework-filterbar) #monitoringPanel>.toolbar #pagination button{
-  display:inline-flex!important;align-items:center!important;justify-content:center!important;
-  box-sizing:border-box!important;
-  width:auto!important;min-width:0!important;max-width:none!important;
-  height:30px!important;min-height:30px!important;max-height:30px!important;
-  padding:5px 9px!important;font-size:10px!important;font-weight:400!important;
-  line-height:normal!important;border-radius:6px!important;white-space:nowrap!important;
-}
-/* Punchlist dashboard sits slightly lower to align with Rework when switching tabs. */
-body:has(#recordFilters.punchlist-filterbar) #dashboardCards.punchlist-dashboard{
-  transform:translateY(3px)!important;transition:none!important;animation:none!important;
-}
-/* Each Punchlist card icon follows the exact color assigned to its number. */
-#dashboardCards.punchlist-dashboard>.punchlist-total .dash-icon,
-#dashboardCards.punchlist-dashboard>.punchlist-total .dash-icon *,
-#dashboardCards.punchlist-dashboard>.punchlist-qty .dash-icon,
-#dashboardCards.punchlist-dashboard>.punchlist-qty .dash-icon *,
-#dashboardCards.punchlist-dashboard>.punchlist-delayed .dash-icon,
-#dashboardCards.punchlist-dashboard>.punchlist-delayed .dash-icon *,
-#dashboardCards.punchlist-dashboard>.punchlist-ontime .dash-icon,
-#dashboardCards.punchlist-dashboard>.punchlist-ontime .dash-icon *,
-#dashboardCards.punchlist-dashboard>.punchlist-plant .dash-icon,
-#dashboardCards.punchlist-dashboard>.punchlist-plant .dash-icon *,
-#dashboardCards.punchlist-dashboard>.punchlist-client .dash-icon,
-#dashboardCards.punchlist-dashboard>.punchlist-client .dash-icon *{
-  color:inherit!important;stroke:currentColor!important;fill:currentColor!important;
-}
-</style>
+
