@@ -11801,3 +11801,23 @@ body:has(#recordFilters.rework-filterbar) #monitoringPanel>.toolbar #pagination 
   padding-left:9px!important;padding-right:9px!important;
 }
 </style>
+
+
+<style id="final-next-button-and-punchlist-gap-20261212">
+/* Make Next visibly longer on Transfer, FGTS, and Rework; retain its height and typography. */
+body.transfer-monitoring-active #monitoringPanel>.toolbar #pagination button:last-child,
+body.fgts-monitoring-active #monitoringPanel>.toolbar #pagination button:last-child,
+body:has(#recordFilters.rework-filterbar) #monitoringPanel>.toolbar #pagination button:last-child{
+  display:inline-flex!important;
+  box-sizing:border-box!important;
+  width:90px!important;min-width:90px!important;max-width:90px!important;
+  height:30px!important;min-height:30px!important;max-height:30px!important;
+  padding:5px 10px!important;
+  font-size:10px!important;font-weight:700!important;
+  line-height:normal!important;white-space:nowrap!important;
+}
+/* Punchlist: reduce the header-to-dashboard gap by exactly 1px (15px to 14px). */
+body:has(#recordFilters.punchlist-filterbar) main>.intro{
+  margin-bottom:14px!important;
+}
+</style>
