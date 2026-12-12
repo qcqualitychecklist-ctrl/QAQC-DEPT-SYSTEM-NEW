@@ -11589,3 +11589,33 @@ body:has(#recordFilters.rework-filterbar) #dashboardCards.rework-dashboard>.dash
   max-height:78px!important;
 }
 </style>
+
+<style id="unified-dashboard-78px-and-29px-all-five-20261212">
+/* Final shared sizing: all monitoring dashboard cards use identical height and number size. */
+body.transfer-monitoring-active #dashboardCards.transfer-dashboard,
+body.jo-register-active #dashboardCards.jo-dashboard,
+body.fgts-monitoring-active #dashboardCards.fgts-dashboard,
+body:has(#recordFilters.rework-filterbar) #dashboardCards.rework-dashboard,
+body:has(#recordFilters.punchlist-filterbar) #dashboardCards.punchlist-dashboard{
+  grid-auto-rows:78px!important;
+  align-items:stretch!important;
+}
+body.transfer-monitoring-active #dashboardCards.transfer-dashboard>.dash-card,
+body.jo-register-active #dashboardCards.jo-dashboard>.dash-card,
+body.fgts-monitoring-active #dashboardCards.fgts-dashboard>.dash-card,
+body:has(#recordFilters.rework-filterbar) #dashboardCards.rework-dashboard>.dash-card,
+body:has(#recordFilters.punchlist-filterbar) #dashboardCards.punchlist-dashboard>.dash-card{
+  box-sizing:border-box!important;
+  height:78px!important;
+  min-height:78px!important;
+  max-height:78px!important;
+}
+body.transfer-monitoring-active #dashboardCards.transfer-dashboard .dash-value,
+body.jo-register-active #dashboardCards.jo-dashboard .dash-value,
+body.fgts-monitoring-active #dashboardCards.fgts-dashboard .dash-value,
+body:has(#recordFilters.rework-filterbar) #dashboardCards.rework-dashboard .dash-value,
+body:has(#recordFilters.punchlist-filterbar) #dashboardCards.punchlist-dashboard .dash-value{
+  font-size:29px!important;
+  line-height:1.1!important;
+}
+</style>
