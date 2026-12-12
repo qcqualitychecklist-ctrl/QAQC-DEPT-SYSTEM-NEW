@@ -4736,7 +4736,7 @@ function renderPunchlistTable(){
  const timeliness=r=>{const target=String(r['Target Date']||'').slice(0,10),done=String(r['Closed Date']||'').slice(0,10);if(!done||!target)return 'Pending';return done<=target?'On Time':'Delayed'};
  const delayed=shown.filter(r=>timeliness(r)==='Delayed').length,onTime=shown.filter(r=>timeliness(r)==='On Time').length,plantDriven=shown.filter(r=>String(r.Classification||'').trim()==='Plant Driven').length,clientRequest=shown.filter(r=>String(r.Classification||'').trim()==='Client Request').length;
  const qtyByItem=new Map();shown.forEach(r=>{const key=[r['J.O'],r['S.O'],r.Client,r.Item,r['Panel Name']].map(v=>String(v||'').trim()).join('¦');if(!qtyByItem.has(key))qtyByItem.set(key,Number(String(r.Qty??0).replace(/,/g,''))||0)});const totalPunchlistQty=[...qtyByItem.values()].reduce((sum,v)=>sum+v,0);
- el('dashboardCards').innerHTML='';[['Total Punchlist',referenceNumbers.size,'punchlist-total'],['Total Punchlist Qty',totalPunchlistQty,'punchlist-qty'],['Close Punchlist',closed,'punchlist-closed'],['Open Punchlist',open,'punchlist-open'],['Delayed',delayed,'punchlist-delayed'],['On Time',onTime,'punchlist-ontime'],['Plant Driven',plantDriven,'punchlist-plant'],['Client Request',clientRequest,'punchlist-client']].forEach(v=>{const c=document.createElement('div');c.className='dash-card '+v[2];const info=document.createElement('div');info.className='dash-card-info';const l=document.createElement('div');l.className='dash-label';l.textContent=v[0];const n=document.createElement('div');n.className='dash-value';n.textContent=v[1];info.append(l,n);const icon=document.createElement('span');icon.className='dash-icon';icon.setAttribute('aria-hidden','true');const paths={'punchlist-total':'<rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 9h8M8 13h8M8 17h5"/>','punchlist-qty':'<path d="M4 19V5m0 14h16"/><rect x="7" y="11" width="3" height="5" rx="1"/><rect x="13" y="7" width="3" height="9" rx="1"/>','punchlist-closed':'<circle cx="12" cy="12" r="9"/><path d="m8 12 2.5 2.5L16 9"/>','punchlist-open':'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>','punchlist-delayed':'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l-3 3"/>','punchlist-ontime':'<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M8 3v4m8-4v4M4 10h16m-11 4 2 2 4-4"/>','punchlist-plant':'<path d="M3 21h18M5 21V8l7-5 7 5v13M9 21v-6h6v6"/>','punchlist-client':'<circle cx="9" cy="8" r="3"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M16 11a3 3 0 1 0 0-6M17 14c2.3.5 4 2.5 4 5"/> '};icon.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+(paths[v[2]]||'')+'</svg>';c.append(info,icon);el('dashboardCards').append(c)});
+ el('dashboardCards').innerHTML='';[['Total Punchlist',referenceNumbers.size,'punchlist-total'],['Total Punchlist Qty',totalPunchlistQty,'punchlist-qty'],['Close Punchlist',closed,'punchlist-closed'],['Open Punchlist',open,'punchlist-open'],['Delayed',delayed,'punchlist-delayed'],['On Time',onTime,'punchlist-ontime'],['Plant Driven',plantDriven,'punchlist-plant'],['Client Request',clientRequest,'punchlist-client']].forEach(v=>{const c=document.createElement('div');c.className='dash-card '+v[2];const info=document.createElement('div');info.className='dash-card-info';const l=document.createElement('div');l.className='dash-label';l.textContent=v[0];const n=document.createElement('div');n.className='dash-value';n.textContent=v[1];info.append(l,n);const icon=document.createElement('span');icon.className='dash-icon';icon.setAttribute('aria-hidden','true');const paths={'punchlist-total':'<rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 9h8M8 13h8M8 17h5"/>','punchlist-qty':'<path d="M4 19V5m0 14h16"/><rect x="7" y="11" width="3" height="5" rx="1"/><rect x="13" y="7" width="3" height="9" rx="1"/>','punchlist-closed':'<circle cx="12" cy="12" r="9"/><path d="m8 12 2.5 2.5L16 9"/>','punchlist-open':'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>','punchlist-delayed':'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l-3 3"/>','punchlist-ontime':'<circle cx="12" cy="12" r="9"/><path d="m8 12 2.5 2.5L16 9"/>','punchlist-plant':'<path d="M3 21h18M5 21V8l7-5 7 5v13M9 21v-6h6v6"/>','punchlist-client':'<circle cx="9" cy="8" r="3"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M16 11a3 3 0 1 0 0-6M17 14c2.3.5 4 2.5 4 5"/> '};icon.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+(paths[v[2]]||'')+'</svg>';c.append(info,icon);el('dashboardCards').append(c)});
  const heads=['Ref. No.','Date Issue','J.O','S.O','Client','Item','Panel Name','Qty','Category','Classification','Description of Punchlist','Concern Section','Target Date','Timeliness','Received By','Received Date','Closed By','Closed Date','Status','Action'];
  const table=el('thead').closest('table');table.classList.remove('jo-table','fgts-table','rework-table','rework-merged-table');table.classList.add('punchlist-table');el('thead').innerHTML='';el('tbody').innerHTML='';
  const hr=document.createElement('tr');heads.forEach(h=>{const th=document.createElement('th');th.textContent=h;hr.append(th)});el('thead').append(hr);applyMonitoringStatusColumnWidth();
@@ -11352,93 +11352,5 @@ body.rework-monitoring-active #monitoringPanel{
   padding:0!important;margin:0!important;background:#fff!important;
   border:0!important;border-radius:0!important;box-shadow:none!important;
 }
-
-
-/* Final shared monitoring control normalization: prevent module-specific filter buttons
-   from shifting vertically or changing size when switching monitoring pages. */
-#monitoringPanel #recordFilters #resetFilters,
-#monitoringPanel #recordFilters .header-clear-filter,
-#monitoringPanel .filterbar #resetFilters,
-#monitoringPanel .filterbar .header-clear-filter,
-.intro .header-tools #resetFilters,
-.intro .header-tools .header-clear-filter{
-  display:inline-flex!important;position:relative!important;
-  inset:auto!important;top:auto!important;right:auto!important;bottom:auto!important;left:auto!important;
-  float:none!important;transform:none!important;vertical-align:bottom!important;
-  align-items:center!important;justify-content:center!important;
-  box-sizing:border-box!important;flex:0 0 28px!important;
-  width:28px!important;min-width:28px!important;max-width:28px!important;
-  height:28px!important;min-height:28px!important;max-height:28px!important;
-  align-self:end!important;justify-self:start!important;margin:0!important;padding:0!important;
-  border:1px solid #cbd8e8!important;border-radius:5px!important;
-  background:#fff!important;color:#2459a9!important;
-  font-size:0!important;line-height:0!important;white-space:nowrap!important;overflow:hidden!important;
-}
-#monitoringPanel #recordFilters #resetFilters svg,
-#monitoringPanel #recordFilters .header-clear-filter svg,
-#monitoringPanel .filterbar #resetFilters svg,
-#monitoringPanel .filterbar .header-clear-filter svg,
-.intro .header-tools #resetFilters svg,
-.intro .header-tools .header-clear-filter svg{
-  display:block!important;visibility:visible!important;opacity:1!important;
-  flex:0 0 14px!important;width:14px!important;min-width:14px!important;max-width:14px!important;
-  height:14px!important;min-height:14px!important;max-height:14px!important;
-  margin:0!important;padding:0!important;fill:none!important;stroke:currentColor!important;
-  stroke-width:1.8!important;stroke-linecap:round!important;stroke-linejoin:round!important;
-}
-/* Punchlist: all eight dashboard cards remain in one horizontal row at every viewport.
-   Narrow screens scroll horizontally instead of wrapping cards into a second row. */
-body:has(#recordFilters.punchlist-filterbar) #monitoringPanel #dashboardCards.punchlist-dashboard{
-  display:grid!important;grid-template-columns:repeat(8,minmax(118px,1fr))!important;
-  grid-auto-flow:column!important;grid-auto-columns:minmax(118px,1fr)!important;
-  grid-auto-rows:72px!important;gap:8px!important;width:100%!important;min-width:0!important;
-  height:72px!important;min-height:72px!important;overflow-x:auto!important;overflow-y:hidden!important;
-  align-items:stretch!important;white-space:nowrap!important;
-}
-body:has(#recordFilters.punchlist-filterbar) #monitoringPanel #dashboardCards.punchlist-dashboard>.dash-card{
-  display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:space-between!important;
-  box-sizing:border-box!important;width:100%!important;min-width:118px!important;
-  height:72px!important;min-height:72px!important;max-height:72px!important;
-  padding:8px 10px!important;background:#fff!important;border:1px solid #dce3eb!important;
-  border-radius:9px!important;overflow:hidden!important;
-}
-body:has(#recordFilters.punchlist-filterbar) #monitoringPanel #dashboardCards.punchlist-dashboard .dash-card-info{
-  display:flex!important;flex:1 1 auto!important;flex-direction:column!important;
-  align-items:flex-start!important;justify-content:center!important;min-width:0!important;overflow:hidden!important;
-}
-body:has(#recordFilters.punchlist-filterbar) #monitoringPanel #dashboardCards.punchlist-dashboard .dash-label{
-  display:block!important;max-width:100%!important;font-size:10px!important;line-height:1.15!important;
-  color:#526176!important;font-weight:700!important;white-space:nowrap!important;
-}
-body:has(#recordFilters.punchlist-filterbar) #monitoringPanel #dashboardCards.punchlist-dashboard .dash-value{
-  display:block!important;font-size:24px!important;line-height:1.08!important;
-  margin-top:5px!important;font-weight:800!important;white-space:nowrap!important;
-}
-body:has(#recordFilters.punchlist-filterbar) #monitoringPanel #dashboardCards.punchlist-dashboard .dash-icon{
-  display:grid!important;place-items:center!important;flex:0 0 28px!important;
-  width:28px!important;height:28px!important;margin:0 0 0 7px!important;
-}
-body:has(#recordFilters.punchlist-filterbar) #monitoringPanel #dashboardCards.punchlist-dashboard .dash-icon svg{
-  display:block!important;width:25px!important;height:25px!important;
-  fill:none!important;stroke:currentColor!important;stroke-width:1.8!important;
-  stroke-linecap:round!important;stroke-linejoin:round!important;
-}
-/* Each Punchlist metric has its own number and icon color; card surfaces stay clean white. */
-body:has(#recordFilters.punchlist-filterbar) #dashboardCards.punchlist-dashboard>.punchlist-total .dash-value,
-body:has(#recordFilters.punchlist-filterbar) #dashboardCards.punchlist-dashboard>.punchlist-total .dash-icon{color:#4338ca!important}
-body:has(#recordFilters.punchlist-filterbar) #dashboardCards.punchlist-dashboard>.punchlist-qty .dash-value,
-body:has(#recordFilters.punchlist-filterbar) #dashboardCards.punchlist-dashboard>.punchlist-qty .dash-icon{color:#7c3aed!important}
-body:has(#recordFilters.punchlist-filterbar) #dashboardCards.punchlist-dashboard>.punchlist-closed .dash-value,
-body:has(#recordFilters.punchlist-filterbar) #dashboardCards.punchlist-dashboard>.punchlist-closed .dash-icon{color:#16834a!important}
-body:has(#recordFilters.punchlist-filterbar) #dashboardCards.punchlist-dashboard>.punchlist-open .dash-value,
-body:has(#recordFilters.punchlist-filterbar) #dashboardCards.punchlist-dashboard>.punchlist-open .dash-icon{color:#c2410c!important}
-body:has(#recordFilters.punchlist-filterbar) #dashboardCards.punchlist-dashboard>.punchlist-delayed .dash-value,
-body:has(#recordFilters.punchlist-filterbar) #dashboardCards.punchlist-dashboard>.punchlist-delayed .dash-icon{color:#dc2626!important}
-body:has(#recordFilters.punchlist-filterbar) #dashboardCards.punchlist-dashboard>.punchlist-ontime .dash-value,
-body:has(#recordFilters.punchlist-filterbar) #dashboardCards.punchlist-dashboard>.punchlist-ontime .dash-icon{color:#0f766e!important}
-body:has(#recordFilters.punchlist-filterbar) #dashboardCards.punchlist-dashboard>.punchlist-plant .dash-value,
-body:has(#recordFilters.punchlist-filterbar) #dashboardCards.punchlist-dashboard>.punchlist-plant .dash-icon{color:#2563eb!important}
-body:has(#recordFilters.punchlist-filterbar) #dashboardCards.punchlist-dashboard>.punchlist-client .dash-value,
-body:has(#recordFilters.punchlist-filterbar) #dashboardCards.punchlist-dashboard>.punchlist-client .dash-icon{color:#be185d!important}
 
 </style>
