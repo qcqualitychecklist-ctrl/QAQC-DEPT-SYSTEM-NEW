@@ -415,7 +415,7 @@ body:has(#recordFilters.rework-filterbar){overflow-x:clip}
 .punchlist-details-table th{font-size:10px!important;line-height:1.2;background:#edf2f9;color:var(--muted);font-weight:700}
 .punchlist-details-table td:nth-child(3),.punchlist-details-table td:nth-child(4),.punchlist-details-table td:nth-child(5){text-align:center!important}
 .punchlist-details-table th:nth-child(3),.punchlist-details-table th:nth-child(4),.punchlist-details-table th:nth-child(5){text-align:center!important}
-.punchlist-dashboard{grid-template-columns:repeat(8,minmax(0,1fr));gap:8px;grid-auto-flow:row;min-width:0}.punchlist-dashboard .dash-card{padding:10px 8px;border-radius:8px;min-width:0}.punchlist-dashboard .dash-label{font-size:10px}.punchlist-dashboard .dash-value{font-size:23px}.punchlist-dashboard .punchlist-open{background:#fff7ed;border-color:#fed7aa}.punchlist-dashboard .punchlist-open .dash-value{color:#c2410c}.punchlist-dashboard .punchlist-closed{background:#ecfdf3;border-color:#b7e4c7}.punchlist-dashboard .punchlist-closed .dash-value{color:#16834a}.punchlist-dashboard .punchlist-jos{background:#eff6ff;border-color:#bfdbfe}.punchlist-dashboard .punchlist-jos .dash-value{color:#1d4ed8}.punchlist-action-cell{min-width:280px!important;white-space:nowrap!important}.punchlist-action-cell button{margin:2px!important}.punchlist-bottom-actions{display:flex;justify-content:flex-start;gap:6px;margin-top:8px}.punchlist-close-dialog{width:min(420px,94vw)!important;max-height:85vh}@media(max-width:1100px){.punchlist-dashboard{grid-template-columns:repeat(4,minmax(0,1fr))}}@media(max-width:760px){.punchlist-dashboard{grid-template-columns:repeat(4,minmax(150px,1fr));overflow-x:auto}}\n
+.punchlist-dashboard{grid-template-columns:repeat(8,minmax(118px,1fr));gap:8px;grid-auto-flow:row;min-width:0;overflow-x:auto}.punchlist-dashboard .dash-card{padding:10px 8px;border-radius:8px;min-width:0}.punchlist-dashboard .dash-label{font-size:10px}.punchlist-dashboard .dash-value{font-size:23px}.punchlist-dashboard .punchlist-open{background:#fff7ed;border-color:#fed7aa}.punchlist-dashboard .punchlist-open .dash-value{color:#c2410c}.punchlist-dashboard .punchlist-closed{background:#ecfdf3;border-color:#b7e4c7}.punchlist-dashboard .punchlist-closed .dash-value{color:#16834a}.punchlist-dashboard .punchlist-jos{background:#eff6ff;border-color:#bfdbfe}.punchlist-dashboard .punchlist-jos .dash-value{color:#1d4ed8}.punchlist-action-cell{min-width:280px!important;white-space:nowrap!important}.punchlist-action-cell button{margin:2px!important}.punchlist-bottom-actions{display:flex;justify-content:flex-start;gap:6px;margin-top:8px}.punchlist-close-dialog{width:min(420px,94vw)!important;max-height:85vh}.punchlist-dashboard{grid-template-columns:repeat(8,minmax(118px,1fr));overflow-x:auto}\n
 
 /* Punchlist form only: shrink the actual dialog, panels, and input boxes; do not affect other modules */
 #punchlistModal .dialog{width:min(1080px,97vw)!important;max-width:1080px!important;max-height:94vh!important;padding:0!important;border:1px solid #d9e4f2;border-radius:18px;overflow:auto;background:#f8fafc;box-shadow:0 24px 80px #0f274733}
@@ -2012,6 +2012,63 @@ body.transfer-monitoring-active #recordFilters #resetFilters{align-self:end!impo
 /* Global clear-filter icon: identical compact geometry in every monitoring module */
 #recordFilters #resetFilters,#recordFilters .header-clear-filter,.intro .header-tools #resetFilters,.intro .header-tools .header-clear-filter{display:inline-flex!important;align-items:center!important;justify-content:center!important;flex:0 0 28px!important;width:28px!important;min-width:28px!important;max-width:28px!important;height:28px!important;min-height:28px!important;max-height:28px!important;padding:0!important;margin:0!important;box-sizing:border-box!important;border:1px solid #cbd8e8!important;border-radius:5px!important;background:#fff!important;color:#2459a9!important;font-size:0!important;line-height:0!important;white-space:nowrap!important;overflow:hidden!important}
 #recordFilters #resetFilters svg,#recordFilters .header-clear-filter svg,.intro .header-tools #resetFilters svg,.intro .header-tools .header-clear-filter svg{display:block!important;width:14px!important;height:14px!important;min-width:14px!important;min-height:14px!important;max-width:14px!important;max-height:14px!important;fill:none!important;stroke:currentColor!important;stroke-width:1.8!important;stroke-linecap:round!important;stroke-linejoin:round!important;flex:0 0 14px!important}
+
+/* Restore the same outlined funnel-with-clear mark on Transfer, FGTS, J.O and Rework only. */
+body.transfer-monitoring-active #recordFilters #resetFilters,
+body.fgts-monitoring-active #recordFilters #resetFilters,
+body.jo-register-active #recordFilters #resetFilters,
+body.rework-monitoring-active #recordFilters #resetFilters,
+body:has(#recordFilters.rework-filterbar) #recordFilters #resetFilters{
+  display:inline-flex!important;align-items:center!important;justify-content:center!important;
+  box-sizing:border-box!important;font-size:0!important;line-height:0!important;
+}
+body.transfer-monitoring-active #recordFilters #resetFilters svg,
+body.fgts-monitoring-active #recordFilters #resetFilters svg,
+body.jo-register-active #recordFilters #resetFilters svg,
+body.rework-monitoring-active #recordFilters #resetFilters svg,
+body:has(#recordFilters.rework-filterbar) #recordFilters #resetFilters svg{
+  display:block!important;visibility:visible!important;opacity:1!important;
+  width:15px!important;height:15px!important;min-width:15px!important;min-height:15px!important;
+  fill:none!important;stroke:currentColor!important;stroke-width:1.8!important;
+  stroke-linecap:round!important;stroke-linejoin:round!important;
+}
+/* Punchlist: use the exact 72px Transfer dashboard card geometry. */
+body:has(#recordFilters.punchlist-filterbar) #dashboardCards{
+  display:grid!important;grid-template-columns:repeat(8,minmax(118px,1fr))!important;
+  grid-auto-flow:row!important;grid-auto-rows:72px!important;gap:7px!important;align-items:stretch!important;
+  width:100%!important;min-width:0!important;overflow-x:auto!important;margin:0 0 12px!important;padding:0!important;
+}
+body:has(#recordFilters.punchlist-filterbar) #dashboardCards>.dash-card{
+  display:flex!important;flex-direction:row!important;align-items:center!important;
+  justify-content:space-between!important;box-sizing:border-box!important;width:100%!important;
+  height:72px!important;min-height:72px!important;max-height:72px!important;
+  margin:0!important;padding:10px 14px!important;gap:8px!important;border-radius:9px!important;
+  overflow:hidden!important;
+}
+body:has(#recordFilters.punchlist-filterbar) #dashboardCards .dash-card-info{
+  display:flex!important;flex:1 1 auto!important;flex-direction:column!important;
+  align-items:flex-start!important;justify-content:center!important;min-width:0!important;
+}
+body:has(#recordFilters.punchlist-filterbar) #dashboardCards .dash-label{
+  font-size:14px!important;line-height:1.15!important;color:#102d59!important;
+  font-weight:700!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;
+}
+body:has(#recordFilters.punchlist-filterbar) #dashboardCards .dash-value{
+  font-size:29px!important;line-height:1.1!important;margin-top:4px!important;
+  font-weight:800!important;white-space:nowrap!important;
+}
+body:has(#recordFilters.punchlist-filterbar) #dashboardCards .dash-icon{
+  display:grid!important;place-items:center!important;flex:0 0 34px!important;
+  width:34px!important;height:34px!important;margin-left:8px!important;
+}
+body:has(#recordFilters.punchlist-filterbar) #dashboardCards .dash-icon svg{
+  display:block!important;width:32px!important;height:32px!important;
+}
+@media(max-width:700px){
+ body:has(#recordFilters.punchlist-filterbar) #dashboardCards{grid-template-columns:repeat(2,minmax(0,1fr))!important;grid-auto-rows:72px!important}
+ body:has(#recordFilters.punchlist-filterbar) #dashboardCards>.dash-card{height:72px!important;min-height:72px!important;max-height:72px!important}
+}
+
 </style><style>#monitoringPanel .tablewrap table.pdi-table{min-width:2000px}#monitoringPanel .tablewrap table.pdi-table th:nth-child(15),#monitoringPanel .tablewrap table.pdi-table td:nth-child(15){width:125px;min-width:125px;max-width:125px}#monitoringPanel .tablewrap table.pdi-table th:nth-child(16),#monitoringPanel .tablewrap table.pdi-table td:nth-child(16){width:125px;min-width:125px;max-width:125px}#monitoringPanel .tablewrap table.pdi-table td.pdi-action-cell{overflow:visible;text-overflow:clip;text-align:center}#monitoringPanel .tablewrap table.pdi-table td.pdi-action-cell button{white-space:nowrap}.pdi-request-view-dialog{width:min(1160px,96vw);max-width:1160px;max-height:92vh;display:flex;flex-direction:column;overflow:hidden}.pdi-request-preview-body{overflow:auto;min-height:0;padding:12px 4px}.pdi-request-view-actions{position:sticky;bottom:0;flex:0 0 auto;justify-content:flex-end;padding:10px 0 2px;background:#fff;border-top:1px solid var(--line)}@media(max-width:700px){.pdi-request-view-dialog{width:96vw;max-height:94vh}.pdi-request-preview-body{padding:8px 2px}}#monitoringPanel .tablewrap table.pdi-table{min-width:2180px}#monitoringPanel .tablewrap table.pdi-table th:nth-child(3),#monitoringPanel .tablewrap table.pdi-table td:nth-child(3){width:165px;min-width:165px;max-width:165px}#monitoringPanel .tablewrap table.pdi-table th:nth-child(4),#monitoringPanel .tablewrap table.pdi-table td:nth-child(4){width:140px;min-width:140px;max-width:140px}#monitoringPanel .tablewrap table.pdi-table th:nth-child(5),#monitoringPanel .tablewrap table.pdi-table td:nth-child(5),#monitoringPanel .tablewrap table.pdi-table th:nth-child(6),#monitoringPanel .tablewrap table.pdi-table td:nth-child(6){width:90px;min-width:90px;max-width:90px}#monitoringPanel .tablewrap table.pdi-table th:nth-child(7),#monitoringPanel .tablewrap table.pdi-table td:nth-child(7){width:130px;min-width:130px;max-width:130px}#monitoringPanel .tablewrap table.pdi-table th:nth-child(8),#monitoringPanel .tablewrap table.pdi-table td:nth-child(8){width:105px;min-width:105px;max-width:105px}#monitoringPanel .tablewrap table.pdi-table th:nth-child(9),#monitoringPanel .tablewrap table.pdi-table td:nth-child(9){width:75px;min-width:75px;max-width:75px}#monitoringPanel .tablewrap table.pdi-table th:nth-child(10),#monitoringPanel .tablewrap table.pdi-table td:nth-child(10){width:145px;min-width:145px;max-width:145px}#monitoringPanel .tablewrap table.pdi-table th:nth-child(11),#monitoringPanel .tablewrap table.pdi-table td:nth-child(11){width:115px;min-width:115px;max-width:115px}#monitoringPanel .tablewrap table.pdi-table th:nth-child(12),#monitoringPanel .tablewrap table.pdi-table td:nth-child(12),#monitoringPanel .tablewrap table.pdi-table th:nth-child(13),#monitoringPanel .tablewrap table.pdi-table td:nth-child(13){width:220px;min-width:220px;max-width:220px}#monitoringPanel .tablewrap table.pdi-table th:nth-child(13){white-space:nowrap!important;width:260px;min-width:260px;max-width:260px}#monitoringPanel .tablewrap table.pdi-table th:nth-child(14),#monitoringPanel .tablewrap table.pdi-table td:nth-child(14){width:125px;min-width:125px;max-width:125px}#monitoringPanel .tablewrap table.pdi-table th:nth-child(15),#monitoringPanel .tablewrap table.pdi-table td:nth-child(15){width:100px;min-width:100px;max-width:100px}#monitoringPanel .tablewrap table.pdi-table th:nth-child(16),#monitoringPanel .tablewrap table.pdi-table td:nth-child(16){width:180px;min-width:180px;max-width:180px}#monitoringPanel .tablewrap table.pdi-table th:nth-child(1),#monitoringPanel .tablewrap table.pdi-table td:nth-child(1){width:120px;min-width:120px;max-width:120px}#monitoringPanel .tablewrap table.pdi-table th:nth-child(2),#monitoringPanel .tablewrap table.pdi-table td:nth-child(2){width:135px;min-width:135px;max-width:135px}#monitoringPanel .tablewrap table.pdi-table th:nth-child(17),#monitoringPanel .tablewrap table.pdi-table td:nth-child(17){width:125px;min-width:125px;max-width:125px}.pdi-ref-value{font-weight:800!important;font-size:14px!important;color:#142b4a!important}@media print{@page{size:A4 portrait;margin:8mm}.pdi-request-sheet{width:100%;max-width:none;margin:0;padding:0}.pdi-doc-top{grid-template-columns:minmax(0,1fr) 165px;gap:10px;margin-bottom:8px}.pdi-doc-logo{width:205px;height:55px}.pdi-meta-grid{gap:4px 4%;margin-bottom:8px}.pdi-meta-col{gap:2px}.pdi-field{min-height:18px;gap:5px}.pdi-field label{font-size:10px}.pdi-field .pdi-value{font-size:10px;min-height:16px}.pdi-doc-title{font-size:19px;padding:6px}.pdi-band{font-size:12px;margin-top:10px;padding:4px}.pdi-rep-grid{padding:7px 0 3px}.pdi-writing-box{min-height:70px;padding:6px}.pdi-writing-box.comments{min-height:60px}}</style><style>/* PDI only: keep the full Comments or Special Requests heading visible */#monitoringPanel .tablewrap table.pdi-table{min-width:2260px!important}#monitoringPanel .tablewrap table.pdi-table th:nth-child(13),#monitoringPanel .tablewrap table.pdi-table td:nth-child(13){width:340px!important;min-width:340px!important;max-width:340px!important;box-sizing:border-box}#monitoringPanel .tablewrap table.pdi-table th:nth-child(13){white-space:nowrap!important;overflow:visible!important;text-overflow:clip!important}/* Requested module layout refinements */
 #complaintModal #complaintItems .public-complaint-item{grid-template-columns:minmax(105px,.9fr) minmax(120px,1fr) 68px minmax(180px,1.35fr) auto!important}
 #complaintModal #complaintItems .public-complaint-item textarea{height:38px!important;min-height:38px!important;max-height:38px!important;resize:none!important;overflow:auto}
@@ -4313,66 +4370,7 @@ function openPdiDecisionModal(rec){
   if(decision==='Approved')updated['QC in Charge']=qc.value.trim();
   if(decision==='Rescheduled'){updated['Date of PDI']=date.value;updated.Time=time.value;}
   const logo=document.querySelector('.system-topbar-logo');
-  const requestHtml='<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Pre-Delivery Inspection Request</title>'+pdiRequestPrintStyles()+'</head><body>'+buildPdiRequestMarkup(updated,logo?logo.src:'',decision)+'\n
-<style id="monitoring-clear-filter-and-punchlist-card-final-fix">
-/* Restore the same outlined funnel-with-clear mark on Transfer, FGTS, J.O and Rework only. */
-body.transfer-monitoring-active #recordFilters #resetFilters,
-body.fgts-monitoring-active #recordFilters #resetFilters,
-body.jo-register-active #recordFilters #resetFilters,
-body.rework-monitoring-active #recordFilters #resetFilters,
-body:has(#recordFilters.rework-filterbar) #recordFilters #resetFilters{
-  display:inline-flex!important;align-items:center!important;justify-content:center!important;
-  box-sizing:border-box!important;font-size:0!important;line-height:0!important;
-}
-body.transfer-monitoring-active #recordFilters #resetFilters svg,
-body.fgts-monitoring-active #recordFilters #resetFilters svg,
-body.jo-register-active #recordFilters #resetFilters svg,
-body.rework-monitoring-active #recordFilters #resetFilters svg,
-body:has(#recordFilters.rework-filterbar) #recordFilters #resetFilters svg{
-  display:block!important;visibility:visible!important;opacity:1!important;
-  width:15px!important;height:15px!important;min-width:15px!important;min-height:15px!important;
-  fill:none!important;stroke:currentColor!important;stroke-width:1.8!important;
-  stroke-linecap:round!important;stroke-linejoin:round!important;
-}
-/* Punchlist: use the exact 72px Transfer dashboard card geometry. */
-body:has(#recordFilters.punchlist-filterbar) #dashboardCards{
-  display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;
-  grid-auto-rows:72px!important;gap:7px!important;align-items:stretch!important;
-  width:100%!important;margin:0 0 12px!important;padding:0!important;
-}
-body:has(#recordFilters.punchlist-filterbar) #dashboardCards>.dash-card{
-  display:flex!important;flex-direction:row!important;align-items:center!important;
-  justify-content:space-between!important;box-sizing:border-box!important;width:100%!important;
-  height:72px!important;min-height:72px!important;max-height:72px!important;
-  margin:0!important;padding:10px 14px!important;gap:8px!important;border-radius:9px!important;
-  overflow:hidden!important;
-}
-body:has(#recordFilters.punchlist-filterbar) #dashboardCards .dash-card-info{
-  display:flex!important;flex:1 1 auto!important;flex-direction:column!important;
-  align-items:flex-start!important;justify-content:center!important;min-width:0!important;
-}
-body:has(#recordFilters.punchlist-filterbar) #dashboardCards .dash-label{
-  font-size:14px!important;line-height:1.15!important;color:#102d59!important;
-  font-weight:700!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;
-}
-body:has(#recordFilters.punchlist-filterbar) #dashboardCards .dash-value{
-  font-size:29px!important;line-height:1.1!important;margin-top:4px!important;
-  font-weight:800!important;white-space:nowrap!important;
-}
-body:has(#recordFilters.punchlist-filterbar) #dashboardCards .dash-icon{
-  display:grid!important;place-items:center!important;flex:0 0 34px!important;
-  width:34px!important;height:34px!important;margin-left:8px!important;
-}
-body:has(#recordFilters.punchlist-filterbar) #dashboardCards .dash-icon svg{
-  display:block!important;width:32px!important;height:32px!important;
-}
-@media(max-width:700px){
- body:has(#recordFilters.punchlist-filterbar) #dashboardCards{grid-template-columns:repeat(2,minmax(0,1fr))!important;grid-auto-rows:72px!important}
- body:has(#recordFilters.punchlist-filterbar) #dashboardCards>.dash-card{height:72px!important;min-height:72px!important;max-height:72px!important}
-}
-</style>
-
-</body></html>';
+  const requestHtml='<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Pre-Delivery Inspection Request</title>'+pdiRequestPrintStyles()+'</head><body>'+buildPdiRequestMarkup(updated,logo?logo.src:'',decision)+'</body></html>';
   const payload={status:decision,qcInCharge:qc.value.trim(),reason:reason.value.trim(),newDate:date.value,newTime:time.value};
   save.disabled=true;save.textContent='Saving…';
   callServer('updatePdiStatusAndNotify',[ref,payload,requestHtml],result=>{
