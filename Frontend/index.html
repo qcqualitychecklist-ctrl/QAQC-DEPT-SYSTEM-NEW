@@ -6838,6 +6838,48 @@ body.transfer-monitoring-active #monitoringPanel>.toolbar #saveTransferRowsBtn{
   text-overflow:ellipsis!important;white-space:nowrap!important;vertical-align:bottom!important;
 }
 </style>
+
+<style id="rework-form-layout-final-overrides">
+/* Four item fields must remain side-by-side on desktop; reserve enough width for the selector label. */
+#reworkModal #reworkItemFields>.fields.rework-item-fields{
+ display:grid!important;
+ grid-template-columns:minmax(130px,1.05fr) minmax(150px,1.2fr) minmax(75px,.55fr) minmax(205px,1.45fr)!important;
+ grid-auto-flow:row!important;gap:10px!important;align-items:end!important;
+ width:100%!important;min-width:0!important;
+}
+#reworkModal #reworkItemFields>.fields.rework-item-fields>.field{
+ display:flex!important;flex-direction:column!important;min-width:0!important;width:100%!important;
+}
+#reworkModal #reworkItemFields [data-item-field="Rework or Back Job"]{
+ width:100%!important;min-width:0!important;
+}
+#reworkModal #reworkItemFields [data-item-field="Rework or Back Job"]+label,
+#reworkModal #reworkItemFields .field:has([data-item-field="Rework or Back Job"]) label{
+ white-space:nowrap!important;word-break:keep-all!important;overflow-wrap:normal!important;
+ font-size:12px!important;letter-spacing:-.15px!important;
+}
+#reworkModal .rework-entry-dialog{padding-bottom:12px!important}
+#reworkModal .rework-entry-form{padding-bottom:0!important;margin-bottom:0!important}
+#reworkModal .rework-entry-actions{
+ margin:5px 0 0!important;padding:0!important;
+}
+#reworkModal .rework-modal-footer{
+ gap:6px!important;padding:8px 16px 4px!important;margin-bottom:0!important;
+}
+#reworkModal .rework-attachment-heading button{
+ min-height:28px!important;height:28px!important;padding:4px 9px!important;
+ font-size:10px!important;line-height:1!important;gap:5px!important;
+}
+#reworkModal .rework-attachment-heading button svg{width:15px!important;height:15px!important}
+#reworkModal .rework-attachment-list{font-size:13px!important;line-height:1.45!important}
+#reworkModal .rework-attachment-file{font-size:13px!important;line-height:1.45!important;margin:5px 0!important}
+#reworkModal .rework-attachment-file a{font-size:13px!important}
+@media(max-width:700px){
+ #reworkModal #reworkItemFields>.fields.rework-item-fields{
+  grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;
+ }
+}
+</style>
 </body></html>
 <style id="fgts-overview-axis-legend-bars-v1">
 /* FGTS overview only: clearer chart axes, separated side summaries, top legends and slimmer distribution bars. */
