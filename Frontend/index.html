@@ -11949,3 +11949,25 @@ body:has(#recordFilters.punchlist-filterbar) main>.intro{
   padding-left:16px!important;
 }
 </style>
+
+
+<style id="punchlist-rework-header-vertical-alignment-fix-20261212">
+/* Rework header uses margin-top:0; remove Punchlist's extra 10px top margin
+   so the green line and header box stay at the same vertical position on tab switch. */
+body:has(#recordFilters.punchlist-filterbar) main{
+  padding-top:5px!important;
+}
+body:has(#recordFilters.punchlist-filterbar) main>.intro{
+  margin-top:0!important;
+  margin-bottom:12px!important;
+  height:58px!important;
+  min-height:58px!important;
+  max-height:58px!important;
+  box-sizing:border-box!important;
+  position:relative!important;
+  top:auto!important;
+  transform:none!important;
+  transition:none!important;
+  animation:none!important;
+}
+</style>
