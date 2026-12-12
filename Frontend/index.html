@@ -4976,7 +4976,7 @@ function addReworkItem(data){
  const banner=document.createElement('div');banner.className='rework-item-banner';banner.innerHTML='<span class="rework-item-cube" aria-hidden="true"><svg viewBox="0 0 24 24" width="27" height="27" fill="white"><path d="M12 2 2.5 7v10L12 22l9.5-5V7L12 2Zm0 2.3 6.8 3.6-6.8 3.5-6.8-3.5L12 4.3Zm-7.5 5.1 6.5 3.4v6.5l-6.5-3.4V9.4Zm9 9.9v-6.5l6.5-3.4v6.5l-6.5 3.4Z"/></svg></span><strong class="rework-item-banner-title">Item: <span class="rework-banner-panel">—</span> <small>(<span class="rework-banner-number">—</span>)</small></strong><span class="rework-item-qty">Qty: <b>—</b></span>';card._reworkBanner=banner;card.append(banner);
  const list=document.createElement('div');list.className='rework-item-details';(data.Details&&data.Details.length?data.Details:[{}]).forEach(d=>addReworkDetail(d,list));const addDescriptionWrap=document.createElement('div');addDescriptionWrap.className='rework-add-description-wrap';addDescriptionWrap.append(button('＋ Add Rework Description','small rework-add-description',()=>addReworkDetail({},list)));card.append(list,addDescriptionWrap);el('reworkDetailsList').append(card);updateReworkItemBanner(card);renumberReworkItems();
 }
-function updateReworkItemBanner(card){if(!card)return;const get=n=>card._reworkItemFields?.querySelector('[data-item-field="'+n+'"]')?.value||'—';const panel=card.querySelector('.rework-banner-panel'),number=card.querySelector('.rework-banner-number'),qty=card.querySelector('.rework-item-qty b');if(!panel||!number||!qty)return;panel.textContent=get('Panel Name');number.textContent=get('Item no.');qty.textContent=get('Qty');}
+function updateReworkItemBanner(card){if(!card)return;const get=n=>card._reworkItemFields?.querySelector('[data-item-field="'+n+'"]')?.value||'—';const panel=card.querySelector('.rework-banner-panel'),number=card.querySelector('.rework-banner-number'),qty=card.querySelector('.rework-item-qty b');if(!panel||!number||!qty)return;panel.textContent=get('Panel Name');panel.setAttribute('title',get('Panel Name'));panel.setAttribute('aria-label',get('Panel Name'));number.textContent=get('Item no.');qty.textContent=get('Qty');}
 function addReworkDetail(data,host){
  data=data||{};host=host||el('reworkDetailsList');const card=document.createElement('section');card.className='rework-form-detail';card.dataset.detailId=data['Detail ID']||'';
  const side=document.createElement('div');side.className='rework-detail-side';const number=document.createElement('span');number.className='rework-detail-number';number.textContent=String(host.querySelectorAll('.rework-form-detail').length+1);side.append(number);
@@ -6716,9 +6716,10 @@ body.transfer-monitoring-active #monitoringPanel>.toolbar #transferSortControl s
 }
 body.transfer-monitoring-active #monitoringPanel>.toolbar #addTransferRowBtn,
 body.transfer-monitoring-active #monitoringPanel>.toolbar #saveTransferRowsBtn{
-  height:26px!important;min-height:26px!important;max-height:26px!important;
-  padding:4px 7px!important;font-size:9px!important;line-height:1!important;
-  border-radius:5px!important;gap:5px!important;
+  width:auto!important;min-width:0!important;max-width:max-content!important;flex:0 0 auto!important;
+  height:24px!important;min-height:24px!important;max-height:24px!important;
+  padding:3px 5px!important;font-size:9px!important;line-height:1!important;
+  border-radius:5px!important;gap:3px!important;white-space:nowrap!important;
 }
 body.transfer-monitoring-active #monitoringPanel>.toolbar #saveTransferRowsBtn{
   display:inline-flex!important;align-items:center!important;justify-content:center!important;
@@ -6729,12 +6730,12 @@ body.transfer-monitoring-active #monitoringPanel>.toolbar #saveTransferRowsBtn s
 
 /* Match the J.O Register Clear Filters button dimensions (38 x 38px). */
 body.transfer-monitoring-active #monitoringPanel #recordFilters #resetFilters{
-  width:38px!important;min-width:38px!important;max-width:38px!important;flex:0 0 38px!important;
-  height:38px!important;min-height:38px!important;max-height:38px!important;
-  padding:7px 12px!important;align-self:end!important;border-radius:7px!important;
+  width:auto!important;min-width:0!important;max-width:none!important;flex:0 0 auto!important;
+  height:29px!important;min-height:29px!important;max-height:29px!important;
+  padding:5px 7px!important;align-self:end!important;border-radius:5px!important;box-sizing:border-box!important;
 }
 body.transfer-monitoring-active #monitoringPanel #recordFilters #resetFilters svg{
-  width:15px!important;height:15px!important;
+  width:15px!important;height:15px!important;display:block!important;
 }
 </style>
 
@@ -6756,10 +6757,10 @@ body.transfer-monitoring-active #monitoringPanel #recordFilters #resetFilters sv
 }
 /* Rework's Add button uses the same blue as Transfer Monitoring's Add Row. */
 body.rework-monitoring-active #monitoringPanel>.toolbar #addReworkBtn{
-  background:#3978d4!important;border-color:#3978d4!important;color:#fff!important;
+  background:#0755c7!important;border-color:#0755c7!important;color:#fff!important;
 }
 body.rework-monitoring-active #monitoringPanel>.toolbar #addReworkBtn:hover{
-  background:#2868c5!important;border-color:#2868c5!important;
+  background:#0646a8!important;border-color:#0646a8!important;
 }
 /* Rework tooltip is handled by the same shared anchor-and-placement behavior as FGTS. */
 #monitoringPanel table.rework-merged-table td[title],
@@ -6768,6 +6769,36 @@ body.rework-monitoring-active #monitoringPanel>.toolbar #reworkSortControl,
 body.rework-monitoring-active #monitoringPanel>.toolbar #reworkSortSelect,
 body.rework-monitoring-active #monitoringPanel>.toolbar .rework-sort-control{
   display:none!important;
+}
+
+/* Follow-up refinements for Transfer and Rework. */
+body.transfer-monitoring-active #monitoringPanel #recordFilters #resetFilters{
+  height:29px!important;min-height:29px!important;max-height:29px!important;
+  padding:5px 7px!important;width:auto!important;min-width:0!important;
+}
+body.transfer-monitoring-active #monitoringPanel>.toolbar #addTransferRowBtn,
+body.transfer-monitoring-active #monitoringPanel>.toolbar #saveTransferRowsBtn{
+  width:auto!important;min-width:0!important;padding:3px 5px!important;
+}
+#reworkModal .rework-step-heading h4{font-size:14px!important;line-height:1.15!important}
+#reworkModal #reworkItemFields>.rework-item-fields{grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(76px,.55fr)!important}
+#reworkModal #reworkItemFields [data-item-field="Qty"],
+#reworkModal #reworkItemFields [data-item-field="Qty"] input{
+  display:block!important;width:100%!important;min-width:0!important;white-space:nowrap!important;text-align:center!important;
+}
+#reworkModal .rework-item-qty{
+  display:inline-flex!important;align-items:center!important;justify-content:center!important;
+  flex:0 0 auto!important;white-space:nowrap!important;min-width:max-content!important;
+}
+#reworkModal .rework-item-qty b{display:inline!important;white-space:nowrap!important}
+#reworkModal .rework-item-banner{min-width:0!important;overflow:hidden!important}
+#reworkModal .rework-item-banner-title{
+  display:block!important;min-width:0!important;max-width:calc(100% - 115px)!important;
+  overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important;
+}
+#reworkModal .rework-banner-panel{
+  display:inline-block!important;max-width:100%!important;overflow:hidden!important;
+  text-overflow:ellipsis!important;white-space:nowrap!important;vertical-align:bottom!important;
 }
 </style>
 </body></html>
@@ -10443,10 +10474,10 @@ body.fgts-monitoring-active #monitoringPanel>.toolbar #fgtsSortControl select{
 /* Compact, consistent custom table tooltips for JO, FGTS, Transfer and Rework. */
 #qaqcMonitoringTooltip{
   position:fixed;z-index:2147483000;display:none;pointer-events:none;
-  max-width:min(280px,calc(100vw - 20px));padding:5px 8px;
+  max-width:min(240px,calc(100vw - 20px));padding:4px 6px;
   border:1px solid #263d5c;border-radius:5px;background:#142b4a;color:#fff;
-  box-shadow:0 3px 10px rgba(20,43,74,.22);
-  font:10px/1.3 Arial,Helvetica,sans-serif;font-weight:500;
+  box-shadow:0 2px 7px rgba(20,43,74,.20);
+  font:9px/1.25 Arial,Helvetica,sans-serif;font-weight:500;
   white-space:normal;overflow-wrap:anywhere;text-align:left;
 }
 #qaqcMonitoringTooltip.is-visible{display:block}
