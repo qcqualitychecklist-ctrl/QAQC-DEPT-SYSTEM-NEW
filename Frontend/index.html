@@ -11194,4 +11194,32 @@ body.rework-monitoring-active #monitoringPanel{
   padding:0!important;margin:0!important;background:#fff!important;
   border:0!important;border-radius:0!important;box-shadow:none!important;
 }
+
+/* Rework toolbar: center the refresh + pagination group, keep actions at the right. */
+body.rework-monitoring-active #monitoringPanel>.toolbar{
+  display:flex!important;align-items:center!important;justify-content:flex-start!important;
+  flex-wrap:nowrap!important;gap:6px!important;
+}
+body.rework-monitoring-active #monitoringPanel>.toolbar>.refresh-btn{
+  flex:0 0 auto!important;margin-left:auto!important;align-self:center!important;
+}
+body.rework-monitoring-active #monitoringPanel>.toolbar>#pagination{
+  flex:0 0 auto!important;margin-left:0!important;margin-right:auto!important;
+  align-self:center!important;
+}
+body.rework-monitoring-active #monitoringPanel>.toolbar>.actions{
+  flex:0 0 auto!important;margin-left:0!important;margin-right:0!important;
+  align-self:center!important;
+}
+@media(max-width:700px){
+  body.rework-monitoring-active #monitoringPanel>.toolbar{
+    flex-wrap:wrap!important;justify-content:flex-start!important;
+  }
+  body.rework-monitoring-active #monitoringPanel>.toolbar>.refresh-btn{
+    margin-left:0!important;
+  }
+  body.rework-monitoring-active #monitoringPanel>.toolbar>#pagination{
+    margin-right:auto!important;
+  }
+}
 </style>
