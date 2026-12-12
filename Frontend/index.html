@@ -11108,6 +11108,32 @@ body:has(#recordFilters.rework-filterbar) #monitoringPanel>.tablewrap{
 }
 @media(max-width:600px){#reworkModal .rework-pic-entry{max-height:112px}}
 
-/* Match Rework's top page padding to FGTS Monitoring; leave all other modules unchanged. */
-body.rework-monitoring-active main{padding:5px 14px 16px!important}
+/* Rework page shell: use the same top padding and fixed-height header geometry as FGTS. */
+body.rework-monitoring-active main{
+  background:#fff!important;
+  padding:5px 14px 16px!important;
+}
+body.rework-monitoring-active main>.intro{
+  position:relative!important;top:auto!important;z-index:1!important;
+  display:flex!important;align-items:center!important;justify-content:flex-start!important;
+  box-sizing:border-box!important;width:100%!important;height:58px!important;
+  min-height:58px!important;max-height:58px!important;
+  margin:0 0 12px!important;padding:2px 4px 2px 18px!important;
+  background:#fff!important;background-image:none!important;color:#142b4a!important;
+  border:0!important;border-left:7px solid #18a85b!important;border-radius:0!important;
+  clip-path:none!important;box-shadow:none!important;overflow:visible!important;
+}
+body.rework-monitoring-active main>.intro h2,
+body.rework-monitoring-active main>.intro #pageHeading{
+  margin:0 0 5px!important;color:#142b4a!important;
+  font-size:27px!important;font-weight:800!important;line-height:1.15!important;
+}
+body.rework-monitoring-active main>.intro #pageDescription{
+  display:block!important;margin:0!important;color:#142b4a!important;
+  font-size:15px!important;line-height:1.35!important;
+}
+body.rework-monitoring-active #monitoringPanel{
+  padding:0!important;margin:0!important;background:#fff!important;
+  border:0!important;border-radius:0!important;box-shadow:none!important;
+}
 </style>
