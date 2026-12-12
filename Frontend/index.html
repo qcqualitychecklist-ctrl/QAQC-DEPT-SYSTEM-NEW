@@ -4974,7 +4974,7 @@ function addReworkItem(data){
  data=data||{};const card=document.createElement('section');card.className='rework-form-item';card.dataset.itemKey=String((data.item&&data.item['Item ID'])||data.itemKey||('ITEM-'+Date.now()+'-'+Math.random().toString(36).slice(2,8)));
  const fields=document.createElement('div');fields.className='fields rework-item-fields';[['Item no.','text'],['Panel Name','text'],['Qty','number']].forEach(([name,type])=>{const f=reworkField(name,type,(data.item&&data.item[name])||'',name!=='Panel Name');f.input.dataset.itemField=name;if(name==='Panel Name'){f.input.readOnly=true;f.input.classList.add('rework-auto-field');f.input.placeholder='Automatically filled from Item No.'}if(name==='Qty')f.input.min='0';if(name==='Item no.'){f.input.addEventListener('change',()=>applyReworkItemLookup(card,true));f.input.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();applyReworkItemLookup(card,true)}})}fields.append(f.box)});card._reworkItemFields=fields;card._reworkJoItems=reworkCurrentJOItems.slice();el('reworkItemFields').append(fields);applyReworkItemLookup(card,false);
  const banner=document.createElement('div');banner.className='rework-item-banner';banner.innerHTML='<span class="rework-item-cube" aria-hidden="true"><svg viewBox="0 0 24 24" width="27" height="27" fill="white"><path d="M12 2 2.5 7v10L12 22l9.5-5V7L12 2Zm0 2.3 6.8 3.6-6.8 3.5-6.8-3.5L12 4.3Zm-7.5 5.1 6.5 3.4v6.5l-6.5-3.4V9.4Zm9 9.9v-6.5l6.5-3.4v6.5l-6.5 3.4Z"/></svg></span><strong class="rework-item-banner-title">Item: <span class="rework-banner-panel">—</span> <small>(<span class="rework-banner-number">—</span>)</small></strong><span class="rework-item-qty">Qty: <b>—</b></span>';card._reworkBanner=banner;card.append(banner);
- const list=document.createElement('div');list.className='rework-item-details';(data.Details&&data.Details.length?data.Details:[{}]).forEach(d=>addReworkDetail(d,list));card.append(list,button('＋ Add Rework Description','small rework-add-description',()=>addReworkDetail({},list)));el('reworkDetailsList').append(card);updateReworkItemBanner(card);renumberReworkItems();
+ const list=document.createElement('div');list.className='rework-item-details';(data.Details&&data.Details.length?data.Details:[{}]).forEach(d=>addReworkDetail(d,list));const addDescriptionWrap=document.createElement('div');addDescriptionWrap.className='rework-add-description-wrap';addDescriptionWrap.append(button('＋ Add Rework Description','small rework-add-description',()=>addReworkDetail({},list)));card.append(list,addDescriptionWrap);el('reworkDetailsList').append(card);updateReworkItemBanner(card);renumberReworkItems();
 }
 function updateReworkItemBanner(card){if(!card)return;const get=n=>card._reworkItemFields?.querySelector('[data-item-field="'+n+'"]')?.value||'—';const panel=card.querySelector('.rework-banner-panel'),number=card.querySelector('.rework-banner-number'),qty=card.querySelector('.rework-item-qty b');if(!panel||!number||!qty)return;panel.textContent=get('Panel Name');number.textContent=get('Item no.');qty.textContent=get('Qty');}
 function addReworkDetail(data,host){
@@ -10358,3 +10358,179 @@ body:has(#recordFilters.rework-filterbar) #monitoringPanel .tablewrap table.rewo
   padding:6px 8px!important;
 }
 </style>
+
+
+<style id="qaqc-final-compact-sort-tooltip-rework-form">
+/* Both sort controls: same deliberate label gap and bold label + selected option. */
+body.transfer-monitoring-active #monitoringPanel>.toolbar #transferSortControl,
+body.fgts-monitoring-active #monitoringPanel>.toolbar #fgtsSortControl{
+  display:inline-flex!important;align-items:center!important;gap:10px!important;
+  margin:0!important;padding:0!important;font-weight:800!important;
+  font-size:10px!important;line-height:1!important;white-space:nowrap!important;
+}
+body.transfer-monitoring-active #monitoringPanel>.toolbar #transferSortControl select,
+body.fgts-monitoring-active #monitoringPanel>.toolbar #fgtsSortControl select{
+  font-weight:800!important;
+  width:112px!important;min-width:112px!important;max-width:112px!important;
+  height:28px!important;min-height:28px!important;max-height:28px!important;
+  box-sizing:border-box!important;margin:0!important;
+}
+
+/* Compact, consistent custom table tooltips for JO, FGTS, Transfer and Rework. */
+#qaqcMonitoringTooltip{
+  position:fixed;z-index:2147483000;display:none;pointer-events:none;
+  max-width:min(280px,calc(100vw - 20px));padding:5px 8px;
+  border:1px solid #263d5c;border-radius:5px;background:#142b4a;color:#fff;
+  box-shadow:0 3px 10px rgba(20,43,74,.22);
+  font:10px/1.3 Arial,Helvetica,sans-serif;font-weight:500;
+  white-space:normal;overflow-wrap:anywhere;text-align:left;
+}
+#qaqcMonitoringTooltip.is-visible{display:block}
+
+/* Slimmer Add/Edit Rework fields without changing the form's field order. */
+#reworkModal .rework-entry-form{gap:10px!important;padding:12px 16px 0!important}
+#reworkModal .rework-step-heading{min-height:34px!important;padding:4px 9px!important;margin-bottom:8px!important}
+#reworkModal .rework-step-number{width:25px!important;height:25px!important;min-width:25px!important;font-size:13px!important}
+#reworkModal #reworkMainFields{gap:7px!important}
+#reworkModal #reworkMainFields .field label,
+#reworkModal .rework-form-item .field label,
+#reworkModal .rework-detail-row .field label,
+#reworkModal .rework-pic-label{
+  font-size:10px!important;margin:0 0 3px!important;line-height:1.2!important;
+}
+#reworkModal #reworkMainFields input,
+#reworkModal #reworkItemFields input,
+#reworkModal .rework-detail-row input,
+#reworkModal .rework-detail-row select{
+  height:32px!important;min-height:32px!important;padding:5px 8px!important;
+  font-size:11px!important;border-radius:6px!important;
+}
+#reworkModal .rework-detail-row textarea{
+  min-height:86px!important;height:86px!important;padding:6px 8px!important;
+  font-size:11px!important;line-height:1.3!important;
+}
+#reworkModal .rework-detail-row-top .rework-description-field textarea{
+  height:104px!important;min-height:104px!important;
+}
+#reworkModal .rework-detail-row-bottom .field input,
+#reworkModal .rework-detail-row-bottom .field textarea{
+  height:32px!important;min-height:32px!important;resize:none!important;
+}
+#reworkModal .rework-form-item{padding:8px!important;margin-bottom:9px!important}
+#reworkModal .rework-item-fields{gap:12px!important}
+#reworkModal .rework-item-banner{min-height:39px!important;margin:8px 0!important;padding:5px 11px!important}
+#reworkModal .rework-item-banner-title{font-size:15px!important}
+#reworkModal .rework-item-banner-title small{font-size:12px!important}
+#reworkModal .rework-item-qty{padding:4px 12px!important;font-size:12px!important}
+#reworkModal .rework-form-detail{
+  grid-template-columns:48px minmax(0,1fr) 92px!important;
+  gap:9px!important;padding:8px!important;
+}
+#reworkModal .rework-detail-number{width:32px!important;height:32px!important;font-size:15px!important}
+#reworkModal .rework-detail-body{
+  grid-template-columns:minmax(0,1.25fr) minmax(0,1fr) minmax(0,1.15fr)!important;
+  column-gap:11px!important;row-gap:7px!important;
+}
+#reworkModal .rework-detail-row-top .rework-description-field textarea{
+  height:100px!important;min-height:100px!important;
+}
+
+/* Keep PIC chips on one compact row; additional names scroll horizontally rather than
+   making the Edit form taller or stretching the description card. */
+#reworkModal .rework-assignment-list{min-width:0!important;max-width:100%!important;overflow:hidden!important}
+#reworkModal .rework-assignment-rows{
+  display:flex!important;flex-wrap:nowrap!important;align-items:center!important;
+  gap:4px!important;min-width:0!important;max-width:100%!important;
+  min-height:31px!important;overflow-x:auto!important;overflow-y:hidden!important;
+  scrollbar-width:thin!important;
+}
+#reworkModal .rework-assignment-row{
+  flex:0 0 auto!important;max-width:145px!important;min-height:27px!important;
+  padding:1px 5px 1px 7px!important;gap:3px!important;
+}
+#reworkModal .rework-person-chip-input{
+  width:76px!important;min-width:0!important;max-width:76px!important;
+  height:22px!important;min-height:22px!important;padding:1px 2px!important;
+  font-size:10px!important;
+}
+#reworkModal .rework-person-remove{width:17px!important;height:17px!important;min-width:17px!important}
+#reworkModal .rework-add-person{
+  flex:0 0 auto!important;margin:0 0 0 3px!important;padding:2px 4px!important;
+  white-space:nowrap!important;font-size:10px!important;
+}
+#reworkModal .rework-add-description-wrap{
+  display:flex!important;justify-content:flex-start!important;
+  margin:7px 0 0 58px!important;padding:0!important;
+}
+#reworkModal .rework-add-description{
+  min-height:32px!important;padding:5px 12px!important;
+  font-size:11px!important;border-radius:7px!important;
+}
+@media(max-width:760px){
+  #reworkModal .rework-add-description-wrap{margin-left:0!important}
+  #reworkModal .rework-form-detail{grid-template-columns:34px minmax(0,1fr) 72px!important;gap:6px!important}
+  #reworkModal .rework-detail-body{grid-template-columns:1fr!important}
+  #reworkModal .rework-detail-row-top .rework-description-field,
+  #reworkModal .rework-detail-row-top .field:nth-child(2),
+  #reworkModal .rework-detail-row-top .field:nth-child(3),
+  #reworkModal .rework-detail-row-bottom .field,
+  #reworkModal .rework-detail-row-bottom .rework-assignment-list{
+    grid-column:1!important;grid-row:auto!important;
+  }
+  #reworkModal .rework-detail-row-top .rework-description-field textarea{height:76px!important;min-height:76px!important}
+}
+</style>
+
+<script id="qaqc-shared-monitoring-tooltip-behavior">
+(function(){
+ if(window.__qaqcSharedMonitoringTooltipInstalled)return;
+ window.__qaqcSharedMonitoringTooltipInstalled=true;
+ const selector='#monitoringPanel table.transfer-monitoring-table td[title],#monitoringPanel table.fgts-table td[title],#monitoringPanel table.jo-table td[title],#monitoringPanel table.rework-merged-table td[title],#monitoringPanel table.transfer-monitoring-table td [title],#monitoringPanel table.fgts-table td [title],#monitoringPanel table.jo-table td [title],#monitoringPanel table.rework-merged-table td [title]';
+ let active=null,tip=null;
+ function getTip(){
+  if(tip&&tip.isConnected)return tip;
+  tip=document.getElementById('qaqcMonitoringTooltip');
+  if(!tip){tip=document.createElement('div');tip.id='qaqcMonitoringTooltip';tip.setAttribute('role','tooltip');document.body.appendChild(tip)}
+  return tip;
+ }
+ function hide(){
+  if(active&&active.dataset.qaqcTooltipText!==undefined){
+   active.setAttribute('title',active.dataset.qaqcTooltipText);
+   delete active.dataset.qaqcTooltipText;
+  }
+  active=null;if(tip)tip.classList.remove('is-visible');
+ }
+ function place(anchor){
+  const node=getTip(),r=anchor.getBoundingClientRect(),pad=10;
+  node.style.left='0px';node.style.top='0px';node.textContent=anchor.dataset.qaqcTooltipText||'';
+  node.classList.add('is-visible');
+  const b=node.getBoundingClientRect();
+  let x=Math.max(pad,Math.min(window.innerWidth-pad-b.width,r.left+r.width/2-b.width/2));
+  let y=r.bottom+7;
+  if(y+b.height>window.innerHeight-pad)y=r.top-b.height-7;
+  if(y<pad)y=Math.max(pad,Math.min(window.innerHeight-pad-b.height,r.bottom+7));
+  node.style.left=Math.round(x)+'px';node.style.top=Math.round(y)+'px';
+ }
+ document.addEventListener('pointerover',function(e){
+  const anchor=e.target&&e.target.closest?e.target.closest(selector):null;
+  if(!anchor)return;
+  if(active===anchor)return;
+  hide();
+  const value=anchor.getAttribute('title');
+  if(!value)return;
+  anchor.dataset.qaqcTooltipText=value;anchor.removeAttribute('title');active=anchor;place(anchor);
+ },true);
+ document.addEventListener('pointerout',function(e){
+  if(!active)return;
+  const to=e.relatedTarget;
+  if(to&&(active===to||active.contains(to)))return;
+  const left=active;hide();
+  const next=to&&to.closest?to.closest(selector):null;
+  if(next&&next!==left){
+   const value=next.getAttribute('title');if(value){next.dataset.qaqcTooltipText=value;next.removeAttribute('title');active=next;place(next)}
+  }
+ },true);
+ document.addEventListener('scroll',function(){if(active)place(active)},true);
+ window.addEventListener('resize',function(){if(active)place(active)});
+})();
+</script>
