@@ -11836,3 +11836,30 @@ body:has(#recordFilters.punchlist-filterbar) #dashboardCards.punchlist-dashboard
   transform:translateY(0)!important;
 }
 </style>
+
+
+<style id="next-84px-and-punchlist-stable-rework-alignment-20261212">
+/* Requested Next button width: 84px on Transfer, FGTS and Rework. */
+body.transfer-monitoring-active #monitoringPanel>.toolbar #pagination button:last-child,
+body.fgts-monitoring-active #monitoringPanel>.toolbar #pagination button:last-child,
+body:has(#recordFilters.rework-filterbar) #monitoringPanel>.toolbar #pagination button:last-child{
+  width:84px!important;min-width:84px!important;max-width:84px!important;
+}
+/* Give Punchlist the exact same header height and vertical spacing as Rework.
+   This removes the up/down shift when switching between the two modules. */
+body:has(#recordFilters.punchlist-filterbar) main{
+  padding-top:5px!important;
+}
+body:has(#recordFilters.punchlist-filterbar) main>.intro{
+  position:relative!important;inset:auto!important;top:auto!important;
+  box-sizing:border-box!important;height:58px!important;
+  min-height:58px!important;max-height:58px!important;
+  margin:10px 0 12px!important;
+  padding:2px 4px 2px 18px!important;
+  transform:none!important;transition:none!important;animation:none!important;
+}
+body:has(#recordFilters.punchlist-filterbar) #dashboardCards.punchlist-dashboard{
+  transform:none!important;transition:none!important;animation:none!important;
+  margin-top:0!important;
+}
+</style>
