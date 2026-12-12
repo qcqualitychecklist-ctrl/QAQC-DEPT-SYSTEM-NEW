@@ -6960,12 +6960,12 @@ body:has(#recordFilters.punchlist-filterbar) #monitoringPanel{
 }
 /* Dashboard: 72px cards with a right-side icon and left-side value stack. */
 body:has(#recordFilters.punchlist-filterbar) #dashboardCards.punchlist-dashboard{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;grid-auto-rows:72px!important;gap:7px!important;align-items:stretch!important;width:100%!important;margin:0 0 12px!important;padding:0!important}
-body:has(#recordFilters.punchlist-filterbar) #dashboardCards.punchlist-dashboard>.dash-card{display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:space-between!important;box-sizing:border-box!important;width:100%!important;height:72px!important;min-height:72px!important;max-height:72px!important;margin:0!important;padding:9px 13px!important;gap:8px!important;border-radius:9px!important;overflow:hidden!important}
+body:has(#recordFilters.punchlist-filterbar) #dashboardCards.punchlist-dashboard>.dash-card{display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:space-between!important;box-sizing:border-box!important;width:100%!important;height:72px!important;min-height:72px!important;max-height:72px!important;margin:0!important;padding:8px 9px!important;gap:8px!important;border-radius:8px!important;overflow:hidden!important}
 body:has(#recordFilters.punchlist-filterbar) #dashboardCards.punchlist-dashboard .dash-card-info{display:flex!important;flex:1 1 auto!important;flex-direction:column!important;align-items:flex-start!important;justify-content:center!important;min-width:0!important}
-body:has(#recordFilters.punchlist-filterbar) #dashboardCards.punchlist-dashboard .dash-label{font-size:13px!important;line-height:1.15!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
-body:has(#recordFilters.punchlist-filterbar) #dashboardCards.punchlist-dashboard .dash-value{font-size:25px!important;line-height:1.08!important;margin-top:9px!important;white-space:nowrap!important}
-body:has(#recordFilters.punchlist-filterbar) #dashboardCards.punchlist-dashboard .dash-icon{display:grid!important;place-items:center!important;flex:0 0 30px!important;width:30px!important;height:30px!important;margin-left:8px!important;color:#2459a9!important}
-body:has(#recordFilters.punchlist-filterbar) #dashboardCards.punchlist-dashboard .dash-icon svg{display:block!important;width:28px!important;height:28px!important}
+body:has(#recordFilters.punchlist-filterbar) #dashboardCards.punchlist-dashboard .dash-label{font-size:9px!important;line-height:1.2!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
+body:has(#recordFilters.punchlist-filterbar) #dashboardCards.punchlist-dashboard .dash-value{font-size:18px!important;line-height:1.15!important;margin-top:4px!important;white-space:nowrap!important}
+body:has(#recordFilters.punchlist-filterbar) #dashboardCards.punchlist-dashboard .dash-icon{display:grid!important;place-items:center!important;flex:0 0 22px!important;width:22px!important;height:22px!important;margin-left:8px!important;color:#2459a9!important}
+body:has(#recordFilters.punchlist-filterbar) #dashboardCards.punchlist-dashboard .dash-icon svg{display:block!important;width:20px!important;height:20px!important}
 @media(max-width:700px){body:has(#recordFilters.punchlist-filterbar) #dashboardCards.punchlist-dashboard{grid-template-columns:repeat(2,minmax(0,1fr))!important;grid-auto-rows:68px!important;gap:8px!important;margin-bottom:10px!important}body:has(#recordFilters.punchlist-filterbar) #dashboardCards.punchlist-dashboard>.dash-card{height:68px!important;min-height:68px!important;max-height:68px!important}}
 /* Filters and clear-filter icon: same compact field height, padding and gaps as shared monitoring filters. */
 body:has(#recordFilters.punchlist-filterbar) #monitoringPanel #recordFilters.punchlist-filterbar{
@@ -7001,6 +7001,9 @@ body:has(#recordFilters.punchlist-filterbar) #monitoringPanel #recordFilters.pun
 body:has(#recordFilters.punchlist-filterbar) #monitoringPanel #recordFilters.punchlist-filterbar #resetFilters svg{
   display:block!important;width:15px!important;height:15px!important;fill:none!important;
   stroke:currentColor!important;stroke-width:1.8!important;stroke-linecap:round!important;stroke-linejoin:round!important;
+}
+body:has(#recordFilters.punchlist-filterbar) #monitoringPanel #recordFilters.punchlist-filterbar #resetFilters:hover{
+  background:#eff6ff!important;border-color:#93b4e5!important;color:#174b98!important;
 }
 /* Keep all five Punchlist filters and the clear icon on one row at every desktop width. */
 body:has(#recordFilters.punchlist-filterbar) #monitoringPanel #recordFilters.punchlist-filterbar{grid-template-columns:repeat(5,minmax(0,1fr)) 30px!important;flex-wrap:nowrap!important}
