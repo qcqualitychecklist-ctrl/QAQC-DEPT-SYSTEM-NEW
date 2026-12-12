@@ -11908,3 +11908,30 @@ body:has(#recordFilters.punchlist-filterbar) main>.intro #pageHeading{
   margin-bottom:4px!important;
 }
 </style>
+
+
+<style id="punchlist-green-line-offset-and-dashboard-icon-colors-fix-20261212">
+/* Nudge Punchlist heading/subtitle to the same 18px inset used by Rework. */
+body:has(#recordFilters.punchlist-filterbar) main>.intro{
+  padding-left:18px!important;
+}
+/* Keep each Punchlist dashboard icon exactly the same color as its number. */
+#dashboardCards.punchlist-dashboard>.punchlist-total .dash-icon,
+#dashboardCards.punchlist-dashboard>.punchlist-total .dash-icon svg,
+#dashboardCards.punchlist-dashboard>.punchlist-total .dash-icon svg *{color:#2563eb!important;stroke:#2563eb!important}
+#dashboardCards.punchlist-dashboard>.punchlist-qty .dash-icon,
+#dashboardCards.punchlist-dashboard>.punchlist-qty .dash-icon svg,
+#dashboardCards.punchlist-dashboard>.punchlist-qty .dash-icon svg *{color:#7c3aed!important;stroke:#7c3aed!important}
+#dashboardCards.punchlist-dashboard>.punchlist-delayed .dash-icon,
+#dashboardCards.punchlist-dashboard>.punchlist-delayed .dash-icon svg,
+#dashboardCards.punchlist-dashboard>.punchlist-delayed .dash-icon svg *{color:#dc2626!important;stroke:#dc2626!important}
+#dashboardCards.punchlist-dashboard>.punchlist-ontime .dash-icon,
+#dashboardCards.punchlist-dashboard>.punchlist-ontime .dash-icon svg,
+#dashboardCards.punchlist-dashboard>.punchlist-ontime .dash-icon svg *{color:#16a34a!important;stroke:#16a34a!important}
+#dashboardCards.punchlist-dashboard>.punchlist-plant .dash-icon,
+#dashboardCards.punchlist-dashboard>.punchlist-plant .dash-icon svg,
+#dashboardCards.punchlist-dashboard>.punchlist-plant .dash-icon svg *{color:#0891b2!important;stroke:#0891b2!important}
+#dashboardCards.punchlist-dashboard>.punchlist-client .dash-icon,
+#dashboardCards.punchlist-dashboard>.punchlist-client .dash-icon svg,
+#dashboardCards.punchlist-dashboard>.punchlist-client .dash-icon svg *{color:#d97706!important;stroke:#d97706!important}
+</style>
