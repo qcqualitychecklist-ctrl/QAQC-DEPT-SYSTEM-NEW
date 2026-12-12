@@ -11821,3 +11821,18 @@ body:has(#recordFilters.punchlist-filterbar) main>.intro{
   margin-bottom:14px!important;
 }
 </style>
+
+
+<style id="next-85px-and-punchlist-dashboard-align-rework-20261212">
+/* Requested Next button width for Transfer, FGTS and Rework. */
+body.transfer-monitoring-active #monitoringPanel>.toolbar #pagination button:last-child,
+body.fgts-monitoring-active #monitoringPanel>.toolbar #pagination button:last-child,
+body:has(#recordFilters.rework-filterbar) #monitoringPanel>.toolbar #pagination button:last-child{
+  width:85px!important;min-width:85px!important;max-width:85px!important;
+}
+/* Remove Punchlist's 4px upward offset so its dashboard cards sit lower,
+   aligned with the Rework dashboard row. */
+body:has(#recordFilters.punchlist-filterbar) #dashboardCards.punchlist-dashboard{
+  transform:translateY(0)!important;
+}
+</style>
