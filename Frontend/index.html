@@ -10666,3 +10666,35 @@ body.transfer-monitoring-active #monitoringPanel #recordFilters #resetFilters sv
 }
 </style>
 <!-- 2026-12-12: final consistent Transfer clear-filter and Rework action-button typography -->
+
+<style id="qaqc-20261212-rework-label-heading-banner-fixes">
+/* Transfer Monitoring: keep the icon-only Clear Filter square, but reduce height to 30px. */
+body.transfer-monitoring-active #monitoringPanel #recordFilters #resetFilters{
+  width:30px!important;min-width:30px!important;max-width:30px!important;flex:0 0 30px!important;
+  height:30px!important;min-height:30px!important;max-height:30px!important;
+}
+/* Rework labels: Item No., Panel Name and Qty match the main-field label size (Date Issue, J.O., etc.). */
+#reworkModal #reworkMainFields .field label,
+#reworkModal #reworkItemFields .field label{
+  font-size:10px!important;line-height:1.2!important;font-weight:800!important;
+  margin:0 0 3px!important;
+}
+/* Reduce the three section headings; same size in Add and Edit because both use reworkModal. */
+#reworkModal .rework-step-heading h4{
+  font-size:12px!important;line-height:1.15!important;font-weight:800!important;
+}
+/* Keep the Item: prefix visible and truncate only the long Panel Name with an ellipsis. */
+#reworkModal .rework-item-banner{display:flex!important;min-width:0!important;overflow:hidden!important}
+#reworkModal .rework-item-banner-title{
+  display:flex!important;align-items:baseline!important;flex:1 1 auto!important;
+  min-width:0!important;max-width:none!important;overflow:hidden!important;
+  white-space:nowrap!important;text-overflow:clip!important;
+}
+#reworkModal .rework-banner-prefix{display:inline-block!important;flex:0 0 auto!important;white-space:pre!important}
+#reworkModal .rework-banner-panel{
+  display:block!important;flex:1 1 auto!important;min-width:0!important;max-width:none!important;
+  overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important;
+}
+#reworkModal .rework-banner-number{white-space:nowrap!important}
+#reworkModal .rework-item-banner-title small{display:inline-block!important;flex:0 0 auto!important;white-space:nowrap!important}
+</style>
