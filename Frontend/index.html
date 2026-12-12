@@ -10967,3 +10967,29 @@ body.rework-monitoring-active #monitoringPanel>.toolbar{
 #reworkModal .rework-entry-actions{position:static!important;bottom:auto!important;inset:auto!important;z-index:auto!important;margin:14px 0 0!important;padding:12px 0 2px!important;background:transparent!important;border-top:1px solid #dce5f0!important;box-shadow:none!important}
 #reworkAttachmentsModal .rework-attachments-actions{display:none!important}
 </style>
+
+<style id="rework-actions-bottom-of-scroll-content">
+/* Buttons are the final row of the form content: scroll into view at the actual end. */
+#reworkModal .rework-entry-dialog{
+ display:flex!important;flex-direction:column!important;max-height:88vh!important;
+ overflow:hidden!important;padding:0!important;
+}
+#reworkModal .rework-entry-head{position:relative!important;top:auto!important;flex:0 0 auto!important}
+#reworkModal #reworkForm{
+ display:flex!important;flex:1 1 auto!important;flex-direction:column!important;
+ min-height:0!important;max-height:none!important;overflow-y:auto!important;
+ padding:14px 18px 16px!important;gap:13px!important;
+}
+#reworkModal .rework-entry-actions{
+ position:static!important;inset:auto!important;bottom:auto!important;z-index:auto!important;
+ flex:0 0 auto!important;align-self:stretch!important;box-sizing:border-box!important;
+ width:calc(100% + 36px)!important;margin:0 -18px -16px!important;
+ padding:12px 18px 16px!important;display:flex!important;justify-content:flex-end!important;
+ background:#fff!important;border-top:1px solid #dce5f0!important;
+ box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+}
+@media(max-width:700px){
+ #reworkModal #reworkForm{padding:12px 12px 14px!important}
+ #reworkModal .rework-entry-actions{width:calc(100% + 24px)!important;margin:0 -12px -14px!important;padding:10px 12px 14px!important}
+}
+</style>
