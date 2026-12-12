@@ -10333,3 +10333,28 @@ body.rework-monitoring-active #monitoringPanel table.rework-merged-table tbody t
  cursor:help!important;
 }
 </style>
+
+
+<style id="qaqc-sort-gap-and-rework-tooltip-cell-match-v2">
+/* FGTS label-to-select spacing must match the final Transfer toolbar spacing exactly. */
+body.fgts-monitoring-active #monitoringPanel>.toolbar #fgtsSortControl{
+  display:inline-flex!important;
+  align-items:center!important;
+  gap:5px!important;
+  margin:0!important;
+  padding:0!important;
+  white-space:nowrap!important;
+}
+body.fgts-monitoring-active #monitoringPanel>.toolbar #fgtsSortControl select{
+  width:112px!important;
+  min-width:112px!important;
+  max-width:112px!important;
+  margin:0!important;
+}
+/* Rework's high-specificity table rules had been restoring larger cell padding.
+   Match the actual FGTS table-cell inset so the native title tooltip anchor sits
+   on the same compact text area. */
+body:has(#recordFilters.rework-filterbar) #monitoringPanel .tablewrap table.rework-merged-table tbody td{
+  padding:6px 8px!important;
+}
+</style>
