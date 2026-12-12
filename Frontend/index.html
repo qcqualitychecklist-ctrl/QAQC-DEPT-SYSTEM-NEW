@@ -4372,44 +4372,7 @@ function openPdiDecisionModal(rec){
   const logo=document.querySelector('.system-topbar-logo');
   const requestHtml='<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Pre-Delivery Inspection Request</title>'+pdiRequestPrintStyles()+'</head><body>'+buildPdiRequestMarkup(updated,logo?logo.src:'',decision)+'
 
-<style id="punchlist-dashboard-six-card-standard-and-toolbar-isolation">
-/* Punchlist uses only its own Add Punchlist action; never inherit another module's toolbar buttons. */
-body:has(#recordFilters.punchlist-filterbar) #monitoringPanel>.toolbar .actions #addTransferRowBtn,
-body:has(#recordFilters.punchlist-filterbar) #monitoringPanel>.toolbar .actions #saveTransferRowsBtn,
-body:has(#recordFilters.punchlist-filterbar) #monitoringPanel>.toolbar .actions #addBtn,
-body:has(#recordFilters.punchlist-filterbar) #monitoringPanel>.toolbar .actions #additionalTransferBtn,
-body:has(#recordFilters.punchlist-filterbar) #monitoringPanel>.toolbar .actions #addReworkBtn,
-body:has(#recordFilters.punchlist-filterbar) #monitoringPanel>.toolbar .actions #addNcrBtn,
-body:has(#recordFilters.punchlist-filterbar) #monitoringPanel>.toolbar .actions #complaintAddBtn{display:none!important}
-/* Match the six-card Rework dashboard row: identical card height, spacing and compact text scale. */
-body:has(#recordFilters.punchlist-filterbar) #dashboardCards.punchlist-dashboard{
- display:grid!important;grid-template-columns:repeat(6,minmax(0,1fr))!important;
- grid-auto-rows:72px!important;gap:6px!important;align-items:stretch!important;
- width:100%!important;max-width:100%!important;min-width:0!important;
- margin:0 0 12px!important;padding:0!important;overflow:visible!important;
-}
-body:has(#recordFilters.punchlist-filterbar) #dashboardCards.punchlist-dashboard>.dash-card{
- display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:space-between!important;
- box-sizing:border-box!important;width:100%!important;height:72px!important;min-height:72px!important;max-height:72px!important;
- min-width:0!important;margin:0!important;padding:8px 9px!important;gap:6px!important;border-radius:8px!important;overflow:hidden!important;
-}
-body:has(#recordFilters.punchlist-filterbar) #dashboardCards.punchlist-dashboard .dash-card-info{
- display:flex!important;flex:1 1 auto!important;flex-direction:column!important;align-items:flex-start!important;justify-content:center!important;min-width:0!important;gap:4px!important;
-}
-body:has(#recordFilters.punchlist-filterbar) #dashboardCards.punchlist-dashboard .dash-label{
- font-size:9px!important;line-height:1.2!important;font-weight:700!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;
-}
-body:has(#recordFilters.punchlist-filterbar) #dashboardCards.punchlist-dashboard .dash-value{
- font-size:18px!important;line-height:1.15!important;margin-top:0!important;font-weight:800!important;white-space:nowrap!important;
-}
-body:has(#recordFilters.punchlist-filterbar) #dashboardCards.punchlist-dashboard .dash-icon{
- display:grid!important;place-items:center!important;flex:0 0 28px!important;width:28px!important;height:28px!important;margin-left:4px!important;
-}
-body:has(#recordFilters.punchlist-filterbar) #dashboardCards.punchlist-dashboard .dash-icon svg{display:block!important;width:26px!important;height:26px!important}
-@media(max-width:1100px){body:has(#recordFilters.punchlist-filterbar) #dashboardCards.punchlist-dashboard{grid-template-columns:repeat(3,minmax(0,1fr))!important}}
-@media(max-width:600px){body:has(#recordFilters.punchlist-filterbar) #dashboardCards.punchlist-dashboard{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}}
-</style>
-</body></html>';
+</body></html>';</body></html>';
   const payload={status:decision,qcInCharge:qc.value.trim(),reason:reason.value.trim(),newDate:date.value,newTime:time.value};
   save.disabled=true;save.textContent='Saving…';
   callServer('updatePdiStatusAndNotify',[ref,payload,requestHtml],result=>{
@@ -7224,6 +7187,43 @@ body:has(#recordFilters.rework-filterbar) #monitoringPanel #recordFilters.rework
  fill:none!important;stroke:currentColor!important;stroke-width:1.8!important;
  stroke-linecap:round!important;stroke-linejoin:round!important;box-sizing:border-box!important;
 }
+</style>
+<style id="punchlist-dashboard-six-card-standard-and-toolbar-isolation">
+/* Punchlist uses only its own Add Punchlist action; never inherit another module's toolbar buttons. */
+body:has(#recordFilters.punchlist-filterbar) #monitoringPanel>.toolbar .actions #addTransferRowBtn,
+body:has(#recordFilters.punchlist-filterbar) #monitoringPanel>.toolbar .actions #saveTransferRowsBtn,
+body:has(#recordFilters.punchlist-filterbar) #monitoringPanel>.toolbar .actions #addBtn,
+body:has(#recordFilters.punchlist-filterbar) #monitoringPanel>.toolbar .actions #additionalTransferBtn,
+body:has(#recordFilters.punchlist-filterbar) #monitoringPanel>.toolbar .actions #addReworkBtn,
+body:has(#recordFilters.punchlist-filterbar) #monitoringPanel>.toolbar .actions #addNcrBtn,
+body:has(#recordFilters.punchlist-filterbar) #monitoringPanel>.toolbar .actions #complaintAddBtn{display:none!important}
+/* Match the six-card Rework dashboard row: identical card height, spacing and compact text scale. */
+body:has(#recordFilters.punchlist-filterbar) #dashboardCards.punchlist-dashboard{
+ display:grid!important;grid-template-columns:repeat(6,minmax(0,1fr))!important;
+ grid-auto-rows:72px!important;gap:6px!important;align-items:stretch!important;
+ width:100%!important;max-width:100%!important;min-width:0!important;
+ margin:0 0 12px!important;padding:0!important;overflow:visible!important;
+}
+body:has(#recordFilters.punchlist-filterbar) #dashboardCards.punchlist-dashboard>.dash-card{
+ display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:space-between!important;
+ box-sizing:border-box!important;width:100%!important;height:72px!important;min-height:72px!important;max-height:72px!important;
+ min-width:0!important;margin:0!important;padding:8px 9px!important;gap:6px!important;border-radius:8px!important;overflow:hidden!important;
+}
+body:has(#recordFilters.punchlist-filterbar) #dashboardCards.punchlist-dashboard .dash-card-info{
+ display:flex!important;flex:1 1 auto!important;flex-direction:column!important;align-items:flex-start!important;justify-content:center!important;min-width:0!important;gap:4px!important;
+}
+body:has(#recordFilters.punchlist-filterbar) #dashboardCards.punchlist-dashboard .dash-label{
+ font-size:9px!important;line-height:1.2!important;font-weight:700!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;
+}
+body:has(#recordFilters.punchlist-filterbar) #dashboardCards.punchlist-dashboard .dash-value{
+ font-size:18px!important;line-height:1.15!important;margin-top:0!important;font-weight:800!important;white-space:nowrap!important;
+}
+body:has(#recordFilters.punchlist-filterbar) #dashboardCards.punchlist-dashboard .dash-icon{
+ display:grid!important;place-items:center!important;flex:0 0 28px!important;width:28px!important;height:28px!important;margin-left:4px!important;
+}
+body:has(#recordFilters.punchlist-filterbar) #dashboardCards.punchlist-dashboard .dash-icon svg{display:block!important;width:26px!important;height:26px!important}
+@media(max-width:1100px){body:has(#recordFilters.punchlist-filterbar) #dashboardCards.punchlist-dashboard{grid-template-columns:repeat(3,minmax(0,1fr))!important}}
+@media(max-width:600px){body:has(#recordFilters.punchlist-filterbar) #dashboardCards.punchlist-dashboard{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}}
 </style>
 </body></html>
 <style id="fgts-overview-axis-legend-bars-v1">
