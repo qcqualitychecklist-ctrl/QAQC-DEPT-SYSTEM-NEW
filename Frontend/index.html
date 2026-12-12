@@ -10638,3 +10638,31 @@ body.fgts-monitoring-active #monitoringPanel>.toolbar #fgtsSortControl select{
  window.addEventListener('resize',function(){if(active)place(active)});
 })();
 </script>
+
+<style id="qaqc-20261212-final-control-consistency">
+/* Transfer Monitoring: icon-only clear filter square, same 32px height as filter controls. */
+body.transfer-monitoring-active #monitoringPanel #recordFilters #resetFilters{
+  display:inline-flex!important;align-items:center!important;justify-content:center!important;
+  box-sizing:border-box!important;width:32px!important;min-width:32px!important;max-width:32px!important;
+  height:32px!important;min-height:32px!important;max-height:32px!important;flex:0 0 32px!important;
+  align-self:end!important;padding:0!important;margin:0 0 0 1px!important;
+  font-size:0!important;line-height:0!important;font-weight:700!important;
+}
+body.transfer-monitoring-active #monitoringPanel #recordFilters #resetFilters svg{
+  display:block!important;width:15px!important;height:15px!important;
+}
+/* Rework form controls must keep the same font weight on first and every later open. */
+#reworkModal .rework-add-description,
+#reworkModal .rework-add-description:hover,
+#reworkModal .rework-add-description:focus,
+#reworkModal .rework-add-description:active{
+  font-weight:800!important;
+}
+#reworkModal .rework-entry-actions button,
+#reworkModal .rework-entry-actions button:hover,
+#reworkModal .rework-entry-actions button:focus,
+#reworkModal .rework-entry-actions button:active{
+  font-weight:700!important;
+}
+</style>
+<!-- 2026-12-12: final consistent Transfer clear-filter and Rework action-button typography -->
