@@ -4981,7 +4981,7 @@ async function uploadReworkAttachments(files,jo,so,onProgress){
 function addReworkItem(data){
  data=data||{};const card=document.createElement('section');card.className='rework-form-item';card.dataset.itemKey=String((data.item&&data.item['Item ID'])||data.itemKey||('ITEM-'+Date.now()+'-'+Math.random().toString(36).slice(2,8)));
  const fields=document.createElement('div');fields.className='fields rework-item-fields';[['Item no.','text'],['Panel Name','text'],['Qty','number']].forEach(([name,type])=>{const f=reworkField(name,type,(data.item&&data.item[name])||'',name!=='Panel Name');f.input.dataset.itemField=name;if(name==='Panel Name'){f.input.readOnly=true;f.input.classList.add('rework-auto-field');f.input.placeholder='Automatically filled from Item No.'}if(name==='Qty')f.input.min='0';if(name==='Item no.'){f.input.addEventListener('change',()=>applyReworkItemLookup(card,true));f.input.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();applyReworkItemLookup(card,true)}})}fields.append(f.box)});card._reworkItemFields=fields;card._reworkJoItems=reworkCurrentJOItems.slice();el('reworkItemFields').append(fields);applyReworkItemLookup(card,false);
- const banner=document.createElement('div');banner.className='rework-item-banner';banner.innerHTML='<strong class="rework-item-banner-title"><span class="rework-banner-prefix">Item: </span><span class="rework-banner-panel">—</span></strong><span class="rework-item-qty">QTY: <b>—</b></span>';card._reworkBanner=banner;card.append(banner);
+ const banner=document.createElement('div');banner.className='rework-item-banner';banner.innerHTML='<span class="rework-item-cube" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="m12 2 9 5v10l-9 5-9-5V7l9-5Z"/><path d="m3.5 7.5 8.5 5 8.5-5M12 22V12.5M7.5 4.5l9 5"/></svg></span><strong class="rework-item-banner-title"><span class="rework-banner-prefix">Item: </span><span class="rework-banner-panel">—</span></strong><span class="rework-item-qty">QTY: <b>—</b></span>';card._reworkBanner=banner;card.append(banner);
  const list=document.createElement('div');list.className='rework-item-details';(data.Details&&data.Details.length?data.Details:[{}]).forEach(d=>addReworkDetail(d,list));const addDescriptionWrap=document.createElement('div');addDescriptionWrap.className='rework-add-description-wrap';addDescriptionWrap.append(button('＋ Add Rework Description','small rework-add-description',()=>addReworkDetail({},list)));card.append(list,addDescriptionWrap);el('reworkDetailsList').append(card);updateReworkItemBanner(card);renumberReworkItems();
 }
 function updateReworkItemBanner(card){if(!card)return;const get=n=>card._reworkItemFields?.querySelector('[data-item-field="'+n+'"]')?.value||'—';const panel=card.querySelector('.rework-banner-panel'),qty=card.querySelector('.rework-item-qty b');if(!panel||!qty)return;panel.textContent=get('Panel Name');panel.setAttribute('title',get('Panel Name'));panel.setAttribute('aria-label',get('Panel Name'));qty.textContent=get('Qty');}
@@ -10710,4 +10710,41 @@ body.transfer-monitoring-active #monitoringPanel #recordFilters #resetFilters{
 #reworkModal .rework-banner-prefix{flex:0 0 auto!important;white-space:pre!important}
 #reworkModal .rework-banner-panel{display:block!important;flex:1 1 auto!important;min-width:0!important;overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important}
 #reworkModal .rework-item-qty{flex:0 0 auto!important;margin-left:auto!important;white-space:nowrap!important}
+</style>
+
+<style id="qaqc-rework-20261212-compact-banner-buttons-toolbar">
+/* Shorter item banner; restore the cube icon and keep the item text separated from QTY. */
+#reworkModal .rework-item-banner{
+ display:flex!important;align-items:center!important;gap:9px!important;
+ min-height:34px!important;height:34px!important;max-height:34px!important;
+ margin:6px 0 6px!important;padding:3px 9px!important;box-sizing:border-box!important;
+}
+#reworkModal .rework-item-cube{display:flex!important;align-items:center!important;justify-content:center!important;flex:0 0 19px!important;width:19px!important;height:19px!important;color:#fff!important}
+#reworkModal .rework-item-cube svg{display:block!important;width:19px!important;height:19px!important}
+#reworkModal .rework-item-banner-title{font-size:14px!important;line-height:1.15!important;flex:1 1 auto!important;min-width:0!important}
+#reworkModal .rework-item-qty{font-size:11px!important;padding:3px 9px!important;margin-left:12px!important;line-height:1.1!important}
+/* Prevent hover/focus/pressed states from changing the requested button font weight. */
+#reworkModal .rework-add-description,
+#reworkModal .rework-add-description:hover,
+#reworkModal .rework-add-description:focus,
+#reworkModal .rework-add-description:focus-visible,
+#reworkModal .rework-add-description:active,
+#reworkModal .rework-entry-actions button,
+#reworkModal .rework-entry-actions button:hover,
+#reworkModal .rework-entry-actions button:focus,
+#reworkModal .rework-entry-actions button:focus-visible,
+#reworkModal .rework-entry-actions button:active,
+#reworkModal #reworkSave,
+#reworkModal #reworkSave:hover,
+#reworkModal #reworkSave:focus,
+#reworkModal #reworkSave:focus-visible,
+#reworkModal #reworkSave:active{
+ font-weight:600!important;text-shadow:none!important;
+}
+/* Reduce the vertical whitespace surrounding the Rework Monitoring toolbar only. */
+body.rework-monitoring-active #monitoringPanel>.toolbar{
+ padding-top:0!important;padding-bottom:0!important;
+ margin-top:0!important;margin-bottom:4px!important;
+ min-height:24px!important;
+}
 </style>
