@@ -11146,8 +11146,9 @@ body.rework-monitoring-active #monitoringPanel>.toolbar{
 body:has(#recordFilters.rework-filterbar) #monitoringPanel>.toolbar{
  position:static!important;top:auto!important;transform:none!important;
  display:flex!important;align-items:center!important;
- min-height:28px!important;height:28px!important;
- margin:0 0 7px!important;padding:0!important;
+ min-height:34px!important;height:34px!important;
+ margin:0 0 7px!important;padding:3px 0!important;
+ box-sizing:border-box!important;
 }
 body:has(#recordFilters.rework-filterbar) #monitoringPanel>.toolbar #pagination,
 body:has(#recordFilters.rework-filterbar) #monitoringPanel>.toolbar #pagination button,
@@ -11195,83 +11196,4 @@ body.rework-monitoring-active #monitoringPanel{
   border:0!important;border-radius:0!important;box-shadow:none!important;
 }
 
-/* Rework toolbar: center the refresh + pagination group, keep actions at the right. */
-body.rework-monitoring-active #monitoringPanel>.toolbar{
-  display:flex!important;align-items:center!important;justify-content:flex-start!important;
-  flex-wrap:nowrap!important;gap:6px!important;
-}
-body.rework-monitoring-active #monitoringPanel>.toolbar>.refresh-btn{
-  flex:0 0 auto!important;margin-left:auto!important;align-self:center!important;
-}
-body.rework-monitoring-active #monitoringPanel>.toolbar>#pagination{
-  flex:0 0 auto!important;margin-left:0!important;margin-right:auto!important;
-  align-self:center!important;
-}
-body.rework-monitoring-active #monitoringPanel>.toolbar>.actions{
-  flex:0 0 auto!important;margin-left:0!important;margin-right:0!important;
-  align-self:center!important;
-}
-@media(max-width:700px){
-  body.rework-monitoring-active #monitoringPanel>.toolbar{
-    flex-wrap:wrap!important;justify-content:flex-start!important;
-  }
-  body.rework-monitoring-active #monitoringPanel>.toolbar>.refresh-btn{
-    margin-left:0!important;
-  }
-  body.rework-monitoring-active #monitoringPanel>.toolbar>#pagination{
-    margin-right:auto!important;
-  }
-}
-
-/* Final Rework toolbar geometry: centered navigation, zero horizontal inset like FGTS. */
-body.rework-monitoring-active #monitoringPanel>.toolbar{
-  position:relative!important;display:grid!important;
-  grid-template-columns:minmax(0,1fr) auto auto minmax(0,1fr)!important;
-  align-items:center!important;justify-content:stretch!important;
-  column-gap:6px!important;row-gap:0!important;
-  width:100%!important;box-sizing:border-box!important;
-  padding:0!important;margin:0 0 7px!important;
-  height:30px!important;min-height:30px!important;max-height:30px!important;
-}
-body.rework-monitoring-active #monitoringPanel>.toolbar>.refresh-btn{
-  grid-column:2!important;grid-row:1!important;
-  justify-self:end!important;margin:0!important;
-  width:38px!important;min-width:38px!important;height:30px!important;min-height:30px!important;
-  box-sizing:border-box!important;padding:4px!important;align-self:center!important;
-}
-body.rework-monitoring-active #monitoringPanel>.toolbar>#pagination{
-  grid-column:3!important;grid-row:1!important;
-  justify-self:start!important;display:flex!important;align-items:center!important;
-  height:30px!important;min-height:30px!important;max-height:30px!important;
-  margin:0!important;padding:0!important;align-self:center!important;
-}
-body.rework-monitoring-active #monitoringPanel>.toolbar>#pagination button{
-  height:30px!important;min-height:30px!important;max-height:30px!important;
-  box-sizing:border-box!important;padding:5px 9px!important;
-  font-size:10px!important;line-height:1.1!important;border-radius:6px!important;
-}
-body.rework-monitoring-active #monitoringPanel>.toolbar>.actions{
-  position:absolute!important;right:0!important;top:0!important;
-  display:flex!important;align-items:center!important;justify-content:flex-end!important;
-  height:30px!important;min-height:30px!important;max-height:30px!important;
-  gap:6px!important;margin:0!important;padding:0!important;
-}
-body.rework-monitoring-active #monitoringPanel>.toolbar>.actions button{
-  height:28px!important;min-height:28px!important;max-height:28px!important;
-  box-sizing:border-box!important;padding:4px 9px!important;
-  font-size:10px!important;line-height:1.15!important;border-radius:6px!important;
-}
-@media(max-width:700px){
-  body.rework-monitoring-active #monitoringPanel>.toolbar{
-    display:flex!important;justify-content:flex-start!important;
-    flex-wrap:wrap!important;height:auto!important;min-height:30px!important;max-height:none!important;
-    padding:0!important;row-gap:6px!important;
-  }
-  body.rework-monitoring-active #monitoringPanel>.toolbar>.refresh-btn,
-  body.rework-monitoring-active #monitoringPanel>.toolbar>#pagination,
-  body.rework-monitoring-active #monitoringPanel>.toolbar>.actions{
-    position:static!important;margin:0!important;
-  }
-  body.rework-monitoring-active #monitoringPanel>.toolbar>.actions{margin-left:auto!important}
-}
 </style>
