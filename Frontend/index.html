@@ -3713,7 +3713,7 @@ function renderPagination(filteredCount){
  const label=document.createElement('span');label.className='pagination-label';
  label.textContent=recordsLoadedFully?'Page '+tablePage+' of '+pages:(records.length?'Loading pages…':'Loading records…');
  host.appendChild(label);
- const next=button(transferToolbar?'Next ›':'Next  ›','',()=>{if(recordsLoadedFully&&tablePage<pages){tablePage++;renderTable()}});
+ const next=button('Next  ›','',()=>{if(recordsLoadedFully&&tablePage<pages){tablePage++;renderTable()}});
  next.setAttribute('aria-label','Next page');next.disabled=!recordsLoadedFully||tablePage>=pages;host.appendChild(next);
  
 }
@@ -11745,6 +11745,44 @@ body:has(#recordFilters.rework-filterbar) #monitoringPanel>.toolbar #pagination 
   padding:5px 9px!important;font-size:10px!important;line-height:normal!important;
   font-weight:700!important;border:1px solid var(--line)!important;border-radius:6px!important;
   white-space:nowrap!important;
+}
+body.transfer-monitoring-active #monitoringPanel>.toolbar #pagination .pagination-label,
+body.fgts-monitoring-active #monitoringPanel>.toolbar #pagination .pagination-label,
+body:has(#recordFilters.rework-filterbar) #monitoringPanel>.toolbar #pagination .pagination-label{
+  font-size:10px!important;line-height:1.1!important;
+}
+</style>
+
+
+<style id="pagination-button-width-and-punchlist-card-final-20261212">
+/* Punchlist dashboard: enforce the requested 78px card size and J.O title scale. */
+body:has(#recordFilters.punchlist-filterbar) #dashboardCards.punchlist-dashboard{
+  grid-auto-rows:78px!important;
+}
+body:has(#recordFilters.punchlist-filterbar) #dashboardCards.punchlist-dashboard>.dash-card{
+  height:78px!important;min-height:78px!important;max-height:78px!important;
+}
+body:has(#recordFilters.punchlist-filterbar) #dashboardCards.punchlist-dashboard .dash-label{
+  font-size:13px!important;font-weight:700!important;line-height:1.2!important;
+}
+/* Match the J.O Register Previous/Next button proportions, not just height. */
+body.transfer-monitoring-active #monitoringPanel>.toolbar #pagination button,
+body.fgts-monitoring-active #monitoringPanel>.toolbar #pagination button,
+body:has(#recordFilters.rework-filterbar) #monitoringPanel>.toolbar #pagination button{
+  display:inline-flex!important;align-items:center!important;justify-content:center!important;
+  box-sizing:border-box!important;height:30px!important;min-height:30px!important;max-height:30px!important;
+  padding:5px 9px!important;font-size:10px!important;font-weight:700!important;
+  line-height:normal!important;border-radius:6px!important;white-space:nowrap!important;
+}
+body.transfer-monitoring-active #monitoringPanel>.toolbar #pagination button:first-child,
+body.fgts-monitoring-active #monitoringPanel>.toolbar #pagination button:first-child,
+body:has(#recordFilters.rework-filterbar) #monitoringPanel>.toolbar #pagination button:first-child{
+  width:70px!important;min-width:70px!important;max-width:70px!important;
+}
+body.transfer-monitoring-active #monitoringPanel>.toolbar #pagination button:last-child,
+body.fgts-monitoring-active #monitoringPanel>.toolbar #pagination button:last-child,
+body:has(#recordFilters.rework-filterbar) #monitoringPanel>.toolbar #pagination button:last-child{
+  width:54px!important;min-width:54px!important;max-width:54px!important;
 }
 body.transfer-monitoring-active #monitoringPanel>.toolbar #pagination .pagination-label,
 body.fgts-monitoring-active #monitoringPanel>.toolbar #pagination .pagination-label,
