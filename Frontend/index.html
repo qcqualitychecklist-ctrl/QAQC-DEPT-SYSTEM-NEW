@@ -11569,3 +11569,23 @@ body:has(#recordFilters.punchlist-filterbar) #monitoringPanel #recordFilters #re
   }
 }
 </style>
+
+<style id="shared-78px-dashboard-height-transfer-jo-fgts-rework-final-20261212">
+/* One shared desktop dashboard-card height for Transfer, J.O, FGTS and Rework. */
+body.transfer-monitoring-active #dashboardCards.transfer-dashboard,
+body.jo-register-active #dashboardCards.jo-dashboard,
+body.fgts-monitoring-active #dashboardCards.fgts-dashboard,
+body:has(#recordFilters.rework-filterbar) #dashboardCards.rework-dashboard{
+  grid-auto-rows:78px!important;
+  align-items:stretch!important;
+}
+body.transfer-monitoring-active #dashboardCards.transfer-dashboard>.dash-card,
+body.jo-register-active #dashboardCards.jo-dashboard>.dash-card,
+body.fgts-monitoring-active #dashboardCards.fgts-dashboard>.dash-card,
+body:has(#recordFilters.rework-filterbar) #dashboardCards.rework-dashboard>.dash-card{
+  box-sizing:border-box!important;
+  height:78px!important;
+  min-height:78px!important;
+  max-height:78px!important;
+}
+</style>
