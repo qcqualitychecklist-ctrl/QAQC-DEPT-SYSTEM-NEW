@@ -11470,3 +11470,102 @@ body.rework-monitoring-active #monitoringPanel{
 
 </style>
 </body></html>
+
+<style id="punchlist-final-jo-dashboard-and-filter-match-20261212">
+/* Punchlist only: match J.O Register dashboard geometry exactly. */
+body:has(#recordFilters.punchlist-filterbar) #dashboardCards.punchlist-dashboard{
+  display:grid!important;
+  grid-template-columns:repeat(6,minmax(0,1fr))!important;
+  grid-auto-flow:column!important;
+  grid-auto-rows:72px!important;
+  gap:10px!important;
+  margin:0 0 16px!important;
+  padding:0!important;
+  width:100%!important;
+  min-width:0!important;
+  overflow:visible!important;
+}
+body:has(#recordFilters.punchlist-filterbar) #dashboardCards.punchlist-dashboard .dash-card{
+  display:flex!important;
+  flex-direction:row!important;
+  align-items:center!important;
+  justify-content:space-between!important;
+  width:100%!important;
+  height:72px!important;
+  min-height:72px!important;
+  max-height:72px!important;
+  box-sizing:border-box!important;
+  padding:10px 14px!important;
+  gap:8px!important;
+  border-radius:9px!important;
+}
+body:has(#recordFilters.punchlist-filterbar) #dashboardCards.punchlist-dashboard .dash-card-info{
+  display:flex!important;
+  flex-direction:column!important;
+  align-items:flex-start!important;
+  justify-content:center!important;
+  min-width:0!important;
+}
+body:has(#recordFilters.punchlist-filterbar) #dashboardCards.punchlist-dashboard .dash-label{
+  font-size:14px!important;
+  line-height:1.15!important;
+  white-space:nowrap!important;
+}
+body:has(#recordFilters.punchlist-filterbar) #dashboardCards.punchlist-dashboard .dash-value{
+  font-size:29px!important;
+  line-height:1.1!important;
+  margin-top:4px!important;
+}
+body:has(#recordFilters.punchlist-filterbar) #dashboardCards.punchlist-dashboard .dash-icon{
+  display:grid!important;
+  place-items:center!important;
+  width:34px!important;
+  height:34px!important;
+  flex:0 0 34px!important;
+}
+body:has(#recordFilters.punchlist-filterbar) #dashboardCards.punchlist-dashboard .dash-icon svg{
+  display:block!important;
+  width:32px!important;
+  height:32px!important;
+}
+/* Do not show the PDI-only Manual Request action on Punchlist. */
+body:has(#recordFilters.punchlist-filterbar) #monitoringPanel>.toolbar .actions #addPdiBtn{
+  display:none!important;
+}
+/* Restore the same 15px outlined funnel drawing used by J.O Register / FGTS. */
+body:has(#recordFilters.punchlist-filterbar) #monitoringPanel #recordFilters #resetFilters{
+  display:inline-flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+}
+body:has(#recordFilters.punchlist-filterbar) #monitoringPanel #recordFilters #resetFilters svg{
+  display:block!important;
+  visibility:visible!important;
+  opacity:1!important;
+  width:15px!important;
+  height:15px!important;
+  min-width:15px!important;
+  min-height:15px!important;
+  max-width:15px!important;
+  max-height:15px!important;
+  flex:0 0 15px!important;
+  fill:none!important;
+  stroke:currentColor!important;
+  stroke-width:1.8!important;
+  stroke-linecap:round!important;
+  stroke-linejoin:round!important;
+  box-sizing:border-box!important;
+}
+@media(max-width:1100px){
+  body:has(#recordFilters.punchlist-filterbar) #dashboardCards.punchlist-dashboard{
+    grid-template-columns:repeat(4,minmax(0,1fr))!important;
+    grid-auto-flow:row!important;
+  }
+}
+@media(max-width:600px){
+  body:has(#recordFilters.punchlist-filterbar) #dashboardCards.punchlist-dashboard{
+    grid-template-columns:repeat(2,minmax(0,1fr))!important;
+    grid-auto-flow:row!important;
+  }
+}
+</style>
