@@ -11696,6 +11696,96 @@ body.rework-monitoring-active #monitoringPanel{
 }
 
 </style>
+
+<style id="rework-detail-requested-sizing-fix-20261213">
+/* Rework Full Details header title: enlarge the title itself, not only its icon. */
+#reworkViewModal .rework-view-dialog>.dialoghead h3{
+  font-size:22px!important;
+  line-height:1.2!important;
+  font-weight:800!important;
+}
+/* Compact the actual Cancel and Print button dimensions while keeping their labels readable. */
+#reworkViewModal .rework-view-actions{gap:9px!important;padding:9px 16px!important}
+#reworkViewModal .rework-view-actions button{
+  min-width:94px!important;
+  width:auto!important;
+  min-height:36px!important;
+  height:36px!important;
+  padding:5px 12px!important;
+  font-size:13px!important;
+  font-weight:700!important;
+}
+#reworkViewModal .rework-view-actions button.primary{min-width:118px!important}
+#reworkViewModal .rework-view-actions button.primary svg{width:17px!important;height:17px!important}
+
+/* Printed/view form masthead: smaller GEMCOR logo, uppercase larger title,
+   and centered QAQC Department in its own right-hand area. */
+.rework-print-masthead{
+  grid-template-columns:170px 3px minmax(0,1fr) 3px 180px!important;
+  gap:10px!important;
+}
+.rework-print-brand{justify-content:center!important}
+.rework-print-logo{
+  width:100%!important;
+  max-width:170px!important;
+  height:50px!important;
+  object-fit:contain!important;
+  object-position:center!important;
+}
+.rework-print-heading{
+  align-items:center!important;
+  justify-content:center!important;
+  text-align:center!important;
+}
+.rework-print-heading strong{
+  font-size:30px!important;
+  line-height:1.08!important;
+  font-weight:900!important;
+  text-transform:uppercase!important;
+}
+.rework-qc-brand{
+  justify-self:stretch!important;
+  width:100%!important;
+  min-height:60px!important;
+  justify-content:center!important;
+  text-align:center!important;
+}
+.rework-qc-brand-copy{align-items:center!important;text-align:center!important}
+@media(max-width:760px){
+  .rework-print-masthead{grid-template-columns:112px 2px minmax(0,1fr) 2px 112px!important;gap:5px!important}
+  .rework-print-logo{max-width:112px!important;height:42px!important}
+  .rework-print-heading strong{font-size:19px!important}
+  .rework-qc-brand{justify-content:center!important}
+  .rework-qc-brand-copy strong{font-size:12px!important}
+}
+@media print{
+  .rework-print-masthead{grid-template-columns:170px 3px minmax(0,1fr) 3px 180px!important}
+  .rework-print-logo{max-width:170px!important;height:50px!important}
+  .rework-print-heading strong{font-size:27px!important}
+}
+</style>
+<script id="remove-stray-literal-newline-markers-20261213">
+(function(){
+  function removeStrayMarkers(root){
+    if(!root)return;
+    var walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT),nodes=[],node;
+    while((node=walker.nextNode()))if(/^(?:\\\\n|\\/n)$/.test(String(node.nodeValue||'').trim()))nodes.push(node);
+    nodes.forEach(function(textNode){if(textNode.parentNode)textNode.parentNode.removeChild(textNode);});
+  }
+  function clean(){removeStrayMarkers(document.body);}
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',clean,{once:true});else clean();
+  var observer=new MutationObserver(function(records){
+    records.forEach(function(record){
+      record.addedNodes.forEach(function(node){
+        if(node.nodeType===Node.TEXT_NODE){if(/^(?:\\\\n|\\/n)$/.test(String(node.nodeValue||'').trim()))node.parentNode&&node.parentNode.removeChild(node);}
+        else if(node.nodeType===Node.ELEMENT_NODE)removeStrayMarkers(node);
+      });
+    });
+  });
+  function observe(){if(document.body)observer.observe(document.body,{childList:true,subtree:true});}
+  if(document.body)observe();else document.addEventListener('DOMContentLoaded',observe,{once:true});
+})();
+</script>
 </body></html>
 
 <style id="punchlist-final-jo-dashboard-and-filter-match-20261212">
