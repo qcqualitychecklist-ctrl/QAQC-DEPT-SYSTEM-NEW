@@ -3255,7 +3255,26 @@ body:has(#recordFilters.rework-filterbar) #dashboardCards.rework-dashboard .dash
  .rework-print-section-bar,.rework-print-description-head,.rework-print-status,.rework-print-value-badge,.rework-print-footer{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}
  .rework-print-description,.rework-print-picture,.rework-print-signatures{break-inside:avoid}
 }
-</style></head><body>
+</style><style id="rework-full-detail-final-adjustments-20261213">
+#reworkViewModal .rework-view-dialog{width:min(980px,96vw)!important;max-width:980px!important;max-height:90vh!important;overflow:hidden!important;display:flex!important;flex-direction:column!important}
+#reworkViewModal>.rework-view-dialog>.dialoghead{flex:0 0 auto!important;padding:14px 18px!important;background:#092e66!important;color:#fff!important;border-bottom:3px solid #16834a!important}
+#reworkViewModal .dialoghead h3{margin:0!important;color:#fff!important;font-size:17px!important;font-weight:800!important}
+#reworkViewModal .dialoghead .muted{color:#dbe7f5!important;font-size:11px!important}
+#reworkViewModal .rework-view-content{min-height:0!important;overflow-y:auto!important;padding:14px 18px!important}
+#reworkViewModal .rework-view-actions{flex:0 0 auto!important;display:flex!important;justify-content:flex-end!important;gap:8px!important;padding:11px 18px!important;border-top:1px solid #dfe6ef!important;background:#fff!important}
+#reworkViewModal .rework-print-button{display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:7px!important;min-width:100px!important;height:36px!important;padding:0 15px!important;border-radius:8px!important;background:#2459a9!important;border:1px solid #2459a9!important;color:#fff!important;font-weight:800!important;box-shadow:0 2px 5px #142b4a20!important}
+#reworkViewModal .rework-print-button svg{display:block!important;flex:0 0 16px!important}
+#reworkViewModal .rework-print-sheet{max-width:100%!important}
+#reworkViewModal .rework-print-panel-name{font-size:10.5px!important;line-height:1.2!important;white-space:normal!important;overflow-wrap:anywhere!important;word-break:normal!important}
+#reworkViewModal .rework-print-signature{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:flex-end!important;gap:3px!important;padding:4px 8px!important}
+#reworkViewModal .rework-print-signature .rework-print-signer{order:0!important;display:block!important;min-height:16px!important;width:100%!important;text-align:center!important;font-size:12px!important;font-weight:700!important;line-height:1.15!important}
+#reworkViewModal .rework-print-signature .rework-print-signature-line{order:1!important;width:88%!important;margin:0 auto!important}
+#reworkViewModal .rework-print-signature .rework-print-role{order:2!important;display:block!important;margin:1px 0 0!important;text-align:center!important;font-size:10px!important;font-weight:700!important}
+#reworkViewModal .rework-print-signature>strong{display:none!important}
+@media(max-width:760px){#reworkViewModal .rework-view-dialog{width:96vw!important;max-width:96vw!important}#reworkViewModal .rework-view-content{padding:10px!important}}
+@media print{#reworkViewModal .rework-view-dialog{display:block!important;max-height:none!important;overflow:visible!important}#reworkViewModal .rework-view-content{overflow:visible!important}#reworkViewModal .rework-print-panel-name{font-size:9.5px!important;line-height:1.15!important;white-space:normal!important;overflow-wrap:anywhere!important}#reworkViewModal .rework-print-signature{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:flex-end!important;gap:3px!important}#reworkViewModal .rework-print-signature .rework-print-signer{order:0!important}#reworkViewModal .rework-print-signature .rework-print-signature-line{order:1!important}#reworkViewModal .rework-print-signature .rework-print-role{order:2!important}}
+</style>
+</head><body>
 
 <section id="publicPdiPage" class="pdi-request-page" style="display:none">
  <div class="pdi-request-card">
@@ -4728,37 +4747,7 @@ function printPdiRequest(rec){
  const doc=win.document;
  doc.open();
  doc.write('<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Pre-Delivery Inspection Request</title>'+pdiRequestPrintStyles()+'
-<style id="rework-full-detail-final-adjustments-20261213">
-/* Rework Full Detail viewing form: match the Add Rework dialog footprint. */
-#reworkViewModal .rework-view-dialog{width:min(980px,96vw)!important;max-width:980px!important;max-height:90vh!important;overflow:hidden!important;display:flex!important;flex-direction:column!important}
-#reworkViewModal>.rework-view-dialog>.dialoghead{flex:0 0 auto!important;padding:14px 18px!important;background:#092e66!important;color:#fff!important;border-bottom:3px solid #16834a!important}
-#reworkViewModal .dialoghead h3{margin:0!important;color:#fff!important;font-size:17px!important;font-weight:800!important}
-#reworkViewModal .dialoghead .muted{color:#dbe7f5!important;font-size:11px!important}
-#reworkViewModal .rework-view-content{min-height:0!important;overflow-y:auto!important;padding:14px 18px!important}
-#reworkViewModal .rework-view-actions{flex:0 0 auto!important;display:flex!important;justify-content:flex-end!important;gap:8px!important;padding:11px 18px!important;border-top:1px solid #dfe6ef!important;background:#fff!important}
-#reworkViewModal .rework-print-button{display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:7px!important;min-width:100px!important;height:36px!important;padding:0 15px!important;border-radius:8px!important;background:#2459a9!important;border:1px solid #2459a9!important;color:#fff!important;font-weight:800!important;box-shadow:0 2px 5px #142b4a20!important}
-#reworkViewModal .rework-print-button svg{display:block!important;flex:0 0 16px!important}
-#reworkViewModal .rework-print-sheet{max-width:100%!important}
-#reworkViewModal .rework-print-panel-name{font-size:10.5px!important;line-height:1.2!important;white-space:normal!important;overflow-wrap:anywhere!important;word-break:normal!important}
-#reworkViewModal .rework-print-signature{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:flex-end!important;gap:3px!important;padding:4px 8px!important}
-#reworkViewModal .rework-print-signature .rework-print-signer{order:0!important;display:block!important;min-height:16px!important;width:100%!important;text-align:center!important;font-size:12px!important;font-weight:700!important;line-height:1.15!important}
-#reworkViewModal .rework-print-signature .rework-print-signature-line{order:1!important;width:88%!important;margin:0 auto!important}
-#reworkViewModal .rework-print-signature .rework-print-role{order:2!important;display:block!important;margin:1px 0 0!important;text-align:center!important;font-size:10px!important;font-weight:700!important}
-#reworkViewModal .rework-print-signature>strong{display:none!important}
-@media(max-width:760px){
- #reworkViewModal .rework-view-dialog{width:96vw!important;max-width:96vw!important}
- #reworkViewModal .rework-view-content{padding:10px!important}
-}
-@media print{
- #reworkViewModal .rework-view-dialog{display:block!important;max-height:none!important;overflow:visible!important}
- #reworkViewModal .rework-view-content{overflow:visible!important}
- #reworkViewModal .rework-print-panel-name{font-size:9.5px!important;line-height:1.15!important;white-space:normal!important;overflow-wrap:anywhere!important}
- #reworkViewModal .rework-print-signature{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:flex-end!important;gap:3px!important}
- #reworkViewModal .rework-print-signature .rework-print-signer{order:0!important}
- #reworkViewModal .rework-print-signature .rework-print-signature-line{order:1!important}
- #reworkViewModal .rework-print-signature .rework-print-role{order:2!important}
-}
-</style>
+
 </head><body>'+buildPdiRequestMarkup(rec,logo?logo.src:'')+'</body></html>');
  doc.close();
  win.focus();
