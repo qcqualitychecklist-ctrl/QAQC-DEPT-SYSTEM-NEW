@@ -3290,6 +3290,33 @@ body:has(#recordFilters.rework-filterbar) #dashboardCards.rework-dashboard .dash
 #reworkViewModal .rework-view-actions button.primary{background:#2459a9!important;color:#fff!important;border:1px solid #2459a9!important}
 @media print{@page{size:A4 portrait;margin:8mm}#reworkViewModal .dialoghead,#reworkViewModal .rework-view-actions{display:none!important}}
 </style>
+<style id="rework-detail-header-qaqc-logo-print-fix">
+.rework-print-masthead{grid-template-columns:200px 3px minmax(0,1fr) 3px 155px!important;gap:10px!important;min-height:70px!important}
+.rework-print-brand{height:62px!important}
+.rework-print-logo{height:58px!important;width:100%!important;object-fit:contain!important;object-position:left center!important}
+.rework-print-brand-divider{height:60px!important;width:3px!important;background:#079b48!important}
+.rework-print-heading{min-width:0!important;text-align:center!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:3px!important}
+.rework-print-heading strong{font-size:24px!important;line-height:1.05!important;font-weight:900!important;color:#092c60!important}
+.rework-print-heading span{font-size:21px!important;line-height:1.08!important;font-weight:850!important;color:#092c60!important}
+.rework-qc-brand{justify-self:end;display:flex;align-items:center;justify-content:center;gap:7px;min-width:0;color:#102e62}
+.rework-qc-brand-mark{width:43px;height:43px;flex:0 0 43px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#08a83e;box-shadow:0 2px 5px #082f4930}
+.rework-qc-brand-mark svg{width:25px;height:25px;fill:#fff}
+.rework-qc-brand-copy{display:flex;flex-direction:column;gap:2px;min-width:0}
+.rework-qc-brand-copy strong{font-size:18px;line-height:1;font-weight:950;letter-spacing:.3px;color:#102e62}
+.rework-qc-brand-copy small{font-size:7px;line-height:1.1;font-weight:700;color:#52647d;white-space:normal}
+.rework-print-qc-divider{height:60px!important}
+#reworkViewTitle{display:flex!important;align-items:center!important;gap:9px!important}
+#reworkViewTitle .rework-view-title-icon{width:36px;height:36px;flex:0 0 36px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;background:#08a83e;color:#fff;box-shadow:0 2px 5px #08a83e45}
+#reworkViewTitle .rework-view-title-icon svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#reworkViewModal .rework-view-actions{display:flex!important;align-items:center!important;justify-content:flex-end!important;gap:12px!important;margin:0!important;padding:12px 18px!important;border-top:1px solid #dce5f0!important;background:#fff!important}
+#reworkViewModal .rework-view-actions button{display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:8px!important;min-width:125px!important;min-height:48px!important;padding:7px 17px!important;border-radius:8px!important;font-size:15px!important;font-weight:850!important}
+#reworkViewModal .rework-view-actions button:not(.primary){order:1!important;border:1.5px solid #1264ff!important;background:#fff!important;color:#0752e8!important}
+#reworkViewModal .rework-view-actions button.primary{order:2!important;min-width:185px!important;background:#08a83e!important;border:1.5px solid #08a83e!important;color:#fff!important}
+#reworkViewModal .rework-view-actions button.primary svg{width:21px!important;height:21px!important}
+#reworkViewModal .rework-print-panel-name,#reworkViewModal .rework-print-person-in-charge{white-space:nowrap!important;overflow:hidden!important;overflow-wrap:normal!important;word-break:normal!important;text-overflow:clip!important}
+@media(max-width:760px){.rework-print-masthead{grid-template-columns:130px 2px minmax(0,1fr) 2px 105px!important;gap:6px!important}.rework-print-brand,.rework-print-logo{height:48px!important}.rework-print-brand-divider{height:48px!important;width:2px!important}.rework-print-heading strong{font-size:16px!important}.rework-print-heading span{font-size:14px!important}.rework-qc-brand-mark{width:34px;height:34px;flex-basis:34px}.rework-qc-brand-mark svg{width:20px;height:20px}.rework-qc-brand-copy strong{font-size:14px}.rework-qc-brand-copy small{font-size:5.5px}.rework-print-qc-divider{height:48px!important}}
+@media(max-width:520px){#reworkViewModal .rework-view-actions{gap:8px!important;padding:10px!important}#reworkViewModal .rework-view-actions button{min-width:105px!important;min-height:40px!important;padding:6px 13px!important;font-size:13px!important}#reworkViewModal .rework-view-actions button.primary{min-width:130px!important}}
+</style>
 </head><body>
 
 <section id="publicPdiPage" class="pdi-request-page" style="display:none">
@@ -5207,33 +5234,7 @@ function printReworkDetails(){
  if(!printWindow){showStatus(false,'Print window blocked','Allow pop-ups for this site, then click Print again.');return;}
  const styles=[...document.querySelectorAll('style,link[rel="stylesheet"]')].map(node=>node.outerHTML).join('');
  const printCss='<style>@page{size:A4 portrait;margin:8mm}html,body{margin:0!important;padding:0!important;background:#fff!important}body{width:194mm!important;max-width:194mm!important;overflow:visible!important}.rework-print-sheet{width:194mm!important;max-width:194mm!important;margin:0!important;padding:0!important;box-sizing:border-box!important;break-inside:avoid!important}.rework-print-section,.rework-print-signatures{break-inside:avoid!important}.rework-print-masthead{grid-template-columns:48mm 1mm minmax(0,1fr) 1mm 38mm!important;gap:2mm!important;min-height:17mm!important}.rework-print-brand,.rework-print-logo{height:15mm!important}.rework-print-brand-divider{height:15mm!important;width:1mm!important}.rework-print-heading strong{font-size:14pt!important}.rework-print-heading span{font-size:12pt!important}.rework-qc-brand{gap:1.5mm!important}.rework-qc-brand-mark{width:10mm!important;height:10mm!important;flex:0 0 10mm!important}.rework-qc-brand-mark svg{width:6mm!important;height:6mm!important}.rework-qc-brand-copy strong{font-size:11pt!important}.rework-qc-brand-copy small{font-size:4.5pt!important}.rework-print-section{margin-bottom:2mm!important}.rework-print-section-bar{height:6.5mm!important}.rework-print-section-bar strong{font-size:8pt!important}.rework-print-table th,.rework-print-table td{padding:1mm 1.5mm!important;font-size:6.5pt!important}.rework-print-description{margin:1.2mm 1.5mm!important}.rework-print-description-head{height:6mm!important;padding:0 1.5mm!important}.rework-print-description-head strong{font-size:8pt!important}.rework-print-description-row{min-height:7mm!important;grid-template-columns:30mm minmax(0,1fr)!important;padding:0 1.5mm!important}.rework-print-description-row strong,.rework-print-description-row span{font-size:6.5pt!important}.rework-print-detail-table th,.rework-print-detail-table td{font-size:6pt!important;padding:.8mm 1mm!important}.rework-print-gallery{gap:1.5mm!important;padding:1.5mm!important}.rework-print-picture img,.rework-print-picture-fallback{height:20mm!important}.rework-print-signatures{margin:2mm 1.5mm 0!important;padding-top:1.5mm!important}.rework-print-signature{min-height:12mm!important}.rework-print-signature .rework-print-signer{font-size:7pt!important}.rework-print-signature .rework-print-role{font-size:6pt!important}.rework-print-panel-name,.rework-print-person-in-charge{white-space:nowrap!important;overflow:hidden!important;text-overflow:clip!important}</style>';
- printWindow.document.open();printWindow.document.write('<!doctype html><html><head><meta charset="utf-8"><title>Rework Record</title>'+styles+printCss+'<style id="rework-detail-header-qaqc-logo-print-fix">
-.rework-print-masthead{grid-template-columns:200px 3px minmax(0,1fr) 3px 155px!important;gap:10px!important;min-height:70px!important}
-.rework-print-brand{height:62px!important}
-.rework-print-logo{height:58px!important;width:100%!important;object-fit:contain!important;object-position:left center!important}
-.rework-print-brand-divider{height:60px!important;width:3px!important;background:#079b48!important}
-.rework-print-heading{min-width:0!important;text-align:center!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:3px!important}
-.rework-print-heading strong{font-size:24px!important;line-height:1.05!important;font-weight:900!important;color:#092c60!important}
-.rework-print-heading span{font-size:21px!important;line-height:1.08!important;font-weight:850!important;color:#092c60!important}
-.rework-qc-brand{justify-self:end;display:flex;align-items:center;justify-content:center;gap:7px;min-width:0;color:#102e62}
-.rework-qc-brand-mark{width:43px;height:43px;flex:0 0 43px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#08a83e;box-shadow:0 2px 5px #082f4930}
-.rework-qc-brand-mark svg{width:25px;height:25px;fill:#fff}
-.rework-qc-brand-copy{display:flex;flex-direction:column;gap:2px;min-width:0}
-.rework-qc-brand-copy strong{font-size:18px;line-height:1;font-weight:950;letter-spacing:.3px;color:#102e62}
-.rework-qc-brand-copy small{font-size:7px;line-height:1.1;font-weight:700;color:#52647d;white-space:normal}
-.rework-print-qc-divider{height:60px!important}
-#reworkViewTitle{display:flex!important;align-items:center!important;gap:9px!important}
-#reworkViewTitle .rework-view-title-icon{width:36px;height:36px;flex:0 0 36px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;background:#08a83e;color:#fff;box-shadow:0 2px 5px #08a83e45}
-#reworkViewTitle .rework-view-title-icon svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-#reworkViewModal .rework-view-actions{display:flex!important;align-items:center!important;justify-content:flex-end!important;gap:12px!important;margin:0!important;padding:12px 18px!important;border-top:1px solid #dce5f0!important;background:#fff!important}
-#reworkViewModal .rework-view-actions button{display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:8px!important;min-width:125px!important;min-height:48px!important;padding:7px 17px!important;border-radius:8px!important;font-size:15px!important;font-weight:850!important}
-#reworkViewModal .rework-view-actions button:not(.primary){order:1!important;border:1.5px solid #1264ff!important;background:#fff!important;color:#0752e8!important}
-#reworkViewModal .rework-view-actions button.primary{order:2!important;min-width:185px!important;background:#08a83e!important;border:1.5px solid #08a83e!important;color:#fff!important}
-#reworkViewModal .rework-view-actions button.primary svg{width:21px!important;height:21px!important}
-#reworkViewModal .rework-print-panel-name,#reworkViewModal .rework-print-person-in-charge{white-space:nowrap!important;overflow:hidden!important;overflow-wrap:normal!important;word-break:normal!important;text-overflow:clip!important}
-@media(max-width:760px){.rework-print-masthead{grid-template-columns:130px 2px minmax(0,1fr) 2px 105px!important;gap:6px!important}.rework-print-brand,.rework-print-logo{height:48px!important}.rework-print-brand-divider{height:48px!important;width:2px!important}.rework-print-heading strong{font-size:16px!important}.rework-print-heading span{font-size:14px!important}.rework-qc-brand-mark{width:34px;height:34px;flex-basis:34px}.rework-qc-brand-mark svg{width:20px;height:20px}.rework-qc-brand-copy strong{font-size:14px}.rework-qc-brand-copy small{font-size:5.5px}.rework-print-qc-divider{height:48px!important}}
-@media(max-width:520px){#reworkViewModal .rework-view-actions{gap:8px!important;padding:10px!important}#reworkViewModal .rework-view-actions button{min-width:105px!important;min-height:40px!important;padding:6px 13px!important;font-size:13px!important}#reworkViewModal .rework-view-actions button.primary{min-width:130px!important}}
-</style>
+ printWindow.document.open();printWindow.document.write('<!doctype html><html><head><meta charset="utf-8"><title>Rework Record</title>'+styles+printCss+'
 </head><body>'+sheet.outerHTML+'</body></html>');printWindow.document.close();
  const runPrint=()=>{const copy=printWindow.document.querySelector('.rework-print-sheet');if(!copy)return;const height=copy.scrollHeight||copy.getBoundingClientRect().height;const width=copy.scrollWidth||copy.getBoundingClientRect().width;const scale=Math.min(1,1050/Math.max(height,1),735/Math.max(width,1));copy.style.zoom=String(scale);printWindow.focus();printWindow.print();};
  const images=[...printWindow.document.querySelectorAll('.rework-print-sheet img')];
