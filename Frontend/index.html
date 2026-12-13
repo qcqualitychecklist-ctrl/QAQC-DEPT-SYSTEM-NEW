@@ -4733,7 +4733,7 @@ function renderPunchlistTable(){
  const from=el('monthFrom')?.value||'',to=el('monthTo')?.value||'',status=el('statusFilter')?.value||'',classification=el('punchlistClassificationFilter')?.value||'',category=el('punchlistCategoryFilter')?.value||'',section=el('punchlistSectionFilter')?.value||'',q=String(el('search')?.value||'').trim().toLowerCase();
  const shown=records.filter(r=>{const date=String(r['Date Issue']||'').slice(0,7);if(from&&(!date||date<from))return false;if(to&&(!date||date>to))return false;if(status&&String(r.Status||'Open').toLowerCase()!==status.toLowerCase())return false;if(classification&&String(r.Classification||'')!==classification)return false;if(category&&String(r.Category||'')!==category)return false;if(section&&String(r['Concern Section']||'')!==section)return false;if(q&&!JSON.stringify(r).toLowerCase().includes(q))return false;return true});
  const referenceNumbers=new Set(shown.map(r=>String(r['Ref. No.']||'').trim()).filter(Boolean)),closed=shown.filter(r=>String(r.Status||'Open').toLowerCase()==='closed').length,open=shown.length-closed;
- const timeliness=r=>{const target=String(r['Target Date']||'').slice(0,10),done=String(r['Closed Date']||'').slice(0,10);if(!done||!target)return 'Pending';return done<=target?'On Time':'Delayed'};
+ const timeliness=r=>{const target=String(r['Target Date']||'').slice(0,10),done=String(r['Closed Date']||'').slice(0,10);if(!target)return 'Pending';if(done)return done<=target?'On Time':'Delayed';const today=new Date();const todayKey=[today.getFullYear(),String(today.getMonth()+1).padStart(2,'0'),String(today.getDate()).padStart(2,'0')].join('-');return todayKey<=target?'On Time':'Delayed'};
  const delayed=shown.filter(r=>timeliness(r)==='Delayed').length,onTime=shown.filter(r=>timeliness(r)==='On Time').length,plantDriven=shown.filter(r=>String(r.Classification||'').trim()==='Plant Driven').length,clientRequest=shown.filter(r=>String(r.Classification||'').trim()==='Client Request').length;
  const qtyByItem=new Map();shown.forEach(r=>{const key=[r['J.O'],r['S.O'],r.Client,r.Item,r['Panel Name']].map(v=>String(v||'').trim()).join('¦');if(!qtyByItem.has(key))qtyByItem.set(key,Number(String(r.Qty??0).replace(/,/g,''))||0)});const totalPunchlistQty=[...qtyByItem.values()].reduce((sum,v)=>sum+v,0);
  el('dashboardCards').innerHTML='';[['Total Punchlist',referenceNumbers.size,'punchlist-total'],['Total Qty',totalPunchlistQty,'punchlist-qty'],['Delayed',delayed,'punchlist-delayed'],['On Time',onTime,'punchlist-ontime'],['Plant Driven',plantDriven,'punchlist-plant'],['Client Request',clientRequest,'punchlist-client']].forEach(v=>{const c=document.createElement('div');c.className='dash-card '+v[2];const info=document.createElement('div');info.className='dash-card-info';const l=document.createElement('div');l.className='dash-label';l.textContent=v[0];const n=document.createElement('div');n.className='dash-value';n.textContent=v[1];info.append(l,n);const icon=document.createElement('span');icon.className='dash-icon';icon.setAttribute('aria-hidden','true');const paths={'punchlist-total':'<rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 9h8M8 13h8M8 17h5"/>','punchlist-qty':'<path d="M4 19V5m0 14h16"/><rect x="7" y="11" width="3" height="5" rx="1"/><rect x="13" y="7" width="3" height="9" rx="1"/>','punchlist-closed':'<circle cx="12" cy="12" r="9"/><path d="m8 12 2.5 2.5L16 9"/>','punchlist-open':'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>','punchlist-delayed':'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l-3 3"/>','punchlist-ontime':'<circle cx="12" cy="12" r="9"/><path d="m8 12 2.5 2.5L16 9"/>','punchlist-plant':'<path d="M3 21h18M5 21V8l7-5 7 5v13M9 21v-6h6v6"/>','punchlist-client':'<circle cx="9" cy="8" r="3"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M16 11a3 3 0 1 0 0-6M17 14c2.3.5 4 2.5 4 5"/> '};icon.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+(paths[v[2]]||'')+'</svg>';c.append(info,icon);el('dashboardCards').append(c)});
@@ -4742,7 +4742,7 @@ function renderPunchlistTable(){
  const hr=document.createElement('tr');heads.forEach(h=>{const th=document.createElement('th');th.textContent=h;hr.append(th)});el('thead').append(hr);applyMonitoringStatusColumnWidth();
  const pages=Math.max(1,Math.ceil(shown.length/PAGE_SIZE));if(tablePage>pages)tablePage=pages;const startRow=(tablePage-1)*PAGE_SIZE,rows=shown.slice(startRow,startRow+PAGE_SIZE);
  el('count').textContent=shown.length?(startRow+1)+'–'+Math.min(startRow+PAGE_SIZE,shown.length)+' of '+shown.length+' punchlist descriptions':'0 punchlist descriptions';renderPagination(shown.length);
- const cell=v=>{const td=document.createElement('td');td.textContent=v==null||v===''?'—':String(v);td.title=td.textContent;return td};const badgeCell=(v,type)=>{const td=document.createElement('td'),span=document.createElement('span'),value=String(v||'').trim();span.className='punchlist-badge punchlist-badge-'+type+' punchlist-badge-'+value.toLowerCase().replace(/[^a-z0-9]+/g,'-');span.textContent=value||'—';td.title=value||'—';if(type==='concern'&&value){const palette=[['#1d4ed8','#dbeafe','#bfdbfe'],['#7c3aed','#ede9fe','#ddd6fe'],['#b45309','#fef3c7','#fde68a'],['#0f766e','#ccfbf1','#99f6e4'],['#be185d','#fce7f3','#fbcfe8'],['#166534','#dcfce7','#bbf7d0'],['#c2410c','#ffedd5','#fed7aa'],['#4338ca','#e0e7ff','#c7d2fe'],['#0369a1','#e0f2fe','#bae6fd'],['#a21caf','#fae8ff','#f5d0fe'],['#4d7c0f','#ecfccb','#d9f99d'],['#9f1239','#ffe4e6','#fecdd3']];const sections=[...new Set(records.map(x=>String(x['Concern Section']||'').trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b));const color=palette[sections.indexOf(value)%palette.length];span.style.setProperty('color',color[0],'important');span.style.setProperty('background-color',color[1],'important');span.style.setProperty('border-color',color[2],'important')}td.append(span);return td};
+ const cell=v=>{const td=document.createElement('td');td.textContent=v==null||v===''?'—':String(v);td.title=td.textContent;return td};const badgeCell=(v,type)=>{const td=document.createElement('td'),span=document.createElement('span'),value=String(v||'').trim();span.className='punchlist-badge punchlist-badge-'+type+' punchlist-badge-'+value.toLowerCase().replace(/[^a-z0-9]+/g,'-');span.textContent=value||'—';td.title=value||'—';if(type==='timeliness'&&value){const colors=value==='Delayed'?['#b91c1c','#fee2e2','#fecaca']:value==='On Time'?['#166534','#dcfce7','#bbf7d0']:['#475569','#f1f5f9','#cbd5e1'];span.style.setProperty('display','inline-flex','important');span.style.setProperty('align-items','center','important');span.style.setProperty('justify-content','center','important');span.style.setProperty('min-width','70px','important');span.style.setProperty('padding','4px 9px','important');span.style.setProperty('border-radius','999px','important');span.style.setProperty('border','1px solid '+colors[2],'important');span.style.setProperty('color',colors[0],'important');span.style.setProperty('background-color',colors[1],'important');span.style.setProperty('font-weight','800','important')}if(type==='concern'&&value){const palette=[['#1d4ed8','#dbeafe','#bfdbfe'],['#7c3aed','#ede9fe','#ddd6fe'],['#b45309','#fef3c7','#fde68a'],['#0f766e','#ccfbf1','#99f6e4'],['#be185d','#fce7f3','#fbcfe8'],['#166534','#dcfce7','#bbf7d0'],['#c2410c','#ffedd5','#fed7aa'],['#4338ca','#e0e7ff','#c7d2fe'],['#0369a1','#e0f2fe','#bae6fd'],['#a21caf','#fae8ff','#f5d0fe'],['#4d7c0f','#ecfccb','#d9f99d'],['#9f1239','#ffe4e6','#fecdd3']];const sections=[...new Set(records.map(x=>String(x['Concern Section']||'').trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b));const color=palette[sections.indexOf(value)%palette.length];span.style.setProperty('color',color[0],'important');span.style.setProperty('background-color',color[1],'important');span.style.setProperty('border-color',color[2],'important')}td.append(span);return td};
  if(!rows.length){const tr=document.createElement('tr'),td=document.createElement('td');td.colSpan=heads.length;if(recordsLoadedFully){td.className='empty';td.textContent='No punchlist records found.'}else{td.innerHTML='<div class="loading-state"><span class="loading-spinner" aria-hidden="true"></span><span>Loading records, please wait…</span></div>'}tr.append(td);el('tbody').append(tr);return}
  const groups=[],groupMap=new Map();rows.forEach(r=>{const jo=String(r['J.O']||'').trim(),key=jo?'JO¦'+jo.toUpperCase():'SO¦'+String(r['S.O']||'').trim()+'¦'+String(r.Client||'').trim();let g=groupMap.get(key);if(!g){g={key,items:[]};groupMap.set(key,g);groups.push(g)}g.items.push(r)});
  groups.forEach(g=>{const itemGroups=[],itemMap=new Map();g.items.forEach(r=>{const itemKey=['Item','Panel Name','Qty','Category'].map(k=>String(r[k]||'').trim()).join('¦');let ig=itemMap.get(itemKey);if(!ig){ig={key:itemKey,items:[]};itemMap.set(itemKey,ig);itemGroups.push(ig)}ig.items.push(r)});
@@ -12102,5 +12102,70 @@ body:has(#recordFilters.punchlist-filterbar) #monitoringPanel table.punchlist-ta
 body:has(#recordFilters.punchlist-filterbar) #monitoringPanel table.punchlist-table th:nth-child(19),
 body:has(#recordFilters.punchlist-filterbar) #monitoringPanel table.punchlist-table td.punchlist-timeliness-cell{
  min-width:105px!important;width:105px!important;
+}
+</style>
+
+
+<style id="punchlist-final-column-and-button-fixes">
+/* Force the requested button treatments in the Punchlist toolbar. */
+body:has(#recordFilters.punchlist-filterbar) #monitoringPanel .toolbar .actions #setupBtn{
+ color:#2459a9!important;font-weight:900!important;
+}
+body:has(#recordFilters.punchlist-filterbar) #monitoringPanel .toolbar .actions #addPunchlistBtn,
+body:has(#recordFilters.punchlist-filterbar) #monitoringPanel .toolbar .actions #addPunchlistBtn.primary{
+ display:inline-flex!important;align-items:center!important;justify-content:center!important;
+ background:#2459a9!important;background-color:#2459a9!important;
+ color:#fff!important;border:1px solid #2459a9!important;
+ font-weight:900!important;
+}
+body:has(#recordFilters.punchlist-filterbar) #monitoringPanel .toolbar .actions #addPunchlistBtn{
+ font-size:12px!important;letter-spacing:0!important;
+}
+/* Content-proportional fixed widths: long description gets room; short fields stay compact. */
+body:has(#recordFilters.punchlist-filterbar) #monitoringPanel .tablewrap table.punchlist-table{
+ table-layout:fixed!important;width:2180px!important;min-width:2180px!important;
+}
+body:has(#recordFilters.punchlist-filterbar) #monitoringPanel .tablewrap table.punchlist-table th:nth-child(1),
+body:has(#recordFilters.punchlist-filterbar) #monitoringPanel .tablewrap table.punchlist-table td:nth-child(1){width:155px!important;min-width:155px!important}
+body:has(#recordFilters.punchlist-filterbar) #monitoringPanel .tablewrap table.punchlist-table th:nth-child(2),
+body:has(#recordFilters.punchlist-filterbar) #monitoringPanel .tablewrap table.punchlist-table td:nth-child(2){width:92px!important}
+body:has(#recordFilters.punchlist-filterbar) #monitoringPanel .tablewrap table.punchlist-table th:nth-child(3),
+body:has(#recordFilters.punchlist-filterbar) #monitoringPanel .tablewrap table.punchlist-table td:nth-child(3),
+body:has(#recordFilters.punchlist-filterbar) #monitoringPanel .tablewrap table.punchlist-table th:nth-child(4),
+body:has(#recordFilters.punchlist-filterbar) #monitoringPanel .tablewrap table.punchlist-table td:nth-child(4){width:72px!important}
+body:has(#recordFilters.punchlist-filterbar) #monitoringPanel .tablewrap table.punchlist-table th:nth-child(5),
+body:has(#recordFilters.punchlist-filterbar) #monitoringPanel .tablewrap table.punchlist-table td:nth-child(5){width:125px!important}
+body:has(#recordFilters.punchlist-filterbar) #monitoringPanel .tablewrap table.punchlist-table th:nth-child(6),
+body:has(#recordFilters.punchlist-filterbar) #monitoringPanel .tablewrap table.punchlist-table td:nth-child(6){width:62px!important}
+body:has(#recordFilters.punchlist-filterbar) #monitoringPanel .tablewrap table.punchlist-table th:nth-child(7),
+body:has(#recordFilters.punchlist-filterbar) #monitoringPanel .tablewrap table.punchlist-table td:nth-child(7){width:125px!important}
+body:has(#recordFilters.punchlist-filterbar) #monitoringPanel .tablewrap table.punchlist-table th:nth-child(8),
+body:has(#recordFilters.punchlist-filterbar) #monitoringPanel .tablewrap table.punchlist-table td:nth-child(8){width:52px!important}
+body:has(#recordFilters.punchlist-filterbar) #monitoringPanel .tablewrap table.punchlist-table th:nth-child(9),
+body:has(#recordFilters.punchlist-filterbar) #monitoringPanel .tablewrap table.punchlist-table td:nth-child(9){width:105px!important}
+body:has(#recordFilters.punchlist-filterbar) #monitoringPanel .tablewrap table.punchlist-table th:nth-child(10),
+body:has(#recordFilters.punchlist-filterbar) #monitoringPanel .tablewrap table.punchlist-table td:nth-child(10){width:205px!important;white-space:normal!important;overflow-wrap:anywhere!important}
+body:has(#recordFilters.punchlist-filterbar) #monitoringPanel .tablewrap table.punchlist-table th:nth-child(11),
+body:has(#recordFilters.punchlist-filterbar) #monitoringPanel .tablewrap table.punchlist-table td:nth-child(11){width:112px!important}
+body:has(#recordFilters.punchlist-filterbar) #monitoringPanel .tablewrap table.punchlist-table th:nth-child(12),
+body:has(#recordFilters.punchlist-filterbar) #monitoringPanel .tablewrap table.punchlist-table td:nth-child(12){width:92px!important}
+body:has(#recordFilters.punchlist-filterbar) #monitoringPanel .tablewrap table.punchlist-table th:nth-child(13),
+body:has(#recordFilters.punchlist-filterbar) #monitoringPanel .tablewrap table.punchlist-table td:nth-child(13){width:105px!important}
+body:has(#recordFilters.punchlist-filterbar) #monitoringPanel .tablewrap table.punchlist-table th:nth-child(14),
+body:has(#recordFilters.punchlist-filterbar) #monitoringPanel .tablewrap table.punchlist-table td:nth-child(14){width:95px!important}
+body:has(#recordFilters.punchlist-filterbar) #monitoringPanel .tablewrap table.punchlist-table th:nth-child(15),
+body:has(#recordFilters.punchlist-filterbar) #monitoringPanel .tablewrap table.punchlist-table td:nth-child(15){width:105px!important}
+body:has(#recordFilters.punchlist-filterbar) #monitoringPanel .tablewrap table.punchlist-table th:nth-child(16),
+body:has(#recordFilters.punchlist-filterbar) #monitoringPanel .tablewrap table.punchlist-table td:nth-child(16){width:95px!important}
+body:has(#recordFilters.punchlist-filterbar) #monitoringPanel .tablewrap table.punchlist-table th:nth-child(17),
+body:has(#recordFilters.punchlist-filterbar) #monitoringPanel .tablewrap table.punchlist-table td:nth-child(17){width:112px!important}
+body:has(#recordFilters.punchlist-filterbar) #monitoringPanel .tablewrap table.punchlist-table th:nth-child(18),
+body:has(#recordFilters.punchlist-filterbar) #monitoringPanel .tablewrap table.punchlist-table td:nth-child(18){width:88px!important}
+body:has(#recordFilters.punchlist-filterbar) #monitoringPanel .tablewrap table.punchlist-table th:nth-child(19),
+body:has(#recordFilters.punchlist-filterbar) #monitoringPanel .tablewrap table.punchlist-table td:nth-child(19){width:100px!important;min-width:100px!important}
+body:has(#recordFilters.punchlist-filterbar) #monitoringPanel .tablewrap table.punchlist-table th:nth-child(20),
+body:has(#recordFilters.punchlist-filterbar) #monitoringPanel .tablewrap table.punchlist-table td:nth-child(20){width:185px!important}
+body:has(#recordFilters.punchlist-filterbar) #monitoringPanel .tablewrap table.punchlist-table tbody td:nth-child(10){
+ white-space:normal!important;overflow-wrap:anywhere!important;
 }
 </style>
