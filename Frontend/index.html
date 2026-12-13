@@ -4746,7 +4746,16 @@ function printPdiRequest(rec){
  if(!win){showStatus(false,'Print window blocked','Allow pop-ups for this site, then select Print Request again.');return;}
  const doc=win.document;
  doc.open();
- doc.write('<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Pre-Delivery Inspection Request</title>'+pdiRequestPrintStyles()+'</head><body>'+buildPdiRequestMarkup(rec,logo?logo.src:'')+'</body></html>');
+ doc.write('<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Pre-Delivery Inspection Request</title>'+pdiRequestPrintStyles()+'<style id="rework-detail-autofit-a4-qc-logo">
+.rework-qc-logo{justify-self:end;display:flex;align-items:center;justify-content:center;gap:7px;min-width:0;color:#092e66;font-weight:900;letter-spacing:.6px;font-size:11px;line-height:1.05}
+.rework-qc-logo svg{width:38px;height:38px;flex:0 0 38px;fill:#e8f1fb;stroke:#079b48;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+#reworkViewModal .rework-print-panel-name,#reworkViewModal .rework-print-person-in-charge{white-space:nowrap!important;overflow:hidden!important;overflow-wrap:normal!important;word-break:normal!important;text-overflow:clip!important;font-size:clamp(6px,1vw,11px)!important}
+#reworkViewModal .rework-view-actions button{min-height:36px!important;padding:8px 16px!important;border-radius:8px!important;font-weight:800!important}
+#reworkViewModal .rework-view-actions button:not(.primary){background:#fff!important;color:#334155!important;border:1px solid #cbd5e1!important}
+#reworkViewModal .rework-view-actions button.primary{background:#2459a9!important;color:#fff!important;border:1px solid #2459a9!important}
+@media print{@page{size:A4 portrait;margin:8mm}#reworkViewModal .dialoghead,#reworkViewModal .rework-view-actions{display:none!important}}
+</style>
+</head><body>'+buildPdiRequestMarkup(rec,logo?logo.src:'')+'</body></html>');
  doc.close();
  win.focus();
  win.setTimeout(()=>{win.print();},350);
@@ -5083,7 +5092,7 @@ function buildReworkDetailSummary(rec){
  const logo=document.createElement('img');logo.className='rework-print-logo';logo.alt='GEMCOR';const systemLogo=document.querySelector('.system-topbar-logo');if(systemLogo&&systemLogo.src)logo.src=systemLogo.src;brand.append(logo);
  const divider=document.createElement('span');divider.className='rework-print-brand-divider';
  const headingWrap=document.createElement('div');headingWrap.className='rework-print-heading';const brandTitle=document.createElement('strong');brandTitle.textContent='QAQC MONITORING';const formTitle=document.createElement('span');formTitle.textContent='Rework Full Detail';headingWrap.append(brandTitle,formTitle);
- mast.append(brand,divider,headingWrap);wrap.append(mast);
+ const qcMark=document.createElement('div');qcMark.className='rework-qc-logo';qcMark.innerHTML='<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 3 41 9v13c0 11-7.5 18.5-17 23C14.5 40.5 7 33 7 22V9L24 3Z"/><path d="m15 24 6 6 13-14"/></svg><span>QUALITY<br>CONTROL</span>';mast.append(brand,divider,headingWrap,qcMark);wrap.append(mast);
  const greenRule=document.createElement('div');greenRule.className='rework-print-green-rule';wrap.append(greenRule);
  const makeIcon=(path)=>'<svg viewBox="0 0 24 24" aria-hidden="true">'+path+'</svg>';
  const section=(label,iconPath)=>{const bar=document.createElement('div');bar.className='rework-print-section-bar';const icon=document.createElement('span');icon.className='rework-print-section-icon';icon.innerHTML=makeIcon(iconPath);const title=document.createElement('strong');title.textContent=label;bar.append(icon,title);return bar};
@@ -5109,7 +5118,7 @@ function buildReworkDetailSummary(rec){
    const meta=makeTable('rework-print-table rework-print-detail-table');
    const pic=(d.Assignments||[]).map(a=>String(a['Person In-Charge']||'').trim()).filter(Boolean).join(', ');
    const rows=[['Concern Section',d['Concern Section'],'Category Issue',d['Category Issue']],['Corrective Action',d['Corrective Action / Resolution'],'Person In-Charge',pic],['Date Finished',d['Date Finished'],'Lead Time',d['Lead Time']!==''&&d['Lead Time']!=null?d['Lead Time']+' days':'—']];
-   rows.forEach((row,rowIndex)=>{const tr=document.createElement('tr');for(let p=0;p<4;p+=2){const [th,td]=makeCell(row[p],row[p+1]);if(row[p]==='Concern Section'){const badge=document.createElement('span');badge.className='rework-print-value-badge section-badge';badge.textContent=row[p+1]||'—';td.textContent='';td.append(badge)}if(row[p]==='Category Issue'){const badge=document.createElement('span');badge.className='rework-print-value-badge category-badge category-'+(i%4);badge.textContent=row[p+1]||'—';td.textContent='';td.append(badge)}tr.append(th,td)}meta.append(tr)});card.append(meta);rework.append(card);
+   rows.forEach((row,rowIndex)=>{const tr=document.createElement('tr');for(let p=0;p<4;p+=2){const [th,td]=makeCell(row[p],row[p+1]);if(row[p]==='Person In-Charge')td.classList.add('rework-print-person-in-charge');if(row[p]==='Concern Section'){const badge=document.createElement('span');badge.className='rework-print-value-badge section-badge';badge.textContent=row[p+1]||'—';td.textContent='';td.append(badge)}if(row[p]==='Category Issue'){const badge=document.createElement('span');badge.className='rework-print-value-badge category-badge category-'+(i%4);badge.textContent=row[p+1]||'—';td.textContent='';td.append(badge)}tr.append(th,td)}meta.append(tr)});card.append(meta);rework.append(card);
   });wrap.append(rework);
  });
  if(!details.length){const empty=document.createElement('p');empty.className='rework-print-empty';empty.textContent='No rework descriptions have been added yet.';wrap.append(empty)}
@@ -5184,7 +5193,7 @@ function openReworkAttachments(rec){
 function printReworkDetails(){window.print();}
 function openReworkDetails(rec){
  const id=rec['Rework ID']||'';
- el('reworkViewTitle').textContent='Rework Full Detail'+(id?' — '+id:'');
+ el('reworkViewTitle').innerHTML='<svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px;margin-right:7px"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h8"/></svg>Rework Full Detail'+(id?' — '+id:'');
  el('reworkViewSubtitle').textContent='Printable rework record'+(rec['J.O']?'  |  J.O. '+rec['J.O']:'');
  const host=el('reworkViewContent');host.innerHTML='';host.append(buildReworkDetailSummary(rec));openModal('reworkViewModal');
 }
