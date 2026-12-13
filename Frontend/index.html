@@ -5138,7 +5138,7 @@ function buildReworkDetailSummary(rec){
  const signatures=document.createElement('section');signatures.className='rework-print-signatures';
  const preparedName=String(rec['QC - in - Charge']||rec['QC-In-Charge']||'').trim();
  [['Prepared By','QC-In-Charge',preparedName],['Reviewed By','Team Leader',''],['Approved By','Production Supervisor','']].forEach(([label,role,name])=>{const cell=document.createElement('div');cell.className='rework-print-signature';const line=document.createElement('div');line.className='rework-print-signature-line';const caption=document.createElement('strong');caption.textContent=label+':';const signer=document.createElement('span');signer.className='rework-print-signer';signer.textContent=name||' ';const position=document.createElement('span');position.className='rework-print-role';position.textContent=role;cell.append(signer,line,position);signatures.append(cell)});wrap.append(signatures);
- requestAnimationFrame(()=>{wrap.querySelectorAll('.rework-print-panel-name,.rework-print-person-in-charge').forEach(cell=>{let size=11;cell.style.whiteSpace='nowrap';cell.style.fontSize=size+'px';while(cell.scrollWidth>cell.clientWidth+1&&size>6){size-=.5;cell.style.fontSize=size+'px';}})});
+ requestAnimationFrame(()=>{wrap.querySelectorAll('.rework-print-panel-name,.rework-print-person-in-charge').forEach(cell=>{let size=11;cell.style.whiteSpace='nowrap';cell.style.setProperty('font-size',size+'px','important');while(cell.scrollWidth>cell.clientWidth+1&&size>6){size-=.5;cell.style.setProperty('font-size',size+'px','important');}})});
  return wrap;
 }
 function printReworkDetails(){
