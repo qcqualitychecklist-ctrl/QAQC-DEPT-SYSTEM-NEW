@@ -4746,7 +4746,14 @@ function printPdiRequest(rec){
  if(!win){showStatus(false,'Print window blocked','Allow pop-ups for this site, then select Print Request again.');return;}
  const doc=win.document;
  doc.open();
- doc.write('<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Pre-Delivery Inspection Request</title>'+pdiRequestPrintStyles()+'<style id="rework-detail-autofit-a4-qc-logo">
+ doc.write('<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Pre-Delivery Inspection Request</title>'+pdiRequestPrintStyles()+'
+<style id="rework-view-action-print-fit">
+#reworkViewModal .rework-view-actions{display:flex!important;justify-content:flex-end!important;gap:8px!important}
+#reworkViewModal .rework-view-actions button{min-height:36px!important;padding:8px 16px!important;border-radius:8px!important;font-weight:800!important}
+#reworkViewModal .rework-view-actions button:not(.primary){background:#fff!important;color:#334155!important;border:1px solid #cbd5e1!important}
+#reworkViewModal .rework-view-actions button.primary{background:#2459a9!important;color:#fff!important;border:1px solid #2459a9!important}
+@media print{@page{size:A4 portrait;margin:8mm}#reworkViewModal .dialoghead,#reworkViewModal .rework-view-actions{display:none!important}}
+</style><style id="rework-detail-autofit-a4-qc-logo">
 .rework-qc-logo{justify-self:end;display:flex;align-items:center;justify-content:center;gap:7px;min-width:0;color:#092e66;font-weight:900;letter-spacing:.6px;font-size:11px;line-height:1.05}
 .rework-qc-logo svg{width:38px;height:38px;flex:0 0 38px;fill:#e8f1fb;stroke:#079b48;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
 #reworkViewModal .rework-print-panel-name,#reworkViewModal .rework-print-person-in-charge{white-space:nowrap!important;overflow:hidden!important;overflow-wrap:normal!important;word-break:normal!important;text-overflow:clip!important;font-size:clamp(6px,1vw,11px)!important}
@@ -4755,13 +4762,7 @@ function printPdiRequest(rec){
 #reworkViewModal .rework-view-actions button.primary{background:#2459a9!important;color:#fff!important;border:1px solid #2459a9!important}
 @media print{@page{size:A4 portrait;margin:8mm}#reworkViewModal .dialoghead,#reworkViewModal .rework-view-actions{display:none!important}}
 </style>
-<style id="rework-view-action-print-fit">
-#reworkViewModal .rework-view-actions{display:flex!important;justify-content:flex-end!important;gap:8px!important}
-#reworkViewModal .rework-view-actions button{min-height:36px!important;padding:8px 16px!important;border-radius:8px!important;font-weight:800!important}
-#reworkViewModal .rework-view-actions button:not(.primary){background:#fff!important;color:#334155!important;border:1px solid #cbd5e1!important}
-#reworkViewModal .rework-view-actions button.primary{background:#2459a9!important;color:#fff!important;border:1px solid #2459a9!important}
-@media print{@page{size:A4 portrait;margin:8mm}#reworkViewModal .dialoghead,#reworkViewModal .rework-view-actions{display:none!important}}
-</style></head><body>'+buildPdiRequestMarkup(rec,logo?logo.src:'')+'</body></html>');
+</head><body>'+buildPdiRequestMarkup(rec,logo?logo.src:'')+'</body></html>');
  doc.close();
  win.focus();
  win.setTimeout(()=>{win.print();},350);
