@@ -4742,7 +4742,7 @@ function renderPunchlistTable(){
  const hr=document.createElement('tr');heads.forEach(h=>{const th=document.createElement('th');th.textContent=h;hr.append(th)});el('thead').append(hr);applyMonitoringStatusColumnWidth();
  const pages=Math.max(1,Math.ceil(shown.length/PAGE_SIZE));if(tablePage>pages)tablePage=pages;const startRow=(tablePage-1)*PAGE_SIZE,rows=shown.slice(startRow,startRow+PAGE_SIZE);
  el('count').textContent=shown.length?(startRow+1)+'–'+Math.min(startRow+PAGE_SIZE,shown.length)+' of '+shown.length+' punchlist descriptions':'0 punchlist descriptions';renderPagination(shown.length);
- const cell=v=>{const td=document.createElement('td');td.textContent=v==null||v===''?'—':String(v);td.title=td.textContent;return td};const badgeCell=(v,type)=>{const td=document.createElement('td'),span=document.createElement('span'),value=String(v||'').trim();span.className='punchlist-badge punchlist-badge-'+type+' punchlist-badge-'+value.toLowerCase().replace(/[^a-z0-9]+/g,'-');span.textContent=value||'—';td.title=value||'—';if(type==='concern'&&value){const palette=[['#1d4ed8','#dbeafe','#bfdbfe'],['#7c3aed','#ede9fe','#ddd6fe'],['#b45309','#fef3c7','#fde68a'],['#0f766e','#ccfbf1','#99f6e4'],['#be185d','#fce7f3','#fbcfe8'],['#166534','#dcfce7','#bbf7d0'],['#c2410c','#ffedd5','#fed7aa'],['#4338ca','#e0e7ff','#c7d2fe']];let hash=0;for(let n=0;n<value.length;n++)hash=(hash*31+value.charCodeAt(n))>>>0;const color=palette[hash%palette.length];span.style.color=color[0];span.style.backgroundColor=color[1];span.style.borderColor=color[2]}td.append(span);return td};
+ const cell=v=>{const td=document.createElement('td');td.textContent=v==null||v===''?'—':String(v);td.title=td.textContent;return td};const badgeCell=(v,type)=>{const td=document.createElement('td'),span=document.createElement('span'),value=String(v||'').trim();span.className='punchlist-badge punchlist-badge-'+type+' punchlist-badge-'+value.toLowerCase().replace(/[^a-z0-9]+/g,'-');span.textContent=value||'—';td.title=value||'—';if(type==='concern'&&value){const palette=[['#1d4ed8','#dbeafe','#bfdbfe'],['#7c3aed','#ede9fe','#ddd6fe'],['#b45309','#fef3c7','#fde68a'],['#0f766e','#ccfbf1','#99f6e4'],['#be185d','#fce7f3','#fbcfe8'],['#166534','#dcfce7','#bbf7d0'],['#c2410c','#ffedd5','#fed7aa'],['#4338ca','#e0e7ff','#c7d2fe'],['#0369a1','#e0f2fe','#bae6fd'],['#a21caf','#fae8ff','#f5d0fe'],['#4d7c0f','#ecfccb','#d9f99d'],['#9f1239','#ffe4e6','#fecdd3']];const sections=[...new Set(records.map(x=>String(x['Concern Section']||'').trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b));const color=palette[sections.indexOf(value)%palette.length];span.style.setProperty('color',color[0],'important');span.style.setProperty('background-color',color[1],'important');span.style.setProperty('border-color',color[2],'important')}td.append(span);return td};
  if(!rows.length){const tr=document.createElement('tr'),td=document.createElement('td');td.colSpan=heads.length;if(recordsLoadedFully){td.className='empty';td.textContent='No punchlist records found.'}else{td.innerHTML='<div class="loading-state"><span class="loading-spinner" aria-hidden="true"></span><span>Loading records, please wait…</span></div>'}tr.append(td);el('tbody').append(tr);return}
  const groups=[],groupMap=new Map();rows.forEach(r=>{const jo=String(r['J.O']||'').trim(),key=jo?'JO¦'+jo.toUpperCase():'SO¦'+String(r['S.O']||'').trim()+'¦'+String(r.Client||'').trim();let g=groupMap.get(key);if(!g){g={key,items:[]};groupMap.set(key,g);groups.push(g)}g.items.push(r)});
  groups.forEach(g=>{const itemGroups=[],itemMap=new Map();g.items.forEach(r=>{const itemKey=['Item','Panel Name','Qty','Category'].map(k=>String(r[k]||'').trim()).join('¦');let ig=itemMap.get(itemKey);if(!ig){ig={key:itemKey,items:[]};itemMap.set(itemKey,ig);itemGroups.push(ig)}ig.items.push(r)});
@@ -4755,6 +4755,7 @@ function renderPunchlistTable(){
  if(g.items[0]===r){const act=document.createElement('td');act.className='actioncell punchlist-action-cell';act.rowSpan=g.items.length;act.append(button('Edit','small primary',()=>openEditPunchlistGroup(r)),document.createTextNode(' '),button('Full Details','small',()=>openPunchlistDetails(r)),document.createTextNode(' '),button('Delete','small danger',()=>deletePunchlistRecord(r)));tr.append(act)}
  el('tbody').append(tr);
  }))});
+const punchlistWrap=table.closest('.tablewrap');if(punchlistWrap)punchlistWrap.scrollLeft=0;
 applyMonitoringStatusColumnWidth();}
 function openPunchlistDetails(rec){
  const jo=String(rec['J.O']||'').trim(),group=records.filter(x=>jo?String(x['J.O']||'').trim()===jo:String(x['Punchlist ID']||'')===String(rec['Punchlist ID']||''));
@@ -12066,5 +12067,40 @@ body:has(#recordFilters.punchlist-filterbar) #monitoringPanel #recordFilters.pun
 @media(min-width:761px){
  #recordFilters.punchlist-filterbar{overflow-x:hidden!important}
  #recordFilters.punchlist-filterbar>.field{min-width:0!important}
+}
+</style>
+
+
+<style id="punchlist-screenshot-layout-correction-20261213">
+/* Six filter controls plus Clear Filter: keep every control in the same row. */
+body:has(#recordFilters.punchlist-filterbar) #monitoringPanel #recordFilters.punchlist-filterbar{
+ display:grid!important;
+ grid-template-columns:repeat(6,minmax(112px,1fr)) 32px!important;
+ align-items:end!important;gap:7px!important;
+ width:100%!important;overflow-x:auto!important;overflow-y:hidden!important;
+ white-space:nowrap!important;box-sizing:border-box!important;
+}
+body:has(#recordFilters.punchlist-filterbar) #monitoringPanel #recordFilters.punchlist-filterbar>.field{
+ min-width:112px!important;width:auto!important;max-width:none!important;
+}
+body:has(#recordFilters.punchlist-filterbar) #monitoringPanel #recordFilters.punchlist-filterbar #resetFilters{
+ grid-column:7!important;grid-row:1!important;align-self:end!important;
+ justify-self:center!important;position:static!important;transform:none!important;
+}
+/* Keep the full Punchlist table available horizontally; start at Ref. No. after each render. */
+body:has(#recordFilters.punchlist-filterbar) #monitoringPanel>.tablewrap{
+ overflow-x:auto!important;overflow-y:auto!important;
+}
+body:has(#recordFilters.punchlist-filterbar) #monitoringPanel table.punchlist-table{
+ width:max-content!important;min-width:2200px!important;table-layout:auto!important;
+}
+body:has(#recordFilters.punchlist-filterbar) #monitoringPanel table.punchlist-table th:first-child,
+body:has(#recordFilters.punchlist-filterbar) #monitoringPanel table.punchlist-table td.punchlist-ref-cell{
+ width:155px!important;min-width:155px!important;max-width:155px!important;
+ white-space:nowrap!important;overflow:visible!important;text-overflow:clip!important;
+}
+body:has(#recordFilters.punchlist-filterbar) #monitoringPanel table.punchlist-table th:nth-child(19),
+body:has(#recordFilters.punchlist-filterbar) #monitoringPanel table.punchlist-table td.punchlist-timeliness-cell{
+ min-width:105px!important;width:105px!important;
 }
 </style>
