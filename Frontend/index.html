@@ -4742,7 +4742,7 @@ function renderPunchlistTable(){
  const hr=document.createElement('tr');heads.forEach(h=>{const th=document.createElement('th');th.textContent=h;hr.append(th)});el('thead').append(hr);applyMonitoringStatusColumnWidth();
  const pages=Math.max(1,Math.ceil(shown.length/PAGE_SIZE));if(tablePage>pages)tablePage=pages;const startRow=(tablePage-1)*PAGE_SIZE,rows=shown.slice(startRow,startRow+PAGE_SIZE);
  el('count').textContent=shown.length?(startRow+1)+'–'+Math.min(startRow+PAGE_SIZE,shown.length)+' of '+shown.length+' punchlist descriptions':'0 punchlist descriptions';renderPagination(shown.length);
- const cell=v=>{const td=document.createElement('td');td.textContent=v==null||v===''?'—':String(v);td.title=td.textContent;return td};const badgeCell=(v,type)=>{const td=document.createElement('td'),span=document.createElement('span'),value=String(v||'').trim();span.className='punchlist-badge punchlist-badge-'+type+' punchlist-badge-'+value.toLowerCase().replace(/[^a-z0-9]+/g,'-');span.textContent=value||'—';td.title=value||'—';td.append(span);return td};
+ const cell=v=>{const td=document.createElement('td');td.textContent=v==null||v===''?'—':String(v);td.title=td.textContent;return td};const badgeCell=(v,type)=>{const td=document.createElement('td'),span=document.createElement('span'),value=String(v||'').trim();span.className='punchlist-badge punchlist-badge-'+type+' punchlist-badge-'+value.toLowerCase().replace(/[^a-z0-9]+/g,'-');span.textContent=value||'—';td.title=value||'—';if(type==='concern'&&value){const palette=[['#1d4ed8','#dbeafe','#bfdbfe'],['#7c3aed','#ede9fe','#ddd6fe'],['#b45309','#fef3c7','#fde68a'],['#0f766e','#ccfbf1','#99f6e4'],['#be185d','#fce7f3','#fbcfe8'],['#166534','#dcfce7','#bbf7d0'],['#c2410c','#ffedd5','#fed7aa'],['#4338ca','#e0e7ff','#c7d2fe']];let hash=0;for(let n=0;n<value.length;n++)hash=(hash*31+value.charCodeAt(n))>>>0;const color=palette[hash%palette.length];span.style.color=color[0];span.style.backgroundColor=color[1];span.style.borderColor=color[2]}td.append(span);return td};
  if(!rows.length){const tr=document.createElement('tr'),td=document.createElement('td');td.colSpan=heads.length;if(recordsLoadedFully){td.className='empty';td.textContent='No punchlist records found.'}else{td.innerHTML='<div class="loading-state"><span class="loading-spinner" aria-hidden="true"></span><span>Loading records, please wait…</span></div>'}tr.append(td);el('tbody').append(tr);return}
  const groups=[],groupMap=new Map();rows.forEach(r=>{const jo=String(r['J.O']||'').trim(),key=jo?'JO¦'+jo.toUpperCase():'SO¦'+String(r['S.O']||'').trim()+'¦'+String(r.Client||'').trim();let g=groupMap.get(key);if(!g){g={key,items:[]};groupMap.set(key,g);groups.push(g)}g.items.push(r)});
  groups.forEach(g=>{const itemGroups=[],itemMap=new Map();g.items.forEach(r=>{const itemKey=['Item','Panel Name','Qty','Category'].map(k=>String(r[k]||'').trim()).join('¦');let ig=itemMap.get(itemKey);if(!ig){ig={key:itemKey,items:[]};itemMap.set(itemKey,ig);itemGroups.push(ig)}ig.items.push(r)});
@@ -12054,9 +12054,11 @@ body:has(#recordFilters.punchlist-filterbar) #monitoringPanel #recordFilters.pun
  white-space:nowrap!important;padding-bottom:0!important;
 }
 #recordFilters.punchlist-filterbar>.field{
- flex:1 1 0!important;min-width:0!important;width:auto!important;max-width:none!important;
+ flex:1 1 0!important;min-width:0!important;width:0!important;max-width:none!important;
 }
 #recordFilters.punchlist-filterbar>.field label{white-space:nowrap!important}
+#recordFilters.punchlist-filterbar>.field select,
+#recordFilters.punchlist-filterbar>.field input{width:100%!important;min-width:0!important;max-width:100%!important;box-sizing:border-box!important}
 #recordFilters.punchlist-filterbar>button{
  flex:0 0 30px!important;align-self:center!important;position:static!important;
  margin:0!important;transform:none!important;
