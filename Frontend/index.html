@@ -3473,7 +3473,7 @@ body:has(#recordFilters.rework-filterbar) #dashboardCards.rework-dashboard .dash
 <section class="rework-step-section rework-item-section"><div class="rework-step-heading"><span class="rework-step-number">2</span><div><h4>ITEM INFORMATION</h4></div></div><div id="reworkItemFields"></div></section>
 <section class="rework-step-section rework-details-section"><div class="rework-step-heading"><span class="rework-step-number">3</span><div><h4>REWORK DETAILS</h4></div></div><div id="reworkDetailsList"></div></section>
 <section class="rework-step-section rework-attachments-step"><div class="rework-step-heading"><span class="rework-step-number">4</span><div><h4>PICTURE ATTACHMENTS (OPTIONAL)</h4></div></div><div class="rework-attachments-panel"><div class="rework-attachment-heading"><button type="button" onclick="el('reworkAttachmentInput').click()"><svg aria-hidden="true" viewBox="0 0 24 24" width="21" height="21" fill="currentColor"><path d="M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Zm1 12h14l-4.5-6-3.2 4-2.2-2.5L5 16Z"/></svg> Attach pictures</button></div><input id="reworkAttachmentInput" type="file" accept="image/jpeg,image/png,image/gif,image/webp" multiple style="display:none" onchange="renderReworkAttachmentList()"><ol id="reworkAttachmentList" class="rework-attachment-list"></ol></div></section><div class="actions rework-entry-actions"><button type="button" onclick="closeModal('reworkModal')">Cancel</button><button class="primary" type="submit" id="reworkSave"><svg aria-hidden="true" viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h12l4 2v14H3V3h2Zm2 0v6h10V3M7 21v-8h10v8"/></svg> Save Rework</button></div></form></div></div>
-<div class="modal" id="reworkViewModal" role="dialog" aria-modal="true" aria-labelledby="reworkViewTitle"><div class="dialog rework-view-dialog"><div class="dialoghead"><div><h3 id="reworkViewTitle">Rework Details</h3><div class="muted" id="reworkViewSubtitle">Case details</div></div></div><div id="reworkViewContent" class="rework-view-content"></div><div class="rework-view-actions"><button type="button" onclick="closeModal('reworkViewModal')">Close</button><button type="button" class="primary rework-print-button" onclick="printReworkDetails()"><svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 14h12v7H6z"/></svg><span>Print</span></button></div></div></div>
+<div class="modal" id="reworkViewModal" role="dialog" aria-modal="true" aria-labelledby="reworkViewTitle"><div class="dialog rework-view-dialog"><div class="dialoghead"><div><h3 id="reworkViewTitle">Rework Details</h3><div class="muted" id="reworkViewSubtitle">Case details</div></div></div><div id="reworkViewContent" class="rework-view-content"></div><div class="actions rework-entry-actions rework-view-actions"><button type="button" onclick="closeModal('reworkViewModal')">Cancel</button><button type="button" class="primary" onclick="printReworkDetails()"><svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 14h12v7H6z"/></svg><span>Print</span></button></div></div></div>
 <div class="modal" id="reworkFinishedModal" role="dialog" aria-modal="true" aria-labelledby="reworkFinishedTitle"><div class="dialog" style="width:min(420px,94vw);max-width:420px"><div class="dialoghead"><div><h3 id="reworkFinishedTitle">Close Rework Section</h3><div class="muted" id="reworkFinishedSubtitle">Enter the date finished.</div></div><button type="button" onclick="closeModal('reworkFinishedModal')">✕</button></div><form id="reworkFinishedForm" onsubmit="submitReworkFinishedDate(event)"><input type="hidden" id="reworkFinishedId"><input type="hidden" id="reworkFinishedSection"><div class="field"><label for="reworkFinishedDate">Date Finished</label><input id="reworkFinishedDate" type="date" required></div><div class="actions"><button class="primary" type="submit" id="reworkFinishedSave">Save Date</button><button type="button" onclick="closeModal('reworkFinishedModal')">Cancel</button></div></form></div></div>
 <div class="modal" id="allocationModal"><div class="dialog allocation-dialog"><div class="dialoghead"><div><h3 id="allocationTitle">FGTS / QC Allocation</h3><div class="muted" id="allocationSubtitle"></div></div><button onclick="closeModal('allocationModal')">✕</button></div>
 <div id="allocationFormNotice" class="transfer-form-notice" role="alert" aria-live="polite" hidden></div>
@@ -4755,7 +4755,13 @@ function printPdiRequest(rec){
 #reworkViewModal .rework-view-actions button.primary{background:#2459a9!important;color:#fff!important;border:1px solid #2459a9!important}
 @media print{@page{size:A4 portrait;margin:8mm}#reworkViewModal .dialoghead,#reworkViewModal .rework-view-actions{display:none!important}}
 </style>
-</head><body>'+buildPdiRequestMarkup(rec,logo?logo.src:'')+'</body></html>');
+<style id="rework-view-action-print-fit">
+#reworkViewModal .rework-view-actions{display:flex!important;justify-content:flex-end!important;gap:8px!important}
+#reworkViewModal .rework-view-actions button{min-height:36px!important;padding:8px 16px!important;border-radius:8px!important;font-weight:800!important}
+#reworkViewModal .rework-view-actions button:not(.primary){background:#fff!important;color:#334155!important;border:1px solid #cbd5e1!important}
+#reworkViewModal .rework-view-actions button.primary{background:#2459a9!important;color:#fff!important;border:1px solid #2459a9!important}
+@media print{@page{size:A4 portrait;margin:8mm}#reworkViewModal .dialoghead,#reworkViewModal .rework-view-actions{display:none!important}}
+</style></head><body>'+buildPdiRequestMarkup(rec,logo?logo.src:'')+'</body></html>');
  doc.close();
  win.focus();
  win.setTimeout(()=>{win.print();},350);
@@ -5190,7 +5196,17 @@ function openReworkAttachments(rec){
  if(!files.length){const empty=document.createElement('div');empty.className='rework-attachments-empty';empty.textContent='No pictures attached to this Rework record.';body.append(empty)}
  dialog.append(head,body);modal.append(dialog);modal.addEventListener('click',e=>{if(e.target===modal){e.preventDefault();e.stopPropagation()}});document.body.append(modal);
 }
-function printReworkDetails(){window.print();}
+function printReworkDetails(){
+ const sheet=el('reworkViewContent')?.querySelector('.rework-print-sheet');if(!sheet)return;
+ const oldZoom=sheet.style.zoom||'';
+ const pageHeight=1050;
+ const contentHeight=sheet.scrollHeight||sheet.getBoundingClientRect().height;
+ const contentWidth=sheet.scrollWidth||sheet.getBoundingClientRect().width;
+ const scale=Math.min(1,pageHeight/Math.max(contentHeight,1),760/Math.max(contentWidth,1));
+ sheet.style.zoom=String(scale);
+ window.print();
+ setTimeout(()=>{sheet.style.zoom=oldZoom},1200);
+}
 function openReworkDetails(rec){
  const id=rec['Rework ID']||'';
  el('reworkViewTitle').innerHTML='<svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px;margin-right:7px"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h8"/></svg>Rework Full Detail'+(id?' — '+id:'');
