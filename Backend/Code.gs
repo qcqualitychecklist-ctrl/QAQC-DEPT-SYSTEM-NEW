@@ -1341,25 +1341,55 @@ function getNcrRecords_(searchText){
  return {ok:true,records:q?records.filter(rec=>Object.values(rec).some(v=>String(v||'').toLowerCase().includes(q))):records,fields:NCR_HEADERS};
 }
 
+function nextPunchlistReferenceNo_(sheet,dateIssue){
+ const dateKey=reworkRefDateKey_(dateIssue);
+ if(!dateKey)throw new Error('Date Issue is required to generate the Punchlist Ref. No.');
+ const lock=LockService.getScriptLock();lock.waitLock(20000);
+ try{
+  const headers=sheet.getRange(1,1,1,Math.max(sheet.getLastColumn(),1)).getDisplayValues()[0].map(v=>String(v||'').trim());
+  const refIndex=headers.indexOf('Ref. No.');
+  if(refIndex<0)throw new Error('Punchlist Ref. No. column is missing.');
+  const used=new Set(),last=sheet.getLastRow();
+  if(last>1)sheet.getRange(2,refIndex+1,last-1,1).getDisplayValues().forEach(r=>{
+   const m=String(r[0]||'').trim().match(/^PL-(\\d{6})-(\\d+)$/);
+   if(m&&m[1]===dateKey)used.add(Number(m[2]));
+  });
+  let sequence=1;while(used.has(sequence))sequence++;
+  return 'PL-'+dateKey+'-'+String(sequence).padStart(3,'0');
+ }finally{lock.releaseLock();}
+}
 function ensurePunchlistReferencesByJO_(sh){
  const lock=LockService.getScriptLock();lock.waitLock(20000);
  try{
   if(!sh)throw new Error('Punchlist sheet is missing.');
-  let headers=sh.getRange(1,1,1,Math.max(sh.getLastColumn(),1)).getDisplayValues()[0].map(v=>String(v||'').trim());
+  const headers=sh.getRange(1,1,1,Math.max(sh.getLastColumn(),1)).getDisplayValues()[0].map(v=>String(v||'').trim());
   let refIndex=headers.indexOf('Ref. No.');
   if(refIndex<0){refIndex=sh.getLastColumn();sh.getRange(1,refIndex+1).setValue('Ref. No.').setFontWeight('bold').setBackground('#142b4a').setFontColor('#ffffff');headers.push('Ref. No.');}
   const last=sh.getLastRow();if(last<2)return {index:refIndex,next:1};
-  const data=sh.getRange(2,1,last-1,sh.getLastColumn()).getValues(),joIndex=headers.indexOf('J.O');
-  let max=0;const pattern=/^PL-27-(\d+)$/;data.forEach(row=>{const m=String(row[refIndex]||'').trim().match(pattern);if(m)max=Math.max(max,Number(m[1])||0)});
-  const props=PropertiesService.getScriptProperties(),stored=Number(props.getProperty('qaqc_punchlist_ref_sequence')||0);max=Math.max(max,stored);
-  const groups=new Map();
-  data.forEach((row,i)=>{const jo=joIndex>=0?String(row[joIndex]||'').trim():'';const key=jo?'JO:'+jo.toUpperCase():'ROW:'+(i+2);if(!groups.has(key))groups.set(key,{rows:[],ref:''});const g=groups.get(key);g.rows.push(i+2);if(!g.ref&&String(row[refIndex]||'').trim())g.ref=String(row[refIndex]).trim();});
-  groups.forEach(g=>{if(!g.ref){max++;g.ref='PL-27-'+String(max).padStart(3,'0');}g.rows.forEach(row=>sh.getRange(row,refIndex+1).setValue(g.ref));});
-  props.setProperty('qaqc_punchlist_ref_sequence',String(max));
-  return {index:refIndex,next:max+1};
+  const data=sh.getRange(2,1,last-1,sh.getLastColumn()).getValues(),joIndex=headers.indexOf('J.O'),dateIndex=headers.indexOf('Date Issue');
+  const usedByDate=new Map(),groups=new Map();
+  data.forEach(row=>{
+   const ref=String(row[refIndex]||'').trim(),m=ref.match(/^PL-(\\d{6})-(\\d+)$/);
+   if(m){if(!usedByDate.has(m[1]))usedByDate.set(m[1],new Set());usedByDate.get(m[1]).add(Number(m[2]));}
+  });
+  data.forEach((row,i)=>{
+   const jo=joIndex>=0?String(row[joIndex]||'').trim():'';const key=jo?'JO:'+jo.toUpperCase():'ROW:'+(i+2);
+   if(!groups.has(key))groups.set(key,{rows:[],ref:'',date:dateIndex>=0?row[dateIndex]:''});
+   const g=groups.get(key);g.rows.push(i+2);if(!g.ref&&String(row[refIndex]||'').trim())g.ref=String(row[refIndex]).trim();
+  });
+  groups.forEach(g=>{
+   if(!g.ref){
+    const dateKey=reworkRefDateKey_(g.date);
+    if(!dateKey)throw new Error('Date Issue is required to generate the Punchlist Ref. No.');
+    if(!usedByDate.has(dateKey))usedByDate.set(dateKey,new Set());
+    const used=usedByDate.get(dateKey);let seq=1;while(used.has(seq))seq++;used.add(seq);
+    g.ref='PL-'+dateKey+'-'+String(seq).padStart(3,'0');
+   }
+   g.rows.forEach(row=>sh.getRange(row,refIndex+1).setValue(g.ref));
+  });
+  return {index:refIndex,next:1};
  }finally{lock.releaseLock();}
 }
-
 function getPunchlistRecords_(searchText){
  const ss=SpreadsheetApp.openById(DATABASE_ID),sh=ss.getSheetByName(PUNCHLIST_SHEET);
  if(sh&&sh.getLastColumn()>0){const h=sh.getRange(1,1,1,sh.getLastColumn()).getDisplayValues()[0].map(v=>String(v||'').trim());if(!h.includes('Classification'))sh.getRange(1,sh.getLastColumn()+1).setValue('Classification').setFontWeight('bold').setBackground('#142b4a').setFontColor('#ffffff');}
@@ -1384,7 +1414,7 @@ function savePunchlist_(input){
  const oldJO=rowIndex>0?String(data[rowIndex-1][headers.indexOf('J.O')]||'').trim().toUpperCase():'';
  const joKey=String(input['J.O']||'').trim().toUpperCase(),joRefRow=joKey?data.find((row,i)=>i>0&&String(row[headers.indexOf('J.O')]||'').trim().toUpperCase()===joKey):null;
  const joRef=joRefRow?String(joRefRow[headers.indexOf('Ref. No.')]||''):'';
- const rec=Object.assign({},input,{'Punchlist ID':id||('PL-'+Utilities.getUuid().slice(0,8).toUpperCase()),'Ref. No.':joRef||(oldJO===joKey?oldRef:'')||('PL-27-'+String(refInfo.next).padStart(3,'0')),'Created At':rowIndex>0?data[rowIndex-1][headers.indexOf('Created At')]:now,'Updated At':now,'Status':String(input.Status||'Open')});
+ const rec=Object.assign({},input,{'Punchlist ID':id||('PL-'+Utilities.getUuid().slice(0,8).toUpperCase()),'Ref. No.':joRef||(oldJO===joKey?oldRef:'')||nextPunchlistReferenceNo_(sh,input['Date Issue']),'Created At':rowIndex>0?data[rowIndex-1][headers.indexOf('Created At')]:now,'Updated At':now,'Status':String(input.Status||'Open')});
  if(!String(rec['J.O']||'').trim())throw new Error('J.O is required.');
  if(!String(rec.Item||'').trim())throw new Error('Item No. is required.');
  if(!String(rec.Qty||'').trim()||!isFinite(Number(rec.Qty))||Number(rec.Qty)<=0)throw new Error('Qty is required and must be greater than zero.');
