@@ -11769,7 +11769,7 @@ body.rework-monitoring-active #monitoringPanel{
   function removeStrayMarkers(root){
     if(!root)return;
     var walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT),nodes=[],node;
-    while((node=walker.nextNode()))if(/^(?:\\\\n|\\/n)$/.test(String(node.nodeValue||'').trim()))nodes.push(node);
+    while((node=walker.nextNode()))if(/^(?:\\n|\/n)$/.test(String(node.nodeValue||'').trim()))nodes.push(node);
     nodes.forEach(function(textNode){if(textNode.parentNode)textNode.parentNode.removeChild(textNode);});
   }
   function clean(){removeStrayMarkers(document.body);}
