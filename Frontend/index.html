@@ -4534,7 +4534,75 @@ function openPdiDecisionModal(rec){
   if(decision==='Approved')updated['QC in Charge']=qc.value.trim();
   if(decision==='Rescheduled'){updated['Date of PDI']=date.value;updated.Time=time.value;}
   const logo=document.querySelector('.system-topbar-logo');
-  const requestHtml='<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Pre-Delivery Inspection Request</title>'+pdiRequestPrintStyles()+'</head><body>'+buildPdiRequestMarkup(updated,logo?logo.src:'',decision)+'</body></html>';
+  const requestHtml='<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Pre-Delivery Inspection Request</title>'+pdiRequestPrintStyles()+'</head><body>'+buildPdiRequestMarkup(updated,logo?logo.src:'',decision)+'
+<style id="rework-print-title-single-line-and-green-separators-fix-20261213">
+/* Preserve the Rework header proportions and green separators in browser print/PDF. */
+.rework-print-heading,
+.rework-print-heading strong{
+  min-width:0!important;
+  white-space:nowrap!important;
+  word-break:keep-all!important;
+  overflow-wrap:normal!important;
+}
+.rework-print-heading strong{
+  display:block!important;
+  font-size:clamp(19px,2.2vw,27px)!important;
+  line-height:1.08!important;
+  letter-spacing:0!important;
+}
+.rework-print-brand-divider,
+.rework-print-qc-divider{
+  display:block!important;
+  width:3px!important;
+  min-width:3px!important;
+  background:#079b48!important;
+  border:0!important;
+}
+.rework-print-green-rule{
+  display:block!important;
+  height:3px!important;
+  min-height:3px!important;
+  background:#079b48!important;
+  border:0!important;
+}
+.rework-print-signatures{
+  border-top:3px solid #079b48!important;
+}
+@media print{
+  .rework-print-masthead{
+    grid-template-columns:minmax(0,1fr) 3px minmax(220px,1.15fr) 3px minmax(0,1fr)!important;
+    gap:8px!important;
+  }
+  .rework-print-heading,
+  .rework-print-heading strong{
+    white-space:nowrap!important;
+    word-break:keep-all!important;
+    overflow-wrap:normal!important;
+  }
+  .rework-print-heading strong{
+    font-size:23px!important;
+    line-height:1.08!important;
+  }
+  .rework-print-brand-divider,
+  .rework-print-qc-divider{
+    background:#079b48!important;
+    -webkit-print-color-adjust:exact!important;
+    print-color-adjust:exact!important;
+  }
+  .rework-print-green-rule{
+    background:#079b48!important;
+    -webkit-print-color-adjust:exact!important;
+    print-color-adjust:exact!important;
+  }
+  .rework-print-signatures{
+    border-top:3px solid #079b48!important;
+    -webkit-print-color-adjust:exact!important;
+    print-color-adjust:exact!important;
+  }
+}
+</style>
+
+</body></html>';
   const payload={status:decision,qcInCharge:qc.value.trim(),reason:reason.value.trim(),newDate:date.value,newTime:time.value};
   save.disabled=true;save.textContent='Saving…';
   callServer('updatePdiStatusAndNotify',[ref,payload,requestHtml],result=>{
