@@ -4751,7 +4751,7 @@ function renderPunchlistTable(){
  if(g.items[0]===r)[['Date Issue','Date Issue'],['J.O','J.O'],['S.O','S.O'],['Client','Client']].forEach(([label,key])=>{const td=cell(r[key]);td.rowSpan=g.items.length;td.className='punchlist-shared-cell';tr.append(td)});
  if(i===0)[['Item','Item'],['Panel Name','Panel Name'],['Qty','Qty'],['Category','Category']].forEach(([label,key])=>{const td=cell(r[key]);td.rowSpan=ig.items.length;td.className='punchlist-shared-cell';tr.append(td)});
  [['Description of Punchlist','Description of Punchlist'],['Concern Section','Concern Section'],['Target Date','Target Date']].forEach(([label,key])=>tr.append(key==='Concern Section'?badgeCell(r[key],'concern'):cell(r[key])));[['Received By','Received By'],['Received Date','Received Date'],['Closed By','Closed By'],['Closed Date','Closed Date']].forEach(([label,key])=>tr.append(cell(r[key])));tr.append(badgeCell(r.Classification,'classification'));
- const statusCell=document.createElement('td');statusCell.className='punchlist-status-cell';const statusBtn=button(String(r.Status||'Open'),'punchlist-status-button '+(String(r.Status||'Open').toLowerCase()==='closed'?'is-closed':'is-open'),()=>String(r.Status||'Open').toLowerCase()==='closed'?showDesignedConfirm('Reopen Punchlist?','Are you sure you want to reopen this punchlist? The Close Date will be cleared.','Yes',()=>reopenPunchlistRecord(r)):openClosePunchlist(r));statusBtn.title=String(r.Status||'Open')==='Closed'?'Already closed':'Click to close this punchlist';statusCell.append(statusBtn);tr.append(statusCell,badgeCell(timeliness(r),'timeliness'));
+ const statusCell=document.createElement('td');statusCell.className='punchlist-status-cell';const statusBtn=button(String(r.Status||'Open'),'punchlist-status-button '+(String(r.Status||'Open').toLowerCase()==='closed'?'is-closed':'is-open'),()=>String(r.Status||'Open').toLowerCase()==='closed'?showDesignedConfirm('Reopen Punchlist?','Are you sure you want to reopen this punchlist? The Close Date will be cleared.','Yes',()=>reopenPunchlistRecord(r)):openClosePunchlist(r));statusBtn.title=String(r.Status||'Open')==='Closed'?'Already closed':'Click to close this punchlist';statusCell.append(statusBtn);tr.append(statusCell);const timelyCell=badgeCell(timeliness(r),'timeliness');timelyCell.className='punchlist-timeliness-cell';tr.append(timelyCell);
  if(g.items[0]===r){const act=document.createElement('td');act.className='actioncell punchlist-action-cell';act.rowSpan=g.items.length;act.append(button('Edit','small primary',()=>openEditPunchlistGroup(r)),document.createTextNode(' '),button('Full Details','small',()=>openPunchlistDetails(r)),document.createTextNode(' '),button('Delete','small danger',()=>deletePunchlistRecord(r)));tr.append(act)}
  el('tbody').append(tr);
  }))});
@@ -12021,19 +12021,48 @@ body:has(#recordFilters.punchlist-filterbar) #monitoringPanel #recordFilters.pun
 #monitoringPanel table.punchlist-table .punchlist-badge-timeliness-pending{
  color:#475569!important;background:#f1f5f9!important;border-color:#cbd5e1!important;
 }
+/* Ref. No. must remain fully readable in the Punchlist table. */
+#monitoringPanel table.punchlist-table th:first-child,
+#monitoringPanel table.punchlist-table td.punchlist-ref-cell{
+ min-width:142px!important;width:142px!important;max-width:none!important;
+ white-space:nowrap!important;overflow:visible!important;text-overflow:clip!important;
+ font-size:10px!important;font-weight:700!important;
+}
+/* Distinct concern-section badge colors. */
 #monitoringPanel table.punchlist-table .punchlist-badge-concern{
  color:#1d4ed8!important;background:#dbeafe!important;border-color:#bfdbfe!important;
 }
+#monitoringPanel table.punchlist-table .punchlist-badge-concern-final-assembly{color:#1d4ed8!important;background:#dbeafe!important;border-color:#bfdbfe!important}
+#monitoringPanel table.punchlist-table .punchlist-badge-concern-wiring{color:#7c3aed!important;background:#ede9fe!important;border-color:#ddd6fe!important}
+#monitoringPanel table.punchlist-table .punchlist-badge-concern-busbarring{color:#b45309!important;background:#fef3c7!important;border-color:#fde68a!important}
+#monitoringPanel table.punchlist-table .punchlist-badge-concern-pc{color:#0f766e!important;background:#ccfbf1!important;border-color:#99f6e4!important}
+#monitoringPanel table.punchlist-table .punchlist-badge-concern-mounting{color:#be185d!important;background:#fce7f3!important;border-color:#fbcfe8!important}
+#monitoringPanel table.punchlist-table .punchlist-badge-concern-quality-control{color:#166534!important;background:#dcfce7!important;border-color:#bbf7d0!important}
 #addPunchlistBtn{
- background:#2459a9!important;color:#fff!important;border-color:#2459a9!important;
- font-weight:700!important;
+ background:#2459a9!important;color:#fff!important;border:1px solid #2459a9!important;
+ font-weight:800!important;
 }
+#addPunchlistBtn.primary{background:#2459a9!important;color:#fff!important}
+#addPunchlistBtn{font-weight:800!important}
 #setupBtn{
- color:#2459a9!important;font-weight:700!important;
+ color:#2459a9!important;font-weight:800!important;
 }
+/* Keep all Punchlist filters and Clear Filter on one line without pushing the clear button down. */
 #recordFilters.punchlist-filterbar{
- flex-wrap:nowrap!important;overflow-x:auto!important;overflow-y:hidden!important;
- white-space:nowrap!important;
+ display:flex!important;flex-wrap:nowrap!important;align-items:center!important;
+ gap:6px!important;overflow-x:auto!important;overflow-y:hidden!important;
+ white-space:nowrap!important;padding-bottom:0!important;
 }
-#recordFilters.punchlist-filterbar>.field{flex:1 1 0!important;min-width:112px!important}
+#recordFilters.punchlist-filterbar>.field{
+ flex:1 1 0!important;min-width:0!important;width:auto!important;max-width:none!important;
+}
+#recordFilters.punchlist-filterbar>.field label{white-space:nowrap!important}
+#recordFilters.punchlist-filterbar>button{
+ flex:0 0 30px!important;align-self:center!important;position:static!important;
+ margin:0!important;transform:none!important;
+}
+@media(min-width:761px){
+ #recordFilters.punchlist-filterbar{overflow-x:hidden!important}
+ #recordFilters.punchlist-filterbar>.field{min-width:0!important}
+}
 </style>
