@@ -5242,16 +5242,44 @@ function openReworkAttachments(rec){
  dialog.append(head,body);modal.append(dialog);modal.addEventListener('click',e=>{if(e.target===modal){e.preventDefault();e.stopPropagation()}});document.body.append(modal);
 }
 function printReworkDetails(){
- const sheet=el('reworkViewContent')?.querySelector('.rework-print-sheet');if(!sheet)return;
+ const source=el('reworkViewContent')?.querySelector('.rework-print-sheet');
+ if(!source)return;
  const printWindow=window.open('','_blank');
  if(!printWindow){showStatus(false,'Print window blocked','Allow pop-ups for this site, then click Print again.');return;}
- const baseStyle=document.getElementById('rework-printable-full-detail-20261213');
- const styles=baseStyle?baseStyle.outerHTML:'';
- const printCss='<style>@page{size:A4 portrait;margin:8mm}html,body{visibility:visible!important;display:block!important}body *{visibility:visible!important}html,body{margin:0!important;padding:0!important;background:#fff!important}body{width:194mm!important;max-width:194mm!important;overflow:visible!important}.rework-print-sheet{width:194mm!important;max-width:194mm!important;margin:0!important;padding:0!important;box-sizing:border-box!important;break-inside:avoid!important}.rework-print-section,.rework-print-signatures{break-inside:avoid!important}.rework-print-masthead{grid-template-columns:48mm 1mm minmax(0,1fr) 1mm 38mm!important;gap:2mm!important;min-height:17mm!important}.rework-print-brand,.rework-print-logo{height:15mm!important}.rework-print-brand-divider{height:15mm!important;width:1mm!important}.rework-print-heading strong{font-size:14pt!important}.rework-print-heading span{font-size:12pt!important}.rework-qc-brand{gap:1.5mm!important}.rework-qc-brand-mark{width:10mm!important;height:10mm!important;flex:0 0 10mm!important}.rework-qc-brand-mark svg{width:6mm!important;height:6mm!important}.rework-qc-brand-copy strong{font-size:11pt!important}.rework-qc-brand-copy small{font-size:4.5pt!important}.rework-print-section{margin-bottom:2mm!important}.rework-print-section-bar{height:6.5mm!important}.rework-print-section-bar strong{font-size:8pt!important}.rework-print-table th,.rework-print-table td{padding:1mm 1.5mm!important;font-size:6.5pt!important}.rework-print-description{margin:1.2mm 1.5mm!important}.rework-print-description-head{height:6mm!important;padding:0 1.5mm!important}.rework-print-description-head strong{font-size:8pt!important}.rework-print-description-row{min-height:7mm!important;grid-template-columns:30mm minmax(0,1fr)!important;padding:0 1.5mm!important}.rework-print-description-row strong,.rework-print-description-row span{font-size:6.5pt!important}.rework-print-detail-table th,.rework-print-detail-table td{font-size:6pt!important;padding:.8mm 1mm!important}.rework-print-gallery{gap:1.5mm!important;padding:1.5mm!important}.rework-print-picture img,.rework-print-picture-fallback{height:20mm!important}.rework-print-signatures{margin:2mm 1.5mm 0!important;padding-top:1.5mm!important}.rework-print-signature{min-height:12mm!important}.rework-print-signature .rework-print-signer{font-size:7pt!important}.rework-print-signature .rework-print-role{font-size:6pt!important}.rework-print-panel-name,.rework-print-person-in-charge{white-space:nowrap!important;overflow:hidden!important;text-overflow:clip!important}</style>';
- printWindow.document.open();printWindow.document.write('<!doctype html><html><head><meta charset="utf-8"><title>Rework Record</title>'+styles+printCss+'</head><body>'+sheet.outerHTML+'</body></html>');printWindow.document.close();
- const runPrint=()=>{const copy=printWindow.document.querySelector('.rework-print-sheet');if(!copy){showStatus(false,'Print failed','The Rework form could not be prepared for printing.');return;}copy.style.display='block';copy.style.visibility='visible';copy.style.zoom='1';printWindow.focus();setTimeout(()=>{try{printWindow.print();}catch(err){showStatus(false,'Print failed',err&&err.message?err.message:String(err));}},350);};
- const images=[...printWindow.document.querySelectorAll('.rework-print-sheet img')];
- Promise.all(images.map(img=>img.complete?Promise.resolve():new Promise(resolve=>{img.addEventListener('load',resolve,{once:true});img.addEventListener('error',resolve,{once:true});setTimeout(resolve,3000)}))).then(()=>setTimeout(runPrint,150));
+ const clone=source.cloneNode(true);
+ const copyComputed=(from,to)=>{
+  const computed=window.getComputedStyle(from);
+  for(let i=0;i<computed.length;i++){
+   const prop=computed[i],value=computed.getPropertyValue(prop);
+   if(value)to.style.setProperty(prop,value);
+  }
+  const a=from.children||[],b=to.children||[];
+  for(let i=0;i<Math.min(a.length,b.length);i++)copyComputed(a[i],b[i]);
+ };
+ copyComputed(source,clone);
+ clone.querySelectorAll('img').forEach((img,i)=>{
+  const original=source.querySelectorAll('img')[i];
+  if(original&&original.currentSrc)img.src=original.currentSrc;
+ });
+ const printCss='<style>@page{size:A4 portrait;margin:8mm}html,body{margin:0!important;padding:0!important;background:#fff!important}body{display:block!important;width:auto!important;min-height:0!important;overflow:visible!important}#rework-print-root{display:block!important;width:100%!important;overflow:visible!important}#rework-print-root>.rework-print-sheet{display:block!important;max-width:none!important;margin:0!important;transform-origin:top left!important;break-inside:auto!important} .rework-print-section,.rework-print-description,.rework-print-picture,.rework-print-signatures{break-inside:avoid!important} .rework-print-section-bar,.rework-print-description-head,.rework-print-status,.rework-print-value-badge,.rework-print-footer{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}</style>';
+ printWindow.document.open();
+ printWindow.document.write('<!doctype html><html><head><meta charset="utf-8"><title>Rework Full Details</title>'+printCss+'</head><body><main id="rework-print-root"></main></body></html>');
+ printWindow.document.close();
+ const root=printWindow.document.getElementById('rework-print-root');
+ root.append(clone);
+ const pageWidthPx=194*96/25.4;
+ const naturalWidth=clone.getBoundingClientRect().width||clone.scrollWidth||pageWidthPx;
+ const scale=Math.min(1,pageWidthPx/naturalWidth);
+ clone.style.setProperty('zoom',String(scale),'important');
+ const images=[...clone.querySelectorAll('img')];
+ Promise.all(images.map(img=>img.complete?Promise.resolve():new Promise(resolve=>{
+  img.addEventListener('load',resolve,{once:true});
+  img.addEventListener('error',resolve,{once:true});
+  setTimeout(resolve,3500);
+ }))).then(()=>setTimeout(()=>{
+  try{printWindow.focus();printWindow.print();}
+  catch(err){showStatus(false,'Print failed',err&&err.message?err.message:String(err));}
+ },250));
 }
 function openReworkDetails(rec){
  const id=rec['Rework ID']||'';
