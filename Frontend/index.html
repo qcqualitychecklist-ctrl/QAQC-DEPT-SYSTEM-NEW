@@ -5049,7 +5049,7 @@ function renderReworkTable(){
     const descriptionCell=cell(d['Description of Rework'],'rework-description-cell');descriptionCell.title=descriptionCell.textContent;tr.append(descriptionCell);
     tr.append(cell(d['Category Issue'],'rework-category-cell'));
     tr.append(cell(d['Corrective Action / Resolution'],'rework-action-cell'));
-    const pic=(d.Assignments||[]).map(a=>cleanReworkText(a['Person In-Charge'])).filter(Boolean).join(', ');
+    const pic=(d.Assignments||[]).map(a=>String(a['Person In-Charge']||'').trim()).filter(Boolean).join(', ');
     tr.append(cell(pic||'—','rework-pic-cell'));
     const st=document.createElement('td');st.className='rework-status-cell';const statusLabel=String(d.Status||'Open').trim()||'Open';const pill=button(statusLabel,'small '+(closed?'':'primary'),()=>closed?showDesignedConfirm('Reopen Rework?','Are you sure you want to reopen this rework section? The Date Finished will be cleared.','Yes',()=>toggleReworkStatus(rec,d)):openReworkFinishedDialog(rec,sectionGroup.section,d));pill.classList.add('rework-summary-pill');if(closed)pill.classList.add('closed');pill.title=closed?'Closed':'Click to enter Date Finished and close this section';st.append(pill);tr.append(st);
     if(sectionIdx===0){
