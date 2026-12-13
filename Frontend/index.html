@@ -5075,7 +5075,8 @@ function openReworkAttachments(rec){
  if(!files.length){const empty=document.createElement('div');empty.className='rework-attachments-empty';empty.textContent='No pictures attached to this Rework record.';body.append(empty)}
  dialog.append(head,body);modal.append(dialog);modal.addEventListener('click',e=>{if(e.target===modal){e.preventDefault();e.stopPropagation()}});document.body.append(modal);
 }
-function printReworkDetails(){window.print();}\nfunction openReworkDetails(rec){
+function printReworkDetails(){window.print();}
+function openReworkDetails(rec){
  const id=rec['Rework ID']||'';
  el('reworkViewTitle').textContent='Rework Full Detail'+(id?' — '+id:'');
  el('reworkViewSubtitle').textContent='Printable rework record'+(rec['J.O']?'  |  J.O. '+rec['J.O']:'');
