@@ -1351,7 +1351,7 @@ function nextPunchlistReferenceNo_(sheet,dateIssue){
   if(refIndex<0)throw new Error('Punchlist Ref. No. column is missing.');
   const used=new Set(),last=sheet.getLastRow();
   if(last>1)sheet.getRange(2,refIndex+1,last-1,1).getDisplayValues().forEach(r=>{
-   const m=String(r[0]||'').trim().match(/^PL-(\\d{6})-(\\d+)$/);
+   const m=String(r[0]||'').trim().match(/^PL-(\d{6})-(\d+)$/);
    if(m&&m[1]===dateKey)used.add(Number(m[2]));
   });
   let sequence=1;while(used.has(sequence))sequence++;
@@ -1369,7 +1369,7 @@ function ensurePunchlistReferencesByJO_(sh){
   const data=sh.getRange(2,1,last-1,sh.getLastColumn()).getValues(),joIndex=headers.indexOf('J.O'),dateIndex=headers.indexOf('Date Issue');
   const usedByDate=new Map(),groups=new Map();
   data.forEach(row=>{
-   const ref=String(row[refIndex]||'').trim(),m=ref.match(/^PL-(\\d{6})-(\\d+)$/);
+   const ref=String(row[refIndex]||'').trim(),m=ref.match(/^PL-(\d{6})-(\d+)$/);
    if(m){if(!usedByDate.has(m[1]))usedByDate.set(m[1],new Set());usedByDate.get(m[1]).add(Number(m[2]));}
   });
   data.forEach((row,i)=>{
@@ -1378,7 +1378,7 @@ function ensurePunchlistReferencesByJO_(sh){
    const g=groups.get(key);g.rows.push(i+2);if(!g.ref&&String(row[refIndex]||'').trim())g.ref=String(row[refIndex]).trim();
   });
   groups.forEach(g=>{
-   if(!g.ref){
+   if(!g.ref||/^PL-27-\d+$/.test(g.ref)){
     const dateKey=reworkRefDateKey_(g.date);
     if(!dateKey)throw new Error('Date Issue is required to generate the Punchlist Ref. No.');
     if(!usedByDate.has(dateKey))usedByDate.set(dateKey,new Set());
