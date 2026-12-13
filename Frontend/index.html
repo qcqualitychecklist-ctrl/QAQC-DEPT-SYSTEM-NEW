@@ -3167,36 +3167,93 @@ body:has(#recordFilters.rework-filterbar) #dashboardCards.rework-dashboard .dash
 }
 </style>
 <style id="rework-printable-full-detail-20261213">
-.rework-print-sheet{background:#fff;color:#17253a;font-family:Arial,Helvetica,sans-serif}
-.rework-print-masthead{display:flex;align-items:center;gap:12px;padding:4px 0 12px;border-bottom:3px solid #16834a}
-.rework-print-brand{width:76px;height:42px;display:flex;align-items:center;justify-content:center;border:2px solid #142b4a;color:#142b4a;font-weight:900;font-size:14px;letter-spacing:1px}
-.rework-print-brand-copy{display:flex;flex-direction:column;gap:3px;color:#142b4a}.rework-print-brand-copy strong{font-size:14px}.rework-print-brand-copy span{font-size:10px;color:#68778c}
-.rework-print-title{text-align:center;color:#142b4a;font-size:18px;letter-spacing:.8px;margin:14px 0}
-.rework-print-info,.rework-print-item-info,.rework-print-detail-info{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
-.rework-print-field{min-width:0;border:1px solid #dfe6ef;border-radius:4px;padding:7px 8px;background:#fff}
-.rework-print-field strong{display:block;font-size:9px;color:#64748b;margin-bottom:4px;text-transform:uppercase;letter-spacing:.25px}
-.rework-print-field span{display:block;font-size:10px;font-weight:600;overflow-wrap:anywhere;white-space:pre-wrap}
-.rework-print-item{margin-top:14px;border:1px solid #cbd5e1;border-radius:5px;padding:10px}
-.rework-print-section-title{font-size:10px;font-weight:800;letter-spacing:.45px;color:#142b4a;border-bottom:1px solid #dfe6ef;padding-bottom:6px;margin-bottom:8px}
-.rework-print-description{margin-top:10px;padding:9px;border:1px solid #e2e8f0;border-radius:4px;break-inside:avoid}
-.rework-print-description-text{font-size:11px;line-height:1.45;white-space:pre-wrap;margin-bottom:8px}
-.rework-print-attachments{margin-top:14px;break-inside:avoid}.rework-print-attachment-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.rework-print-attachment{display:flex;justify-content:space-between;gap:8px;padding:7px;border:1px solid #dfe6ef;font-size:10px}
-.rework-print-attachment a{color:#2459a9;text-decoration:underline}
-.rework-print-signatures{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;margin-top:38px;break-inside:avoid}
-.rework-print-signature{text-align:center;font-size:10px}.rework-print-signature-line{height:25px;border-bottom:1px solid #334155;margin-bottom:7px}
-.rework-print-signature strong,.rework-print-signature span{display:block}.rework-print-signature strong{font-size:10px}.rework-print-signature span{font-size:9px;color:#475569;margin-top:3px}
-#reworkViewModal .rework-view-dialog{width:min(980px,96vw)}
-@media(max-width:700px){.rework-print-info,.rework-print-item-info,.rework-print-detail-info{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.rework-print-sheet{width:100%;box-sizing:border-box;background:#fff;color:#10264a;font-family:Arial,Helvetica,sans-serif;padding:0 2px 0}
+.rework-print-masthead{display:grid;grid-template-columns:235px 3px minmax(0,1fr) 215px;align-items:center;gap:18px;min-height:70px}
+.rework-print-brand{height:62px;display:flex;align-items:center;justify-content:flex-start;min-width:0}
+.rework-print-logo{display:block;width:100%;height:60px;object-fit:contain;object-position:left center}
+.rework-print-brand-divider{height:60px;width:3px;background:#079b48;display:block}
+.rework-print-heading{text-align:center;display:flex;flex-direction:column;gap:2px;color:#092c60}
+.rework-print-heading strong{font-size:25px;line-height:1.1;font-weight:900;letter-spacing:.1px}
+.rework-print-heading span{font-size:23px;line-height:1.12;font-weight:800}
+.rework-print-tag{justify-self:end;background:#092d65;color:#fff;border-radius:30px;padding:11px 18px;min-width:205px;text-align:center;font-size:16px;font-weight:800;white-space:nowrap}
+.rework-print-green-rule{height:3px;background:#079b48;margin:5px 0 17px}
+.rework-print-section{margin:0 0 17px;break-inside:auto}
+.rework-print-section-bar{height:40px;box-sizing:border-box;display:flex;align-items:center;gap:12px;padding:0 14px;background:#092e66;color:#fff;border-radius:7px 7px 0 0}
+.rework-print-section-bar strong{font-size:17px;line-height:1;font-weight:800}
+.rework-print-section-icon{width:23px;height:23px;display:flex;align-items:center;justify-content:center;flex:0 0 23px}
+.rework-print-section-icon svg{width:23px;height:23px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.rework-print-table{width:100%;border-collapse:collapse;table-layout:fixed;color:#111827}
+.rework-print-table th,.rework-print-table td{border:1px solid #aeb9c8;padding:6px 10px;vertical-align:middle;font-size:13px;line-height:1.25;text-align:left;overflow-wrap:anywhere}
+.rework-print-table th{width:20%;font-weight:800;color:#12294e;background:#e8eef7;white-space:nowrap}
+.rework-print-table td{width:30%;font-weight:500;background:#fff}
+.rework-print-job-table tr,.rework-print-item-table tr{height:34px}
+.rework-print-status-cell{text-align:left!important}
+.rework-print-status{display:inline-flex;align-items:center;justify-content:center;min-width:94px;min-height:26px;padding:2px 14px;border-radius:20px;background:#079b48;color:#fff;font-size:13px;line-height:1;font-weight:800;white-space:nowrap}
+.rework-print-status.is-closed{background:#64748b}
+.rework-print-description{border:1px solid #8ca6c8;border-radius:8px;overflow:hidden;margin:8px 9px 12px;break-inside:avoid}
+.rework-print-description-head{height:41px;display:flex;align-items:center;gap:22px;padding:0 15px;background:#dce9f8;border-bottom:1px solid #c5d5e8}
+.rework-print-description-head strong{font-size:17px;color:#0b2f64;font-weight:800}
+.rework-print-description-head .rework-print-status{min-width:92px}
+.rework-print-description-row{display:grid;grid-template-columns:190px minmax(0,1fr);min-height:49px;align-items:center;border-bottom:1px solid #aeb9c8;padding:0 15px;gap:0}
+.rework-print-description-row strong{font-size:13px;color:#12294e}
+.rework-print-description-row span{font-size:13px;color:#111827;line-height:1.35;white-space:pre-wrap}
+.rework-print-detail-table th{width:20%;font-size:12px;padding:6px 10px}
+.rework-print-detail-table td{width:30%;font-size:12px;padding:6px 10px}
+.rework-print-value-badge{display:inline-flex;align-items:center;justify-content:center;max-width:100%;min-width:88px;padding:5px 12px;border-radius:20px;font-size:11px;font-weight:800;line-height:1.15;text-align:center;white-space:normal}
+.rework-print-value-badge.section-badge{background:#46a9ef;color:#fff}
+.rework-print-value-badge.category-0{background:#c9a0f6;color:#24113f}
+.rework-print-value-badge.category-1{background:#b8df9e;color:#173b1a}
+.rework-print-value-badge.category-2{background:#f4c27b;color:#53300a}
+.rework-print-value-badge.category-3{background:#a8c8f4;color:#12345f}
+.rework-print-gallery{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:17px;padding:8px 14px 10px;border:1px solid #b8c6d8;border-top:0;border-radius:0 0 7px 7px}
+.rework-print-picture{min-width:0;margin:0;border:1px solid #9aa9bc;border-radius:7px;overflow:hidden;break-inside:avoid;background:#fff;display:flex;flex-direction:column}
+.rework-print-picture img{display:block;width:100%;height:138px;object-fit:cover;background:#f1f5f9}
+.rework-print-picture figcaption{padding:6px 4px;text-align:center;border-top:1px solid #cbd5e1;font-size:11px;font-weight:700;color:#12294e}
+.rework-print-picture-link{display:none}
+.rework-print-picture-fallback{height:138px;display:flex;align-items:center;justify-content:center;background:#f1f5f9;color:#64748b;font-size:11px}
+.rework-print-empty{margin:0;padding:12px 14px;border:1px solid #b8c6d8;border-top:0;font-size:12px;color:#475569}
+.rework-print-signatures{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;margin:24px 14px 17px;padding-top:18px;border-top:3px solid #079b48;break-inside:avoid}
+.rework-print-signature{min-height:94px;text-align:center;padding:0 14px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start}
+.rework-print-signature+.rework-print-signature{border-left:2px solid #0b2e64}
+.rework-print-signature-line{height:1px;background:#19365f;width:90%;margin:0 auto 7px}
+.rework-print-signature strong{font-size:13px;font-weight:800;color:#10264a;margin-bottom:3px}
+.rework-print-signature .rework-print-signer{font-size:13px;min-height:17px;color:#10264a}
+.rework-print-signature .rework-print-role{font-size:12px;color:#10264a}
+.rework-print-footer{margin-top:0;padding:9px 8px;background:#092e66;color:#fff;text-align:center;font-size:15px;font-weight:700;font-style:italic}
+#reworkViewModal .rework-view-dialog{width:min(1120px,97vw)!important;max-width:1120px!important}
+#reworkViewModal .rework-view-content{padding:16px 20px!important}
+@media(max-width:760px){.rework-print-masthead{grid-template-columns:125px 2px minmax(0,1fr);gap:8px}.rework-print-tag{display:none}.rework-print-logo{height:48px}.rework-print-brand{height:50px}.rework-print-brand-divider{height:48px}.rework-print-heading strong{font-size:16px}.rework-print-heading span{font-size:15px}.rework-print-table th,.rework-print-table td{font-size:10px;padding:5px}.rework-print-description-row{grid-template-columns:115px 1fr;padding:0 8px}.rework-print-description-head strong{font-size:13px}.rework-print-detail-table th,.rework-print-detail-table td{font-size:9px;padding:5px}.rework-print-gallery{gap:8px;padding:7px}.rework-print-picture img{height:100px}}
 @media print{
- @page{size:A4 portrait;margin:12mm}
+ @page{size:A4 portrait;margin:9mm}
+ html,body{background:#fff!important;margin:0!important;padding:0!important}
  body *{visibility:hidden!important}
  #reworkViewModal,#reworkViewModal *{visibility:visible!important}
- #reworkViewModal{position:absolute!important;inset:0!important;display:block!important;background:#fff!important;overflow:visible!important;padding:0!important}
- #reworkViewModal .rework-view-dialog{position:static!important;width:100%!important;max-width:none!important;max-height:none!important;height:auto!important;overflow:visible!important;border:0!important;box-shadow:none!important;padding:0!important;margin:0!important}
+ #reworkViewModal{position:absolute!important;inset:0!important;display:block!important;background:#fff!important;overflow:visible!important;padding:0!important;margin:0!important}
+ #reworkViewModal .rework-view-dialog{position:static!important;width:100%!important;max-width:none!important;max-height:none!important;height:auto!important;overflow:visible!important;border:0!important;border-radius:0!important;box-shadow:none!important;padding:0!important;margin:0!important}
  #reworkViewModal .dialoghead,#reworkViewModal .rework-view-actions{display:none!important}
- #reworkViewModal .rework-view-content{padding:0!important;overflow:visible!important}
- .rework-print-item,.rework-print-description,.rework-print-signatures{break-inside:avoid}
- .rework-print-field{background:#fff!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ #reworkViewModal .rework-view-content{padding:0!important;margin:0!important;overflow:visible!important}
+ .rework-print-sheet{padding:0!important}
+ .rework-print-masthead{grid-template-columns:205px 3px minmax(0,1fr) 190px;gap:12px;min-height:64px}
+ .rework-print-brand,.rework-print-logo{height:56px}
+ .rework-print-heading strong{font-size:22px}
+ .rework-print-heading span{font-size:20px}
+ .rework-print-tag{min-width:180px;padding:9px 12px;font-size:14px}
+ .rework-print-section{margin-bottom:12px}
+ .rework-print-section-bar{height:34px}
+ .rework-print-section-bar strong{font-size:15px}
+ .rework-print-table th,.rework-print-table td{padding:5px 8px;font-size:11px}
+ .rework-print-description{margin:7px 8px 9px}
+ .rework-print-description-head{height:34px}
+ .rework-print-description-head strong{font-size:15px}
+ .rework-print-description-row{min-height:40px}
+ .rework-print-description-row strong,.rework-print-description-row span{font-size:11px}
+ .rework-print-detail-table th,.rework-print-detail-table td{font-size:10px;padding:5px 8px}
+ .rework-print-picture img{height:118px}
+ .rework-print-signatures{margin-top:17px;padding-top:13px}
+ .rework-print-signature{min-height:78px}
+ .rework-print-footer{padding:7px;font-size:13px}
+ .rework-print-section-bar,.rework-print-description-head,.rework-print-status,.rework-print-value-badge,.rework-print-footer{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}
+ .rework-print-description,.rework-print-picture,.rework-print-signatures{break-inside:avoid}
 }
 </style></head><body>
 
@@ -5002,31 +5059,62 @@ function editReworkFinishedDate(rec, section, input){
 function deleteReworkCase(rec){const id=String(rec&&rec['Rework ID']||'');if(!id){showStatus(false,'Delete failed','Missing Rework ID.');return;}if(!confirm('Delete this entire rework case and all its descriptions and assignments? This cannot be undone.'))return;callServer('deleteReworkCase',[id],r=>{if(!r||!r.ok){showStatus(false,'Delete failed',r&&r.message||'Unable to delete rework case.');return;}records=(records||[]).filter(item=>String(item&&item['Rework ID']||'')!==id);recordCache['Rework Monitoring::']=records.slice();recordsLoadedFully=true;renderTable();showStatus(true,'Deleted',r.message||'Rework case deleted.');},err=>showStatus(false,'Delete failed',err&&err.message||String(err)));}
 function buildReworkDetailSummary(rec){
  const wrap=document.createElement('div');wrap.className='rework-print-sheet';
- const mast=document.createElement('div');mast.className='rework-print-masthead';
- const brand=document.createElement('div');brand.className='rework-print-brand';brand.textContent='GEMCOR';
- const brandText=document.createElement('div');brandText.className='rework-print-brand-copy';brandText.innerHTML='<strong>QAQC MONITORING</strong><span>Quality Assurance &amp; Quality Control</span>';
- mast.append(brand,brandText);wrap.append(mast);
- const heading=document.createElement('h2');heading.className='rework-print-title';heading.textContent='REWORK FULL DETAIL';wrap.append(heading);
- const info=document.createElement('div');info.className='rework-print-info';
- [['Rework ID',rec['Rework ID']],['Date Issue',rec['Date Issue']],['J.O.',rec['J.O']],['S.O.',rec['S.O']],['Client Name',rec['Client Name']],['QC-In-Charge',rec['QC - in - Charge']||rec['QC-In-Charge']],['Overall Status',rec['Status Summary']],['Date Finished',rec['Date Finished']]].forEach(([label,value])=>{const item=document.createElement('div');item.className='rework-print-field';const strong=document.createElement('strong'),span=document.createElement('span');strong.textContent=label;span.textContent=value||'—';item.append(strong,span);info.append(item)});wrap.append(info);
+ const mast=document.createElement('header');mast.className='rework-print-masthead';
+ const brand=document.createElement('div');brand.className='rework-print-brand';
+ const logo=document.createElement('img');logo.className='rework-print-logo';logo.alt='GEMCOR';const systemLogo=document.querySelector('.system-topbar-logo');if(systemLogo&&systemLogo.src)logo.src=systemLogo.src;brand.append(logo);
+ const divider=document.createElement('span');divider.className='rework-print-brand-divider';
+ const headingWrap=document.createElement('div');headingWrap.className='rework-print-heading';const brandTitle=document.createElement('strong');brandTitle.textContent='QAQC MONITORING';const formTitle=document.createElement('span');formTitle.textContent='Rework Full Detail';headingWrap.append(brandTitle,formTitle);
+ const tag=document.createElement('div');tag.className='rework-print-tag';tag.textContent='Rework Full Detail';mast.append(brand,divider,headingWrap,tag);wrap.append(mast);
+ const greenRule=document.createElement('div');greenRule.className='rework-print-green-rule';wrap.append(greenRule);
+ const makeIcon=(path)=>'<svg viewBox="0 0 24 24" aria-hidden="true">'+path+'</svg>';
+ const section=(label,iconPath)=>{const bar=document.createElement('div');bar.className='rework-print-section-bar';const icon=document.createElement('span');icon.className='rework-print-section-icon';icon.innerHTML=makeIcon(iconPath);const title=document.createElement('strong');title.textContent=label;bar.append(icon,title);return bar};
+ const makeCell=(label,value,cls)=>{const th=document.createElement('th');th.textContent=label+':';const td=document.createElement('td');if(cls)td.className=cls;td.textContent=value==null||String(value)===''?'—':String(value);return [th,td]};
+ const makeTable=(className)=>{const table=document.createElement('table');table.className=className;return table};
+ const job=document.createElement('section');job.className='rework-print-section';job.append(section('Job Information','<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 12h18M10 12v2h4v-2"/>'));
+ const jobTable=makeTable('rework-print-table rework-print-job-table');
+ [['Rework ID',rec['Rework ID'],'S.O.',rec['S.O']],['Date Issue',rec['Date Issue'],'Client Name',rec['Client Name']],['J.O.',rec['J.O'],'QC-In-Charge',rec['QC - in - Charge']||rec['QC-In-Charge']],['Overall Status',rec['Status Summary']||((rec.Details||[]).every(d=>String(d.Status||'Open').toLowerCase()==='closed')?'Closed':'Open'),'Date Finished',rec['Date Finished']]].forEach((row,i)=>{const tr=document.createElement('tr');for(let p=0;p<4;p+=2){const [th,td]=makeCell(row[p],row[p+1]);if(row[p]==='Overall Status'){td.classList.add('rework-print-status-cell');const pill=document.createElement('span');const val=String(row[p+1]||'Open');pill.className='rework-print-status '+(val.toLowerCase()==='closed'?'is-closed':'is-open');pill.textContent=val;td.textContent='';td.append(pill)}tr.append(th,td)}jobTable.append(tr)});job.append(jobTable);wrap.append(job);
  const details=Array.isArray(rec.Details)?rec.Details:[],groups=new Map();
  details.forEach(d=>{const key=d['Item ID']||[d['Item no.']||rec['Item no.']||'',d['Panel Name']||rec['Panel Name']||'',d.Qty||rec.Qty||''].join('¦');if(!groups.has(key))groups.set(key,[]);groups.get(key).push(d)});
- let itemNo=0;groups.forEach(list=>{itemNo++;const first=list[0],card=document.createElement('section');card.className='rework-print-item';
- const itemHead=document.createElement('div');itemHead.className='rework-print-section-title';itemHead.textContent='ITEM INFORMATION';card.append(itemHead);
- const itemInfo=document.createElement('div');itemInfo.className='rework-print-item-info';
- [['Item No.',first['Item no.']||rec['Item no.']||itemNo],['Panel Name',first['Panel Name']||rec['Panel Name']],['Qty',first.Qty||rec.Qty],['Rework or Back Job',first['Rework or Back Job']]].forEach(([label,value])=>{const cell=document.createElement('div');cell.className='rework-print-field';const strong=document.createElement('strong'),span=document.createElement('span');strong.textContent=label;span.textContent=value||'—';cell.append(strong,span);itemInfo.append(cell)});card.append(itemInfo);
- list.forEach((d,i)=>{const detail=document.createElement('section');detail.className='rework-print-description';
- const title=document.createElement('div');title.className='rework-print-section-title';title.textContent='REWORK DETAILS '+(i+1);detail.append(title);
- const desc=document.createElement('div');desc.className='rework-print-description-text';desc.textContent=d['Description of Rework']||'—';detail.append(desc);
- const fields=document.createElement('div');fields.className='rework-print-detail-info';
- [['Concern Section',d['Concern Section']],['Category Issue',d['Category Issue']],['Corrective Action / Resolution',d['Corrective Action / Resolution']],['Person In-Charge',(d.Assignments||[]).map(a=>a['Person In-Charge']).filter(Boolean).join(', ')],['Status',d.Status],['Date Finished',d['Date Finished']],['Lead Time',d['Lead Time']!==''&&d['Lead Time']!=null?d['Lead Time']+' days':'—']].forEach(([label,value])=>{const cell=document.createElement('div');cell.className='rework-print-field';const strong=document.createElement('strong'),span=document.createElement('span');strong.textContent=label;span.textContent=value||'—';cell.append(strong,span);fields.append(cell)});detail.append(fields);card.append(detail)});
- wrap.append(card)});
- if(!details.length){const empty=document.createElement('p');empty.textContent='No rework descriptions have been added yet.';wrap.append(empty)}
- const files=Array.isArray(rec.Attachments)?rec.Attachments:[],attachmentSection=document.createElement('section');attachmentSection.className='rework-print-attachments';const attachmentTitle=document.createElement('div');attachmentTitle.className='rework-print-section-title';attachmentTitle.textContent='PICTURE ATTACHMENTS';attachmentSection.append(attachmentTitle);
- if(files.length){const list=document.createElement('div');list.className='rework-print-attachment-list';files.forEach((file,i)=>{const row=document.createElement('div');row.className='rework-print-attachment';const name=document.createElement('span');name.textContent=(i+1)+'. '+String(file.fileName||file.name||'Picture '+(i+1));row.append(name);const url=file.url||(file.fileId?'https://drive.google.com/file/d/'+encodeURIComponent(file.fileId)+'/view':'');if(url){const link=document.createElement('a');link.href=url;link.target='_blank';link.rel='noopener';link.textContent='Open picture';row.append(link)}list.append(row)});attachmentSection.append(list)}else{const none=document.createElement('p');none.textContent='No pictures attached.';attachmentSection.append(none)}wrap.append(attachmentSection);
- const sign=document.createElement('div');sign.className='rework-print-signatures';
- [['Prepared by','QC-In-Charge'],['Reviewed by','Team Leader'],['Approved by','Production Supervisor']].forEach(([label,role])=>{const cell=document.createElement('div');cell.className='rework-print-signature';const line=document.createElement('div');line.className='rework-print-signature-line';const caption=document.createElement('strong');caption.textContent=label;const position=document.createElement('span');position.textContent=role;cell.append(line,caption,position);sign.append(cell)});wrap.append(sign);
+ let itemCount=0;groups.forEach(list=>{
+  itemCount++;const first=list[0],item=document.createElement('section');item.className='rework-print-section';
+  item.append(section('Item Information','<path d="m12 2 9 5v10l-9 5-9-5V7l9-5Z"/><path d="m3 7 9 5 9-5M12 22V12"/>'));
+  const itemTable=makeTable('rework-print-table rework-print-item-table');
+  const itemRows=[['Item No.',first['Item no.']||rec['Item no.']||itemCount,'Panel Name',first['Panel Name']||rec['Panel Name']],['Qty',first.Qty||rec.Qty,'Rework or Back Job',first['Rework or Back Job']||'Rework']];
+  itemRows.forEach(row=>{const tr=document.createElement('tr');for(let p=0;p<4;p+=2){const [th,td]=makeCell(row[p],row[p+1]);tr.append(th,td)}itemTable.append(tr)});item.append(itemTable);wrap.append(item);
+  const rework=document.createElement('section');rework.className='rework-print-section';
+  rework.append(section('Rework Details','<path d="m14.7 6.3 3 3M4 20l4.5-1 11-11a2.1 2.1 0 0 0-3-3l-11 11L4 20Z"/><path d="m13 5 6 6"/>'));
+  list.forEach((d,i)=>{
+   const card=document.createElement('div');card.className='rework-print-description';
+   const head=document.createElement('div');head.className='rework-print-description-head';const title=document.createElement('strong');title.textContent='Rework Description '+String(i+1).padStart(2,'0');const status=document.createElement('span');const statusValue=String(d.Status||'Open');status.className='rework-print-status '+(statusValue.toLowerCase()==='closed'?'is-closed':'is-open');status.textContent=statusValue;head.append(title,status);card.append(head);
+   const descRow=document.createElement('div');descRow.className='rework-print-description-row';const descLabel=document.createElement('strong');descLabel.textContent='Description:';const desc=document.createElement('span');desc.textContent=d['Description of Rework']||'—';descRow.append(descLabel,desc);card.append(descRow);
+   const meta=makeTable('rework-print-table rework-print-detail-table');
+   const pic=(d.Assignments||[]).map(a=>String(a['Person In-Charge']||'').trim()).filter(Boolean).join(', ');
+   const rows=[['Concern Section',d['Concern Section'],'Category Issue',d['Category Issue']],['Corrective Action',d['Corrective Action / Resolution'],'Person In-Charge',pic],['Date Finished',d['Date Finished'],'Lead Time',d['Lead Time']!==''&&d['Lead Time']!=null?d['Lead Time']+' days':'—']];
+   rows.forEach((row,rowIndex)=>{const tr=document.createElement('tr');for(let p=0;p<4;p+=2){const [th,td]=makeCell(row[p],row[p+1]);if(row[p]==='Concern Section'){const badge=document.createElement('span');badge.className='rework-print-value-badge section-badge';badge.textContent=row[p+1]||'—';td.textContent='';td.append(badge)}if(row[p]==='Category Issue'){const badge=document.createElement('span');badge.className='rework-print-value-badge category-badge category-'+(i%4);badge.textContent=row[p+1]||'—';td.textContent='';td.append(badge)}tr.append(th,td)}meta.append(tr)});card.append(meta);rework.append(card);
+  });wrap.append(rework);
+ });
+ if(!details.length){const empty=document.createElement('p');empty.className='rework-print-empty';empty.textContent='No rework descriptions have been added yet.';wrap.append(empty)}
+ const files=Array.isArray(rec.Attachments)?rec.Attachments:[],attachments=document.createElement('section');attachments.className='rework-print-section';
+ attachments.append(section('Picture Attachments','<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9" r="1.5"/><path d="m21 15-5-5L5 20"/>'));
+ const gallery=document.createElement('div');gallery.className='rework-print-gallery';
+ if(files.length){files.forEach((file,i)=>{const card=document.createElement('figure');card.className='rework-print-picture';const mime=String(file.mimeType||'');const id=String(file.fileId||'');const url=String(file.url||'');if(mime.startsWith('image/')&&(id||url)){const img=document.createElement('img');img.alt='Attachment '+(i+1);img.loading='eager';img.src=id?'https://drive.google.com/thumbnail?id='+encodeURIComponent(id)+'&sz=w1600':url;img.onerror=()=>{img.style.display='none';const fallback=document.createElement('div');fallback.className='rework-print-picture-fallback';fallback.textContent='Picture preview unavailable';card.insertBefore(fallback,caption)};card.append(img)}else{const fallback=document.createElement('div');fallback.className='rework-print-picture-fallback';fallback.textContent='Picture preview unavailable';card.append(fallback)}const caption=document.createElement('figcaption');caption.textContent='Attachment '+(i+1);card.append(caption);if(url||id){const link=document.createElement('a');link.className='rework-print-picture-link';link.href=url||(id?'https://drive.google.com/file/d/'+encodeURIComponent(id)+'/view':'#');link.target='_blank';link.rel='noopener';link.textContent='Open original';card.append(link)}gallery.append(card)})}
+ else{const empty=document.createElement('p');empty.className='rework-print-empty';empty.textContent='No pictures attached.';gallery.append(empty)}
+ attachments.append(gallery);wrap.append(attachments);
+ const signatures=document.createElement('section');signatures.className='rework-print-signatures';
+ const preparedName=String(rec['QC - in - Charge']||rec['QC-In-Charge']||'').trim();
+ [['Prepared By','QC-In-Charge',preparedName],['Reviewed By','Team Leader',''],['Approved By','Production Supervisor','']].forEach(([label,role,name])=>{const cell=document.createElement('div');cell.className='rework-print-signature';const line=document.createElement('div');line.className='rework-print-signature-line';const caption=document.createElement('strong');caption.textContent=label+':';const signer=document.createElement('span');signer.className='rework-print-signer';signer.textContent=name||' ';const position=document.createElement('span');position.className='rework-print-role';position.textContent=role;cell.append(line,caption,signer,position);signatures.append(cell)});wrap.append(signatures);
+ const footer=document.createElement('div');footer.className='rework-print-footer';footer.textContent='Better Quality. Higher Standards.';wrap.append(footer);
  return wrap;
+}
+function printReworkDetails(){
+ const sheet=el('reworkViewContent');const images=[...(sheet?sheet.querySelectorAll('img'):[])];
+ Promise.all(images.map(img=>img.complete?Promise.resolve():new Promise(resolve=>{img.addEventListener('load',resolve,{once:true});img.addEventListener('error',resolve,{once:true});setTimeout(resolve,3500)}))).then(()=>window.print());
+}
+function openReworkDetails(rec){
+ const id=rec['Rework ID']||'';
+ el('reworkViewTitle').textContent='Rework Full Detail'+(id?' — '+id:'');
+ el('reworkViewSubtitle').textContent='Printable rework record'+(rec['J.O']?'  |  J.O. '+rec['J.O']:'');
+ const host=el('reworkViewContent');host.innerHTML='';host.append(buildReworkDetailSummary(rec));openModal('reworkViewModal');
 }
 function makeReworkSelect(options,value,placeholder){
  const s=document.createElement('select');if(placeholder!==false){const o=document.createElement('option');o.value='';o.textContent='Select an option';s.append(o)}
