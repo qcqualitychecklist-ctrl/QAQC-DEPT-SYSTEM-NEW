@@ -5261,7 +5261,7 @@ function printReworkDetails(){
   const original=source.querySelectorAll('img')[i];
   if(original&&original.currentSrc)img.src=original.currentSrc;
  });
- const printCss='<style>@page{size:A4 portrait;margin:8mm}html,body{margin:0!important;padding:0!important;background:#fff!important}body{display:block!important;width:auto!important;min-height:0!important;overflow:visible!important}#rework-print-root{display:block!important;width:100%!important;overflow:visible!important}#rework-print-root>.rework-print-sheet{display:block!important;max-width:none!important;margin:0!important;transform-origin:top left!important;break-inside:auto!important} .rework-print-section,.rework-print-description,.rework-print-picture,.rework-print-signatures{break-inside:avoid!important} .rework-print-section-bar,.rework-print-description-head,.rework-print-status,.rework-print-value-badge,.rework-print-footer{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}</style>';
+ const printCss='<style>@page{size:A4 portrait;margin:8mm}html,body{margin:0!important;padding:0!important;background:#fff!important}body{display:block!important;width:auto!important;min-height:0!important;overflow:visible!important}#rework-print-root{display:block!important;width:100%!important;overflow:visible!important}#rework-print-root>.rework-print-sheet{display:block!important;max-width:none!important;margin:0!important;transform-origin:top left!important;break-inside:auto!important}.rework-print-description{margin-left:0!important;margin-right:0!important}.rework-print-signature .rework-print-role{font-size:14px!important;line-height:1.2!important}.rework-print-section,.rework-print-description,.rework-print-picture,.rework-print-signatures{break-inside:avoid!important}.rework-print-section-bar,.rework-print-description-head,.rework-print-status,.rework-print-value-badge,.rework-print-footer{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}</style>';
  printWindow.document.open();
  printWindow.document.write('<!doctype html><html><head><meta charset="utf-8"><title>Rework Full Details</title>'+printCss+'</head><body><main id="rework-print-root"></main></body></html>');
  printWindow.document.close();
@@ -12590,4 +12590,24 @@ body:has(#recordFilters.punchlist-filterbar) #monitoringPanel .tablewrap table.p
     print-color-adjust:exact!important;
   }
 }
-</style>
+
+/* Keep Rework Details cards and their tables aligned with Job/Item tables. */
+#reworkViewModal .rework-print-description{
+  margin-left:0!important;
+  margin-right:0!important;
+}
+/* Signature role labels: fixed readable size in Full Details and print. */
+#reworkViewModal .rework-print-signature .rework-print-role{
+  font-size:14px!important;
+  line-height:1.2!important;
+}
+@media print{
+  #reworkViewModal .rework-print-description{
+    margin-left:0!important;
+    margin-right:0!important;
+  }
+  #reworkViewModal .rework-print-signature .rework-print-role{
+    font-size:14px!important;
+    line-height:1.2!important;
+  }
+}</style>
