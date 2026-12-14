@@ -93,3 +93,4 @@ jobs:
         run: npx --yes @google/clasp deploy --deploymentId 'AKfycbxRcTDJJSXCRZhi9DlsWi9oF2V0e1PwU1tizUCuw0prLZzW9eNhqpMKyJrBOnKoACkqig' --description "Auto-deploy from GitHub commit $GITHUB_SHA"
 
 # Manual deployment trigger: keep workflow_dispatch available.
+# Re-run deployment from the restored baseline commit when needed.
