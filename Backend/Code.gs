@@ -170,6 +170,14 @@ function sourceRecordIdentityKeys_(moduleName,record){
   delete legacy['_QAQC Record ID'];
   const legacyKey=sourceRecordKey_(moduleName,legacy);
   if(legacyKey)keys.add(legacyKey);
+  // FGTS source row numbers and some descriptive fields can change between
+  // refreshes. Keep a stable business identity based on the FGTS/SO/Item trio.
+  if(moduleName==='FGTS Monitoring'){
+    const fgts=String(record['FGTS no.']||'').trim().toUpperCase();
+    const so=String(record['S.O. no.']||'').trim().toUpperCase();
+    const item=String(record['Item no.']||'').trim().toUpperCase();
+    if(fgts&&so&&item)keys.add('FGTS_BUSINESS|'+JSON.stringify([fgts,so,item]));
+  }
   return keys;
 }
 function isPermanentlyDeletedSourceRecord_(moduleName,record,deletedKeys){
@@ -187,6 +195,12 @@ function getPermanentlyDeletedSourceKeys_(moduleName){
       if(String(r[0])===moduleName&&String(r[3])==='Permanently deleted in QAQC'){
         const marker=String(r[5]||''),prefix=moduleName+'|';
         if(marker.startsWith(prefix)&&marker.endsWith('|PERMANENT'))keys.add(marker.slice(prefix.length,-'|PERMANENT'.length));
+        // Backfill every known identity from the archived deleted record so
+        // older tombstones also protect against refreshed row IDs.
+        try{
+          const archived=JSON.parse(String(r[1]||'{}'));
+          sourceRecordIdentityKeys_(moduleName,archived).forEach(key=>keys.add(key));
+        }catch(e){}
       }
     });
   }catch(e){console.error('Unable to read permanent deletion markers: '+String(e&&e.message||e));}
@@ -527,11 +541,10 @@ function deleteRetainedSourceRecord(moduleName,record){
   if(!record||typeof record!=='object')throw new Error('No record was supplied.');
   const key=sourceRecordKey_(moduleName,record);
   if(!key)throw new Error('Unable to identify this record.');
-  // Older snapshots may predate stable source-row IDs. Keep a legacy key too.
-  const legacyRecord=Object.assign({},record);
-  delete legacyRecord['_QAQC Record ID'];
-  const legacyKey=sourceRecordKey_(moduleName,legacyRecord);
-  const tombstoneKeys=Array.from(new Set([key,legacyKey].filter(Boolean)));
+  // Persist all identities, including a stable FGTS/SO/Item business key.
+  // This also lets the same deletion match a source row after its row number,
+  // QC assignment, or received-date representation changes.
+  const tombstoneKeys=Array.from(sourceRecordIdentityKeys_(moduleName,record));
   const lock=LockService.getScriptLock();
   if(!lock.tryLock(5000))throw new Error('FGTS data is being synchronized. Please wait a few seconds and try Delete again.');
   try{
