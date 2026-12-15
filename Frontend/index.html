@@ -4494,52 +4494,6 @@ function openPdiDecisionModal(rec){
   if(decision==='Rescheduled'){updated['Date of PDI']=date.value;updated.Time=time.value;}
   const logo=document.querySelector('.system-topbar-logo');
   const requestHtml='<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Pre-Delivery Inspection Request</title>'+pdiRequestPrintStyles()+'</head><body>'+buildPdiRequestMarkup(updated,logo?logo.src:'',decision)+'
-<style id="punchlist-footer-solid-white-flush">
-#punchlistModal .punchlist-entry-actions{
- box-sizing:border-box!important;width:calc(100% + 48px)!important;
- margin:0 -24px -24px!important;padding:12px 24px 16px!important;
- background:#fff!important;background-image:none!important;opacity:1!important;
- backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
- border-top:1px solid #dce5f0!important;border-radius:0!important;
- box-shadow:none!important;filter:none!important;
-}
-@media(max-width:760px){
- #punchlistModal .punchlist-entry-actions{
-  width:calc(100% + 16px)!important;margin:0 -8px -8px!important;
-  padding:10px 8px 12px!important;background:#fff!important;
- }
-}
-@media(max-width:520px){
- #punchlistModal .punchlist-entry-actions{
-  width:calc(100% + 14px)!important;margin:0 -7px -7px!important;
-  padding:9px 7px 10px!important;background:#fff!important;
- }
-}
-</style>
-<script id="monitoring-enter-next-field">
-(function(){
- if(window.__qaqcEnterNextFieldBound)return;
- window.__qaqcEnterNextFieldBound=true;
- document.addEventListener('keydown',function(event){
-  if(event.key!=='Enter'||event.defaultPrevented||event.isComposing)return;
-  const target=event.target;
-  if(!target||!target.matches||!target.matches('input,select'))return;
-  if(target.tagName==='INPUT'&&['button','submit','reset','checkbox','radio','file','hidden','image'].includes(String(target.type||'text').toLowerCase()))return;
-  if(target.readOnly||target.disabled)return;
-  const form=target.closest('.modal.open form');
-  if(!form)return;
-  const candidates=[...form.querySelectorAll('input:not([type="hidden"]),select,textarea')].filter(node=>{
-   if(node.disabled||node.readOnly||node.type==='button'||node.type==='submit'||node.type==='reset')return false;
-   if(node.tagName==='TEXTAREA')return false;
-   if(node.getClientRects().length===0)return false;
-   return true;
-  });
-  const index=candidates.indexOf(target),next=index>=0?candidates[index+1]:null;
-  if(next){event.preventDefault();next.focus();if(next.select&&next.tagName==='INPUT'&&['text','search','tel','url','email','number'].includes(next.type))next.select();}
- },true);
-})();
-</script>
-
 </body></html>';
   const payload={status:decision,qcInCharge:qc.value.trim(),reason:reason.value.trim(),newDate:date.value,newTime:time.value};
   save.disabled=true;save.textContent='Saving…';
@@ -11836,6 +11790,53 @@ body.rework-monitoring-active #monitoringPanel{
 .rework-print-signatures{border-top:3px solid #079b48!important}
 }
 </style>
+
+
+<style id="punchlist-footer-solid-white-flush">
+#punchlistModal .punchlist-entry-actions{
+ box-sizing:border-box!important;width:calc(100% + 48px)!important;
+ margin:0 -24px -24px!important;padding:12px 24px 16px!important;
+ background:#fff!important;background-image:none!important;opacity:1!important;
+ backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+ border-top:1px solid #dce5f0!important;border-radius:0!important;
+ box-shadow:none!important;filter:none!important;
+}
+@media(max-width:760px){
+ #punchlistModal .punchlist-entry-actions{
+  width:calc(100% + 16px)!important;margin:0 -8px -8px!important;
+  padding:10px 8px 12px!important;background:#fff!important;
+ }
+}
+@media(max-width:520px){
+ #punchlistModal .punchlist-entry-actions{
+  width:calc(100% + 14px)!important;margin:0 -7px -7px!important;
+  padding:9px 7px 10px!important;background:#fff!important;
+ }
+}
+</style>
+<script id="monitoring-enter-next-field">
+(function(){
+ if(window.__qaqcEnterNextFieldBound)return;
+ window.__qaqcEnterNextFieldBound=true;
+ document.addEventListener('keydown',function(event){
+  if(event.key!=='Enter'||event.defaultPrevented||event.isComposing)return;
+  const target=event.target;
+  if(!target||!target.matches||!target.matches('input,select'))return;
+  if(target.tagName==='INPUT'&&['button','submit','reset','checkbox','radio','file','hidden','image'].includes(String(target.type||'text').toLowerCase()))return;
+  if(target.readOnly||target.disabled)return;
+  const form=target.closest('.modal.open form');
+  if(!form)return;
+  const candidates=[...form.querySelectorAll('input:not([type="hidden"]),select,textarea')].filter(node=>{
+   if(node.disabled||node.readOnly||node.type==='button'||node.type==='submit'||node.type==='reset')return false;
+   if(node.tagName==='TEXTAREA')return false;
+   if(node.getClientRects().length===0)return false;
+   return true;
+  });
+  const index=candidates.indexOf(target),next=index>=0?candidates[index+1]:null;
+  if(next){event.preventDefault();next.focus();if(next.select&&next.tagName==='INPUT'&&['text','search','tel','url','email','number'].includes(next.type))next.select();}
+ },true);
+})();
+</script>
 
 </body></html>
 
