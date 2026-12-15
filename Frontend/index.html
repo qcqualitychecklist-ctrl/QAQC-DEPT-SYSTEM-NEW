@@ -12729,3 +12729,47 @@ body:has(#recordFilters.punchlist-filterbar) #monitoringPanel .tablewrap table.p
  #punchlistModal #punchlistSave{min-width:150px!important}
 }
 </style>
+
+
+<style id="punchlist-compact-buttons-and-no-blur-final">
+/* Compact Punchlist controls: keep actions proportional to the form fields. */
+#punchlistModal .punchlist-entry-actions{
+ gap:8px!important;padding:8px 0 2px!important;
+ background:#fff!important;border-top:1px solid #dce5f0!important;
+ border-radius:0!important;backdrop-filter:none!important;
+ -webkit-backdrop-filter:none!important;filter:none!important;
+}
+#punchlistModal .punchlist-entry-actions button{
+ flex:0 0 auto!important;min-width:88px!important;
+ min-height:32px!important;height:32px!important;
+ padding:4px 12px!important;border-radius:6px!important;
+ font-size:11px!important;font-weight:750!important;line-height:1.1!important;
+}
+#punchlistModal #punchlistSave{min-width:112px!important}
+#punchlistModal .punchlist-add-item,
+#punchlistModal .punchlist-row-actions button{
+ min-height:32px!important;height:32px!important;
+ padding:4px 11px!important;border-radius:6px!important;
+ font-size:11px!important;font-weight:750!important;
+}
+#punchlistModal .punchlist-item-head button,
+#punchlistModal .punchlist-description-row>button{
+ min-height:25px!important;height:25px!important;
+ padding:3px 8px!important;border-radius:6px!important;
+ font-size:10px!important;font-weight:700!important;
+}
+#punchlistModal .actions{
+ backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+ background:#fff!important;filter:none!important;
+}
+@media(max-width:560px){
+ #punchlistModal .punchlist-entry-actions{gap:7px!important;padding:8px 0 2px!important}
+ #punchlistModal .punchlist-entry-actions button{
+  min-width:80px!important;min-height:30px!important;height:30px!important;
+  padding:4px 9px!important;font-size:10px!important;
+ }
+ #punchlistModal #punchlistSave{min-width:100px!important}
+ #punchlistModal .punchlist-add-item,
+ #punchlistModal .punchlist-row-actions button{min-height:30px!important;height:30px!important;font-size:10px!important}
+}
+</style>
