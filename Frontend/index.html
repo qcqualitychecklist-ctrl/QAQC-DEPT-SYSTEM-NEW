@@ -3588,7 +3588,7 @@ function bindPunchlistAutoFill(){
   if(item.dataset.punchLookupBound)return;item.dataset.punchLookupBound='1';let timer=null,token=0,last='';
   const lookup=()=>{const j=jo.value.trim(),i=item.value.trim(),sov=so?so.value.trim():'';const key=norm(j)+'|'+norm(sov)+'|'+norm(i);
    if(!j||!i||!sov){token++;last='';panel.value='';return}if(key===last)return;last=key;const current=++token;panel.value='';
-   callServer('getTransferItemDetails',[j,sov,i],result=>{if(current!==token||norm(jo.value)!==norm(j)||norm(item.value)!==norm(i)||norm(so.value)!==norm(sov))return;
+   callServer('getPunchlistItemDetails',[j,sov,i],result=>{if(current!==token||norm(jo.value)!==norm(j)||norm(item.value)!==norm(i)||norm(so.value)!==norm(sov))return;
     const matches=result&&Array.isArray(result.matches)?result.matches:[];
     if(matches.length===1){panel.value=matches[0].panelName||'';renumberPunchlistItems()}
     else{panel.value='';last='';if(matches.length>1)showStatus(false,'Multiple item matches','More than one matching Panel Name was found under this J.O. Verify the Item No.');else showStatus(false,'Item not found','No matching Item No. was found under this J.O. in the J.O. Register.')}
@@ -3599,7 +3599,7 @@ function bindPunchlistAutoFill(){
  const lookupJO=()=>{const value=jo.value.trim(),key=norm(value);if(!value){joToken++;lastJo='';if(so)so.value='';if(client)client.value='';el('punchlistItemsList').querySelectorAll('[data-punch-item="Panel Name"]').forEach(x=>x.value='');return}
   if(key===lastJo)return;lastJo=key;const current=++joToken;if(so)so.value='';if(client)client.value='';
   el('punchlistItemsList').querySelectorAll('[data-punch-item="Panel Name"]').forEach(x=>x.value='');
-  callServer('getTransferJOOptions',[value],result=>{if(current!==joToken||norm(jo.value)!==key)return;const matches=result&&Array.isArray(result.matches)?result.matches:[];
+  callServer('getPunchlistJOOptions',[value],result=>{if(current!==joToken||norm(jo.value)!==key)return;const matches=result&&Array.isArray(result.matches)?result.matches:[];
    if(matches.length){if(so)so.value=matches[0].so||'';if(client)client.value=matches[0].client||'';bindItems();el('punchlistItemsList').querySelectorAll('[data-punch-item="Item"]').forEach(x=>{if(x._punchLookup)x._punchLookup()})}
    else{lastJo='';showStatus(false,'J.O. not found','No matching J.O. Number was found in the J.O. Register.')}
   },()=>{if(current===joToken)lastJo=''});
@@ -3609,7 +3609,7 @@ function bindPunchlistAutoFill(){
 }
 function openAddPunchlist(){
  editingPunchlistIds=[];
- el('punchlistForm').reset();el('punchlistRecordId').value='';el('punchlistTitle').textContent='Add Punchlist';el('punchlistMainFields').innerHTML='';el('punchlistItemsList').innerHTML='';el('punchlistDescriptionsList').innerHTML='';
+ el('punchlistForm').reset();el('punchlistRecordId').value='';el('punchlistTitle').querySelector('span').textContent='ADD PUNCHLIST';el('punchlistMainFields').innerHTML='';el('punchlistItemsList').innerHTML='';el('punchlistDescriptionsList').innerHTML='';
  [['Date','date',true],['J.O','text',true],['S.O','text',false],['Target Date','date',false],['Client','text',true]].forEach(([label,type,required])=>{const f=punchlistField(label,type,'',required);f.input.dataset.punchMain=label;el('punchlistMainFields').append(f.box)});
  bindPunchlistAutoFill();addPunchlistItem();el('punchlistSave').disabled=false;el('punchlistSave').textContent='Save';openModal('punchlistModal');
 }
@@ -4516,7 +4516,34 @@ function openPdiDecisionModal(rec){
   if(decision==='Approved')updated['QC in Charge']=qc.value.trim();
   if(decision==='Rescheduled'){updated['Date of PDI']=date.value;updated.Time=time.value;}
   const logo=document.querySelector('.system-topbar-logo');
-  const requestHtml='<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Pre-Delivery Inspection Request</title>'+pdiRequestPrintStyles()+'</head><body>'+buildPdiRequestMarkup(updated,logo?logo.src:'',decision)+'</body></html>';
+  const requestHtml='<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Pre-Delivery Inspection Request</title>'+pdiRequestPrintStyles()+'</head><body>'+buildPdiRequestMarkup(updated,logo?logo.src:'',decision)+'
+<style id="punchlist-add-form-scroll-footer-header-fix">
+/* Punchlist Add/Edit only: keep the header icon and put actions at the true end of the form. */
+#punchlistModal .punchlist-header-icon{
+  display:inline-block!important;flex:0 0 25px!important;width:25px!important;height:25px!important;
+  margin-right:9px!important;vertical-align:-4px!important;fill:none!important;
+  stroke:currentColor!important;stroke-width:1.8!important;stroke-linecap:round!important;stroke-linejoin:round!important;
+}
+#punchlistModal .punchlist-entry-dialog{
+  overflow-y:auto!important;overflow-x:hidden!important;
+}
+#punchlistModal #punchlistForm.punchlist-entry-form{
+  display:flex!important;flex:0 0 auto!important;flex-direction:column!important;
+  min-height:0!important;overflow:visible!important;overscroll-behavior:auto!important;
+}
+#punchlistModal .punchlist-entry-actions{
+  position:static!important;inset:auto!important;flex:0 0 auto!important;
+  display:flex!important;justify-content:flex-end!important;align-items:center!important;
+  width:100%!important;margin:8px 0 0!important;padding:10px 0 2px!important;
+  border:0!important;border-top:1px solid #dce5f0!important;border-radius:0!important;
+  background:transparent!important;box-shadow:none!important;
+  backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+}
+#punchlistModal .punchlist-entry-actions:before,
+#punchlistModal .punchlist-entry-actions:after{display:none!important;content:none!important}
+</style>
+
+</body></html>';
   const payload={status:decision,qcInCharge:qc.value.trim(),reason:reason.value.trim(),newDate:date.value,newTime:time.value};
   save.disabled=true;save.textContent='Saving…';
   callServer('updatePdiStatusAndNotify',[ref,payload,requestHtml],result=>{
@@ -4977,7 +5004,7 @@ function openEditPunchlistGroup(rec){
  if(!group.length){showStatus(false,'No records','No punchlist records found for this J.O.');return}
  openAddPunchlist();
  editingPunchlistIds=group.map(x=>String(x['Punchlist ID']||'')).filter(Boolean);
- el('punchlistTitle').textContent='Edit Punchlist — J.O '+(jo||'—');
+ el('punchlistTitle').querySelector('span').textContent='EDIT PUNCHLIST — J.O '+(jo||'—');
  const first=group[0],mainValues={'Date':first['Date Issue']||'','J.O':jo,'S.O':first['S.O']||'','Target Date':first['Target Date']||'','Client':first.Client||''};
  el('punchlistMainFields').querySelectorAll('[data-punch-main]').forEach(input=>input.value=mainValues[input.dataset.punchMain]||'');bindPunchlistAutoFill();
  el('punchlistItemsList').innerHTML='';el('punchlistDescriptionsList').innerHTML='';
