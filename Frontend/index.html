@@ -11897,6 +11897,59 @@ body.rework-monitoring-active #monitoringPanel{
 #punchlistModal .punchlist-entry-actions:after{display:none!important;content:none!important}
 </style>
 
+
+<style id="punchlist-header-icon-alignment-and-footer-spacing-final">
+/* Punchlist Add/Edit header: match the circular green tool icon used by Add Rework. */
+#punchlistModal .punchlist-entry-head{
+  display:flex!important;flex-direction:row!important;align-items:center!important;
+  justify-content:flex-start!important;gap:18px!important;
+}
+#punchlistModal .punchlist-entry-head:before{
+  content:""!important;display:block!important;flex:0 0 56px!important;
+  width:56px!important;height:56px!important;margin:0!important;border-radius:50%!important;
+  background:#08a83e url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m14.7 6.3 3 3M4 20l8.5-8.5m2.2-8.2a5 5 0 0 0 6 6L14 19a3 3 0 0 1-4.2-4.2l9.7-9.7a5 5 0 0 0-6-6z'/%3E%3C/svg%3E") center/31px 31px no-repeat!important;
+}
+#punchlistModal .punchlist-header-icon{display:none!important}
+#punchlistModal .punchlist-entry-head>div:first-of-type{
+  display:flex!important;flex:1 1 auto!important;flex-direction:column!important;
+  align-items:flex-start!important;justify-content:center!important;
+  min-width:0!important;margin:0!important;text-align:left!important;
+}
+#punchlistModal .punchlist-entry-head h3{
+  display:block!important;width:auto!important;margin:0 0 3px!important;
+  text-align:left!important;
+}
+#punchlistModal .punchlist-entry-head .muted{
+  display:block!important;margin:0!important;padding:0!important;
+  text-align:left!important;line-height:1.4!important;
+}
+#punchlistModal .punchlist-entry-head>button{
+  flex:0 0 30px!important;margin-left:auto!important;align-self:center!important;
+}
+#punchlistModal .punchlist-entry-actions{
+  position:static!important;inset:auto!important;bottom:auto!important;
+  z-index:auto!important;flex:0 0 auto!important;align-self:stretch!important;
+  box-sizing:border-box!important;width:100%!important;
+  margin:8px 0 12px!important;padding:12px 14px 12px!important;
+  display:flex!important;justify-content:flex-end!important;align-items:center!important;
+  gap:9px!important;background:#fff!important;background-image:none!important;
+  border-top:1px solid #dce5f0!important;border-radius:8px!important;
+  box-shadow:none!important;backdrop-filter:none!important;
+  -webkit-backdrop-filter:none!important;filter:none!important;opacity:1!important;
+}
+#punchlistModal #punchlistForm.punchlist-entry-form{
+  padding-bottom:4px!important;
+}
+@media(max-width:700px){
+  #punchlistModal .punchlist-entry-head{gap:12px!important;padding:12px 14px!important}
+  #punchlistModal .punchlist-entry-head:before{
+    flex-basis:46px!important;width:46px!important;height:46px!important;
+    background-size:27px 27px!important;
+  }
+  #punchlistModal .punchlist-entry-actions{margin:8px 0 10px!important;padding:10px 10px 10px!important}
+}
+</style>
+
 </body></html>
 
 <style id="punchlist-final-jo-dashboard-and-filter-match-20261212">
