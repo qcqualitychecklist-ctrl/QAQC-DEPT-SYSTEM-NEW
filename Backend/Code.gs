@@ -1656,6 +1656,16 @@ function getExternalJORecords_(searchText) {
  */
 
 function syncFGTSTransferAllocations_() {
+  // Serialize every rebuild of the derived FGTS allocation sheet. A page read
+  // must never trigger a competing rebuild while Transfer saves or the timer
+  // trigger is already rebuilding the same sheet.
+  const lock=LockService.getDocumentLock();
+  lock.waitLock(20000);
+  try{return syncFGTSTransferAllocationsUnlocked_();}
+  finally{lock.releaseLock();}
+}
+
+function syncFGTSTransferAllocationsUnlocked_() {
   const ss=SpreadsheetApp.openById(DATABASE_ID),transfer=ss.getSheetByName(TRANSFER_SHEET),alloc=ss.getSheetByName(ALLOCATION_SHEET);
   let target=ss.getSheetByName(FGTS_TRANSFER_SHEET);if(!target)target=ss.insertSheet(FGTS_TRANSFER_SHEET);
   let th=target.getLastColumn()>0?target.getRange(1,1,1,target.getLastColumn()).getDisplayValues()[0].map(v=>String(v||'').trim()):[];
@@ -1674,8 +1684,13 @@ function syncFGTSTransferAllocations_() {
     const row={'Allocation ID':allocationId,'Transfer Record ID':parentId,'Transfer ID':p[ti('Transfer ID')],'FGTS Number':a[ai('FGTS No.')],'J.O. Number':p[ti('J.O')],'S.O. Number':p[ti('S.O')],'Client Name':p[ti('Client')],'Item Number':p[ti('Item No.')],'Panel Name':p[ti('Panel Name')],'Transfer Quantity':Number(p[ti('Allocation Pool Qty')])||Number(p[ti('Qty')])||0,'QC In Charge':a[ai('QC In Charge')],'Allocated Quantity':Number(a[ai('Qty')])||0,'Remaining Quantity':Number(p[ti('Remaining Qty')])||0,'Date Assigned':created,'Date Received':p[ti('Date Received')],'Date Finished':a[ai('Date Finished')]||p[ti('Date Finished')]||'','Remarks':a[ai('Allocation Remarks')]||p[ti('Remarks')]||'','Created At':created,'Created By':'System','Updated At':updated,'Updated By':'System','Category':a[ai('Category')]||'','Transfer Status':p[ti('Status')]};
     out.push(FGTS_TRANSFER_HEADERS.map(h=>row[h]??''));
   });
-  if(target.getLastRow()>1)target.getRange(2,1,target.getLastRow()-1,target.getLastColumn()).clearContent();
+  // Publish the complete new block first, then clear only any obsolete
+  // trailing rows. Never blank the live sheet before the replacement is ready.
+  const previousDataRows=Math.max(0,target.getLastRow()-1);
   if(out.length)target.getRange(2,1,out.length,FGTS_TRANSFER_HEADERS.length).setValues(out);
+  if(previousDataRows>out.length)
+    target.getRange(2+out.length,1,previousDataRows-out.length,target.getLastColumn()).clearContent();
+  SpreadsheetApp.flush();
   return {ok:true,count:out.length};
 }
 
@@ -1753,7 +1768,10 @@ function getFGTSMonitoringRecords_(searchText, skipAllocationSync) {
     const rec={'_QAQC Record ID':'FGTS_SOURCE_ROW_'+FGTS_SOURCE_GID+'_'+(FGTS_SOURCE_START_ROW+rowIndex),'Classification':classByJob[fgtsJobKey_(so,item)]||'Others','Lead Days':leadDays,'Date Received':received,'Date Finish':finished,'S.O. no.':so,'Client':r[5]||'','Item no.':item,'Panel Name':r[7]||'','Qty':Number(String(r[8]||'').replace(/,/g,''))||r[8]||'','FGTS no.':r[9]||'','QC-In Charge':r[10]||'','Remarks':r[11]||'','Category':r[13]||'','Mounting':mountingLookup[fgtsMountingKey_(r[9],so,item)]||''};
     if(!query||Object.values(rec).join(' ').toLowerCase().includes(query))records.push(rec);
   });
-  if(skipAllocationSync!==true)syncFGTSTransferAllocations_();
+  // FGTS page reads are read-only. Transfer save/update/delete actions and
+  // the scheduled snapshot job rebuild the derived allocation sheet; running
+  // another rebuild during a refresh caused transient empty/partial totals.
+
   const db=SpreadsheetApp.openById(DATABASE_ID),derived=db.getSheetByName(FGTS_TRANSFER_SHEET);
   if(derived&&derived.getLastRow()>1){
     // Match the source sheet's natural FGTS identity before appending derived
