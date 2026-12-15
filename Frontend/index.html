@@ -12710,3 +12710,22 @@ body:has(#recordFilters.punchlist-filterbar) #monitoringPanel .tablewrap table.p
  #punchlistModal #punchlistSave{min-width:150px!important}
 }
 </style>
+
+
+<style id="punchlist-footer-buttons-match-rework-final">
+/* Use the actual final Add Rework action-button dimensions, not the oversized earlier values. */
+#punchlistModal .punchlist-entry-actions{gap:9px!important}
+#punchlistModal .punchlist-entry-actions button{
+ min-width:105px!important;min-height:40px!important;height:40px!important;
+ padding:6px 13px!important;font-size:13px!important;line-height:1.15!important;
+}
+#punchlistModal #punchlistSave{min-width:150px!important}
+@media(max-width:560px){
+ #punchlistModal .punchlist-entry-actions{gap:8px!important}
+ #punchlistModal .punchlist-entry-actions button{
+  min-width:105px!important;min-height:40px!important;height:40px!important;
+  padding:6px 13px!important;font-size:13px!important;
+ }
+ #punchlistModal #punchlistSave{min-width:150px!important}
+}
+</style>
