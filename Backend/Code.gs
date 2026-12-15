@@ -510,6 +510,11 @@ function deleteRetainedSourceRecord(moduleName,record){
   if(!record||typeof record!=='object')throw new Error('No record was supplied.');
   const key=sourceRecordKey_(moduleName,record);
   if(!key)throw new Error('Unable to identify this record.');
+  // Older snapshots may predate stable source-row IDs. Keep a legacy key too.
+  const legacyRecord=Object.assign({},record);
+  delete legacyRecord['_QAQC Record ID'];
+  const legacyKey=sourceRecordKey_(moduleName,legacyRecord);
+  const tombstoneKeys=Array.from(new Set([key,legacyKey].filter(Boolean)));
   const lock=LockService.getScriptLock();
   if(!lock.tryLock(5000))throw new Error('FGTS data is being synchronized. Please wait a few seconds and try Delete again.');
   try{
@@ -521,17 +526,27 @@ function deleteRetainedSourceRecord(moduleName,record){
         if(String(row[0])!==moduleName){kept.push(row);return;}
         try{
           const parsed=JSON.parse(String(row[1]||'{}'));
-          if(Number(row[3])===0||sourceRecordKey_(moduleName,parsed)!==key)kept.push(row);
+          const savedKey=sourceRecordKey_(moduleName,parsed);
+          if(Number(row[3])===0||!tombstoneKeys.includes(savedKey))kept.push(row);
           else removedCount++;
         }catch(e){kept.push(row);}
       });
       snapshot.getRange(2,1,Math.max(snapshot.getLastRow()-1,1),4).clearContent();
       if(kept.length)snapshot.getRange(2,1,kept.length,4).setValues(kept);
     }
-    if(!removedCount)throw new Error('This exact record was not found in the saved FGTS records. Refresh the FGTS list and try again; no deletion was recorded.');
-    const tombstoneKey=moduleName+'|'+key+'|PERMANENT';
-    const exists=archive.getLastRow()>1&&archive.getRange(2,1,archive.getLastRow()-1,6).getDisplayValues().some(r=>String(r[0])===moduleName&&String(r[3])==='Permanently deleted in QAQC'&&String(r[5])===tombstoneKey);
-    if(!exists)archive.appendRow([moduleName,JSON.stringify(record),new Date(),'Permanently deleted in QAQC','',tombstoneKey]);
+    // Persist tombstones even if the saved snapshot is stale or does not yet
+    // contain this row. Both identities prevent old and newly-ID'd copies
+    // from reappearing on the next source synchronization.
+    const existingMarkers=new Set();
+    if(archive.getLastRow()>1)archive.getRange(2,1,archive.getLastRow()-1,6).getDisplayValues().forEach(r=>{
+      if(String(r[0])===moduleName&&String(r[3])==='Permanently deleted in QAQC')existingMarkers.add(String(r[5]||''));
+    });
+    const newRows=[];
+    tombstoneKeys.forEach(tombstone=>{
+      const marker=moduleName+'|'+tombstone+'|PERMANENT';
+      if(!existingMarkers.has(marker))newRows.push([moduleName,JSON.stringify(record),new Date(),'Permanently deleted in QAQC','',marker]);
+    });
+    if(newRows.length)archive.getRange(archive.getLastRow()+1,1,newRows.length,6).setValues(newRows);
     const cache=CacheService.getScriptCache();
     cache.remove('qaqc_module_v3_'+moduleName.replace(/[^a-z0-9]/gi,'_'));
     cache.remove('qaqc_module_v2_'+moduleName.replace(/[^a-z0-9]/gi,'_'));
@@ -547,17 +562,16 @@ function getModuleData(moduleName, searchText, pageNumber, pageSize, returnAll, 
   const cacheKey='qaqc_module_v3_'+moduleName.replace(/[^a-z0-9]/gi,'_');
   let result=null,loadedFromCache=false,sourceError=null;
 
-  // Keep the fast #699 behavior: serve the already prepared cache first,
-  // including silent-refresh requests from the frontend.
-  if(!query&&moduleName!=='PDI Monitoring'){
+  // A forced refresh must bypass both the short-lived cache and saved
+  // snapshot; otherwise FGTS silent refresh can repeatedly return stale data.
+  if(forceRefresh!==true&&!query&&moduleName!=='PDI Monitoring'){
     result=readModuleCache_(cacheKey);
     loadedFromCache=!!(result&&result.ok);
   }
 
-  // For J.O and FGTS, the permanent QAQC snapshot is the fast read source.
-  // Do not reopen and scan the external spreadsheets on every page refresh.
-  // The background trigger below continues collecting source changes.
-  if(isSourceModule&&!loadedFromCache){
+  // Normal loads use the permanent QAQC snapshot. Explicit forced refreshes
+  // read the current source and rebuild the snapshot below.
+  if(forceRefresh!==true&&isSourceModule&&!loadedFromCache){
     const saved=readSourceSnapshot_(moduleName);
     if(saved&&saved.ok){
       result={ok:true,records:saved.records||[],fields:saved.fields||[]};
