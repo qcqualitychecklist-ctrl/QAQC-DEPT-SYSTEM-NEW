@@ -3846,7 +3846,7 @@ function deleteRetainedRecordFromUI(moduleName,rec){
 }
 function refreshCurrentModuleQuietly(moduleName){
  const name=moduleName||currentPage,key=name+'::';
- callServer('getModuleData',[name,'',1,PAGE_SIZE,true,name==='J.O Register'],result=>{
+ callServer('getModuleData',[name,'',1,PAGE_SIZE,true,name==='J.O Register'||name==='FGTS Monitoring'],result=>{
   if(!result||!result.ok||currentPage!==name)return;
   records=result.records||[];recordCache[key]=records;delete modulePartialCache[key];recordsLoadedFully=true;renderTable();
  },()=>{});
