@@ -161,6 +161,22 @@ function sourceRecordKey_(moduleName,record){
   const identity=[fgts,so,item,qc,received];
   return identity.some(Boolean)?JSON.stringify(identity):JSON.stringify(record||{});
 }
+function sourceRecordIdentityKeys_(moduleName,record){
+  const keys=new Set();
+  if(!record||typeof record!=='object')return keys;
+  const stableId=String(record['_QAQC Record ID']||'').trim();
+  if(stableId)keys.add(stableId);
+  const legacy=Object.assign({},record);
+  delete legacy['_QAQC Record ID'];
+  const legacyKey=sourceRecordKey_(moduleName,legacy);
+  if(legacyKey)keys.add(legacyKey);
+  return keys;
+}
+function isPermanentlyDeletedSourceRecord_(moduleName,record,deletedKeys){
+  const keys=sourceRecordIdentityKeys_(moduleName,record);
+  for(const key of keys)if(deletedKeys.has(key))return true;
+  return false;
+}
 function getPermanentlyDeletedSourceKeys_(moduleName){
   const keys=new Set();
   try{
@@ -189,7 +205,7 @@ function readSourceSnapshot_(moduleName){
       try{
         const parsed=JSON.parse(String(r[1]||'{}'));
         if(Number(r[3])===0)fields=parsed.fields||[];
-        else {const key=sourceRecordKey_(moduleName,parsed);if(!deletedKeys.has(key)){records.push(parsed);activeKeys.add(key);}}
+        else {const key=sourceRecordKey_(moduleName,parsed);if(!isPermanentlyDeletedSourceRecord_(moduleName,parsed,deletedKeys)){records.push(parsed);sourceRecordIdentityKeys_(moduleName,parsed).forEach(k=>activeKeys.add(k));}}
       }catch(e){}
     });
     if(!syncedAt)return null;
@@ -203,7 +219,8 @@ function readSourceSnapshot_(moduleName){
         if(String(r[0])!==moduleName||String(r[3])!=='Removed from source')return;
         try{
           const archived=JSON.parse(String(r[1]||'{}')),key=sourceRecordKey_(moduleName,archived);
-          if(!deletedKeys.has(key)&&!activeKeys.has(key)){records.push(archived);activeKeys.add(key);}
+          const identities=sourceRecordIdentityKeys_(moduleName,archived);
+          if(!isPermanentlyDeletedSourceRecord_(moduleName,archived,deletedKeys)&&![...identities].some(k=>activeKeys.has(k))){records.push(archived);identities.forEach(k=>activeKeys.add(k));}
         }catch(e){}
       });
     }
@@ -265,7 +282,7 @@ function writeSourceSnapshot_(moduleName,result){
       try{const parsed=JSON.parse(String(row[1]||'{}'));if(Number(row[3])!==0)oldRecords.push(parsed);}catch(e){}
     });
   }
-  const ordered=sortModuleRecordsNewestFirst_(moduleName,result.records||[]).filter(record=>!deletedKeys.has(sourceRecordKey_(moduleName,record)));
+  const ordered=sortModuleRecordsNewestFirst_(moduleName,result.records||[]).filter(record=>!isPermanentlyDeletedSourceRecord_(moduleName,record,deletedKeys));
   // An unexpectedly empty source must never wipe a previously populated snapshot.
   if(oldRecords.length>0&&ordered.length===0){
     archiveRemovedSourceRecords_(moduleName,oldRecords,[],oldSyncedAt);
@@ -1794,7 +1811,7 @@ function getFGTSMonitoringRecords_(searchText, skipAllocationSync) {
   }
   // Enforce permanent QAQC deletions on live reads too, not only on snapshots.
   const deletedKeys=getPermanentlyDeletedSourceKeys_('FGTS Monitoring');
-  const activeRecords=records.filter(record=>!deletedKeys.has(sourceRecordKey_('FGTS Monitoring',record)));
+  const activeRecords=records.filter(record=>!isPermanentlyDeletedSourceRecord_('FGTS Monitoring',record,deletedKeys));
   activeRecords.reverse();return {ok:true,records:activeRecords,fields:FGTS_HEADERS};
 }
 function fgtsJobKey_(so,item){return JSON.stringify([String(so||'').trim().toUpperCase(),String(item||'').trim().toUpperCase()]);}
