@@ -3827,8 +3827,18 @@ function applyMonitoringStatusColumnWidth(){
 function deleteRetainedRecordFromUI(moduleName,rec){
  const label=moduleName==='J.O Register'?(rec['J.O']||rec['Record ID']||'J.O record'):(rec['FGTS no.']||rec['S.O. no.']+' / '+rec['Item no.']);
  if(!confirm('Permanently delete this '+moduleName+' record from QAQC? It will not return during source sync.\n\n'+label))return;
+ const normalize=value=>String(value??'').trim().toUpperCase();
+ const stableId=String(rec&&rec['_QAQC Record ID']||'').trim();
+ const identity=JSON.stringify(['FGTS no.','S.O. no.','Item no.','QC-In Charge','Date Received'].map(k=>normalize(rec&&rec[k])));
  callServer('deleteRetainedSourceRecord',[moduleName,rec],r=>{
   if(!r||r.ok===false){showStatus(false,'Delete failed',r&&r.message||'Unable to delete retained record.');return}
+  if(moduleName==='FGTS Monitoring'){
+   records=(records||[]).filter(item=>{
+    if(stableId)return String(item&&item['_QAQC Record ID']||'').trim()!==stableId;
+    return JSON.stringify(['FGTS no.','S.O. no.','Item no.','QC-In Charge','Date Received'].map(k=>normalize(item&&item[k])))!==identity;
+   });
+   recordsLoadedFully=true;tablePage=Math.min(tablePage,Math.max(1,Math.ceil(records.length/PAGE_SIZE)));renderTable();
+  }
   delete recordCache[moduleName+'::'];delete modulePartialCache[moduleName+'::'];
   showStatus(true,'Record permanently deleted',r.message||'Record removed from QAQC.');
   refreshCurrentModuleQuietly(moduleName);
