@@ -175,7 +175,7 @@ function sourceRecordIdentityKeys_(moduleName,record){
   // scoped fingerprint of the complete business row as an additional identity.
   // This does not alter record quantities, aggregation, or allocation matching.
   if(moduleName==='FGTS Monitoring'){
-    const norm=value=>String(value==null?'':value).trim().toUpperCase().replace(/\\s+/g,' ');
+    const norm=value=>String(value==null?'':value).trim().toUpperCase().replace(/\s+/g,' ');
     const exactFields=['FGTS no.','S.O. no.','Item no.','QC-In Charge','Date Received','Client','Panel Name','Qty'];
     const exactKey='FGTS_EXACT_ROW|'+JSON.stringify(exactFields.map(name=>norm(record[name])));
     if(exactFields.some(name=>norm(record[name])))keys.add(exactKey);
