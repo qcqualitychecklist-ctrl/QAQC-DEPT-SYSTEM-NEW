@@ -2251,6 +2251,56 @@ function getTransferJOOptions(joNumber) {
   const pairs=Object.keys(seen).map(key=>seen[key]);
   return {ok:true,matches:pairs.length?[pairs[0]]:[]};
 }
+/**
+ * Punchlist-only J.O. lookup. Scans displayed source values so formatted J.O.
+ * numbers are matched consistently without changing Transfer/Rework lookups.
+ */
+function getPunchlistJOOptions(joNumber) {
+  const normalize=value=>String(value==null?'':value).replace(/\\u00a0/g,' ').trim().replace(/\\s+/g,' ').toUpperCase();
+  const jo=normalize(joNumber);
+  if(!jo)return {ok:true,matches:[]};
+  const source=SpreadsheetApp.openById(JO_SOURCE_ID);
+  const sheet=source.getSheets().find(s=>s.getSheetId()===JO_SOURCE_GID);
+  if(!sheet)throw new Error('Could not find J.O Register source sheet tab gid '+JO_SOURCE_GID+'.');
+  const last=sheet.getLastRow();
+  if(last<JO_SOURCE_START_ROW)return {ok:true,matches:[]};
+  const rows=sheet.getRange(JO_SOURCE_START_ROW,1,last-JO_SOURCE_START_ROW+1,8).getDisplayValues();
+  const seen=new Set(),matches=[];
+  rows.forEach(row=>{
+    if(normalize(row[0])!==jo)return;
+    const so=String(row[1]||'').replace(/\\u00a0/g,' ').trim().replace(/\\s+/g,' ');
+    const client=String(row[7]||'').replace(/\\u00a0/g,' ').trim().replace(/\\s+/g,' ');
+    if(!so&&!client)return;
+    const key=JSON.stringify([normalize(so),normalize(client)]);
+    if(!seen.has(key)){seen.add(key);matches.push({so:so,client:client});}
+  });
+  return {ok:true,matches:matches.length?[matches[0]]:[]};
+}
+
+/**
+ * Punchlist-only item lookup. Matches J.O., S.O., and Item No. against
+ * displayed J.O Register values, then returns the unique Panel Name(s).
+ */
+function getPunchlistItemDetails(joNumber,soNumber,itemNumber) {
+  const normalize=value=>String(value==null?'':value).replace(/\\u00a0/g,' ').trim().replace(/\\s+/g,' ').toUpperCase();
+  const jo=normalize(joNumber),so=normalize(soNumber),item=normalize(itemNumber);
+  if(!jo||!item)return {ok:true,matches:[]};
+  const source=SpreadsheetApp.openById(JO_SOURCE_ID);
+  const sheet=source.getSheets().find(s=>s.getSheetId()===JO_SOURCE_GID);
+  if(!sheet)throw new Error('Could not find J.O Register source sheet tab gid '+JO_SOURCE_GID+'.');
+  const last=sheet.getLastRow();
+  if(last<JO_SOURCE_START_ROW)return {ok:true,matches:[]};
+  const rows=sheet.getRange(JO_SOURCE_START_ROW,1,last-JO_SOURCE_START_ROW+1,10).getDisplayValues();
+  const seen=new Map();
+  rows.forEach(row=>{
+    if(normalize(row[0])!==jo||normalize(row[8])!==item)return;
+    if(so&&normalize(row[1])!==so)return;
+    const panelName=String(row[9]||'').replace(/\\u00a0/g,' ').trim().replace(/\\s+/g,' ');
+    if(panelName&&!seen.has(normalize(panelName)))seen.set(normalize(panelName),panelName);
+  });
+  return {ok:true,matches:Array.from(seen.values()).map(panelName=>({panelName:panelName}))};
+}
+
 function validateTransferCopy(record,pendingRows){
  const normalize=value=>String(value==null?'':value).replace(/\u00a0/g,' ').trim().replace(/\s+/g,' ').toUpperCase();
  if(!record||typeof record!=='object')throw new Error('The transfer row to copy was not supplied.');
