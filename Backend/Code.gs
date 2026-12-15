@@ -148,6 +148,8 @@ function ensureSourceArchiveSheet_(){
   return sh;
 }
 function sourceRecordKey_(moduleName,record){
+  const stableId=String(record&&record['_QAQC Record ID']||'').trim();
+  if(stableId)return stableId;
   if(moduleName==='J.O Register')return String(record&&record['Record ID']||'').trim()||JSON.stringify(record||{});
   // Use identifying fields only. Date Finish, Qty, Client, Remarks and Category
   // are editable values and must not create a second identity when changed.
@@ -508,9 +510,11 @@ function deleteRetainedSourceRecord(moduleName,record){
   if(!record||typeof record!=='object')throw new Error('No record was supplied.');
   const key=sourceRecordKey_(moduleName,record);
   if(!key)throw new Error('Unable to identify this record.');
-  const lock=LockService.getScriptLock();lock.waitLock(15000);
+  const lock=LockService.getScriptLock();
+  if(!lock.tryLock(5000))throw new Error('FGTS data is being synchronized. Please wait a few seconds and try Delete again.');
   try{
     const ss=SpreadsheetApp.openById(DATABASE_ID),snapshot=ss.getSheetByName(SOURCE_SNAPSHOT_SHEET_),archive=ensureSourceArchiveSheet_();
+    let removedCount=0;
     if(snapshot&&snapshot.getLastRow()>1){
       const rows=snapshot.getRange(2,1,snapshot.getLastRow()-1,4).getValues(),kept=[];
       rows.forEach(row=>{
@@ -518,11 +522,13 @@ function deleteRetainedSourceRecord(moduleName,record){
         try{
           const parsed=JSON.parse(String(row[1]||'{}'));
           if(Number(row[3])===0||sourceRecordKey_(moduleName,parsed)!==key)kept.push(row);
+          else removedCount++;
         }catch(e){kept.push(row);}
       });
       snapshot.getRange(2,1,Math.max(snapshot.getLastRow()-1,1),4).clearContent();
       if(kept.length)snapshot.getRange(2,1,kept.length,4).setValues(kept);
     }
+    if(!removedCount)throw new Error('This exact record was not found in the saved FGTS records. Refresh the FGTS list and try again; no deletion was recorded.');
     const tombstoneKey=moduleName+'|'+key+'|PERMANENT';
     const exists=archive.getLastRow()>1&&archive.getRange(2,1,archive.getLastRow()-1,6).getDisplayValues().some(r=>String(r[0])===moduleName&&String(r[3])==='Permanently deleted in QAQC'&&String(r[5])===tombstoneKey);
     if(!exists)archive.appendRow([moduleName,JSON.stringify(record),new Date(),'Permanently deleted in QAQC','',tombstoneKey]);
@@ -530,7 +536,7 @@ function deleteRetainedSourceRecord(moduleName,record){
     cache.remove('qaqc_module_v3_'+moduleName.replace(/[^a-z0-9]/gi,'_'));
     cache.remove('qaqc_module_v2_'+moduleName.replace(/[^a-z0-9]/gi,'_'));
     if(moduleName==='FGTS Monitoring')cache.remove('qaqc_fgts_report_source_v1');
-    return {ok:true,message:'Record permanently deleted from QAQC active records. Other retained records are unchanged.'};
+    return {ok:true,deletedCount:removedCount,message:'Record permanently deleted from QAQC active records.'};
   }finally{lock.releaseLock();}
 }
 
@@ -1726,11 +1732,11 @@ function getFGTSMonitoringRecords_(searchText, skipAllocationSync) {
     });
     console.error('FGTS classification is using retained J.O records: '+String(sourceError&&sourceError.message||sourceError));
   }
-  rows.forEach(r=>{
+  rows.forEach((r,rowIndex)=>{
     const so=String(r[4]||'').trim(),item=String(r[6]||'').trim(),received=joDate_(formatCell_(r[2])),finished=joDate_(formatCell_(r[3]));
     if(!so&&!item&&!String(r[9]||'').trim()&&!String(r[10]||'').trim())return;
     const rd=joParseDate_(received),fd=joParseDate_(finished),leadDays=rd&&fd?Math.max(1,Math.round((fd.getTime()-rd.getTime())/86400000)+1):'';
-    const rec={'Classification':classByJob[fgtsJobKey_(so,item)]||'Others','Lead Days':leadDays,'Date Received':received,'Date Finish':finished,'S.O. no.':so,'Client':r[5]||'','Item no.':item,'Panel Name':r[7]||'','Qty':Number(String(r[8]||'').replace(/,/g,''))||r[8]||'','FGTS no.':r[9]||'','QC-In Charge':r[10]||'','Remarks':r[11]||'','Category':r[13]||'','Mounting':mountingLookup[fgtsMountingKey_(r[9],so,item)]||''};
+    const rec={'_QAQC Record ID':'FGTS_SOURCE_ROW_'+FGTS_SOURCE_GID+'_'+(FGTS_SOURCE_START_ROW+rowIndex),'Classification':classByJob[fgtsJobKey_(so,item)]||'Others','Lead Days':leadDays,'Date Received':received,'Date Finish':finished,'S.O. no.':so,'Client':r[5]||'','Item no.':item,'Panel Name':r[7]||'','Qty':Number(String(r[8]||'').replace(/,/g,''))||r[8]||'','FGTS no.':r[9]||'','QC-In Charge':r[10]||'','Remarks':r[11]||'','Category':r[13]||'','Mounting':mountingLookup[fgtsMountingKey_(r[9],so,item)]||''};
     if(!query||Object.values(rec).join(' ').toLowerCase().includes(query))records.push(rec);
   });
   if(skipAllocationSync!==true)syncFGTSTransferAllocations_();
@@ -1740,7 +1746,7 @@ function getFGTSMonitoringRecords_(searchText, skipAllocationSync) {
     derived.getDataRange().getValues().slice(1).forEach(r=>{
       const so=String(r[ix('S.O. Number')]||'').trim(),item=String(r[ix('Item Number')]||'').trim(),received=joDate_(formatCell_(r[ix('Date Received')])),finished=joDate_(formatCell_(r[ix('Date Finished')]));
       const rd=joParseDate_(received),fd=joParseDate_(finished),leadDays=rd&&fd?Math.max(1,Math.round((fd.getTime()-rd.getTime())/86400000)+1):'';
-      const rec={'Classification':classByJob[fgtsJobKey_(so,item)]||'Others','Lead Days':leadDays,'Date Received':received,'Date Finish':finished,'S.O. no.':so,'Client':r[ix('Client Name')]||'','Item no.':item,'Panel Name':r[ix('Panel Name')]||'','Qty':Number(r[ix('Allocated Quantity')])||0,'FGTS no.':r[ix('FGTS Number')]||'','QC-In Charge':r[ix('QC In Charge')]||'','Remarks':r[ix('Remarks')]||'','Category':r[ix('Category')]||'','Mounting':mountingLookup[fgtsMountingKey_(r[ix('FGTS Number')],so,item)]||''};
+      const rec={'_QAQC Record ID':'FGTS_TRANSFER_ALLOCATION_'+String(r[ix('Allocation ID')]||'').trim(),'Classification':classByJob[fgtsJobKey_(so,item)]||'Others','Lead Days':leadDays,'Date Received':received,'Date Finish':finished,'S.O. no.':so,'Client':r[ix('Client Name')]||'','Item no.':item,'Panel Name':r[ix('Panel Name')]||'','Qty':Number(r[ix('Allocated Quantity')])||0,'FGTS no.':r[ix('FGTS Number')]||'','QC-In Charge':r[ix('QC In Charge')]||'','Remarks':r[ix('Remarks')]||'','Category':r[ix('Category')]||'','Mounting':mountingLookup[fgtsMountingKey_(r[ix('FGTS Number')],so,item)]||''};
       if(!query||Object.values(rec).join(' ').toLowerCase().includes(query))records.push(rec);
     });
   }
