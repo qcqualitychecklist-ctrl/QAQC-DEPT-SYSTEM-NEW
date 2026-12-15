@@ -1756,15 +1756,28 @@ function getFGTSMonitoringRecords_(searchText, skipAllocationSync) {
   if(skipAllocationSync!==true)syncFGTSTransferAllocations_();
   const db=SpreadsheetApp.openById(DATABASE_ID),derived=db.getSheetByName(FGTS_TRANSFER_SHEET);
   if(derived&&derived.getLastRow()>1){
+    // Match the source sheet's natural FGTS identity before appending derived
+    // Transfer allocations. Stable row IDs differ by source, so compare the
+    // same business key used by the retained-source fallback identity.
+    const sourceIdentityKeys=new Set(records.map(record=>{
+      const copy=Object.assign({},record);delete copy['_QAQC Record ID'];
+      return sourceRecordKey_('FGTS Monitoring',copy);
+    }));
     const h=derived.getRange(1,1,1,derived.getLastColumn()).getDisplayValues()[0].map(v=>String(v||'').trim()),ix=n=>h.indexOf(n);
     derived.getDataRange().getValues().slice(1).forEach(r=>{
       const so=String(r[ix('S.O. Number')]||'').trim(),item=String(r[ix('Item Number')]||'').trim(),received=joDate_(formatCell_(r[ix('Date Received')])),finished=joDate_(formatCell_(r[ix('Date Finished')]));
       const rd=joParseDate_(received),fd=joParseDate_(finished),leadDays=rd&&fd?Math.max(1,Math.round((fd.getTime()-rd.getTime())/86400000)+1):'';
       const rec={'_QAQC Record ID':'FGTS_TRANSFER_ALLOCATION_'+String(r[ix('Allocation ID')]||'').trim(),'Classification':classByJob[fgtsJobKey_(so,item)]||'Others','Lead Days':leadDays,'Date Received':received,'Date Finish':finished,'S.O. no.':so,'Client':r[ix('Client Name')]||'','Item no.':item,'Panel Name':r[ix('Panel Name')]||'','Qty':Number(r[ix('Allocated Quantity')])||0,'FGTS no.':r[ix('FGTS Number')]||'','QC-In Charge':r[ix('QC In Charge')]||'','Remarks':r[ix('Remarks')]||'','Category':r[ix('Category')]||'','Mounting':mountingLookup[fgtsMountingKey_(r[ix('FGTS Number')],so,item)]||''};
+      const identityCopy=Object.assign({},rec);delete identityCopy['_QAQC Record ID'];
+      const identityKey=sourceRecordKey_('FGTS Monitoring',identityCopy);
+      if(sourceIdentityKeys.has(identityKey))return;
       if(!query||Object.values(rec).join(' ').toLowerCase().includes(query))records.push(rec);
     });
   }
-  records.reverse();return {ok:true,records:records,fields:FGTS_HEADERS};
+  // Enforce permanent QAQC deletions on live reads too, not only on snapshots.
+  const deletedKeys=getPermanentlyDeletedSourceKeys_('FGTS Monitoring');
+  const activeRecords=records.filter(record=>!deletedKeys.has(sourceRecordKey_('FGTS Monitoring',record)));
+  activeRecords.reverse();return {ok:true,records:activeRecords,fields:FGTS_HEADERS};
 }
 function fgtsJobKey_(so,item){return JSON.stringify([String(so||'').trim().toUpperCase(),String(item||'').trim().toUpperCase()]);}
 
