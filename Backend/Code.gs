@@ -170,6 +170,16 @@ function sourceRecordIdentityKeys_(moduleName,record){
   delete legacy['_QAQC Record ID'];
   const legacyKey=sourceRecordKey_(moduleName,legacy);
   if(legacyKey)keys.add(legacyKey);
+  // FGTS source IDs contain the physical sheet row number and can change
+  // after source rows are inserted, removed, or reordered. Persist a narrowly
+  // scoped fingerprint of the complete business row as an additional identity.
+  // This does not alter record quantities, aggregation, or allocation matching.
+  if(moduleName==='FGTS Monitoring'){
+    const norm=value=>String(value==null?'':value).trim().toUpperCase().replace(/\\s+/g,' ');
+    const exactFields=['FGTS no.','S.O. no.','Item no.','QC-In Charge','Date Received','Client','Panel Name','Qty'];
+    const exactKey='FGTS_EXACT_ROW|'+JSON.stringify(exactFields.map(name=>norm(record[name])));
+    if(exactFields.some(name=>norm(record[name])))keys.add(exactKey);
+  }
   return keys;
 }
 function isPermanentlyDeletedSourceRecord_(moduleName,record,deletedKeys){
@@ -531,7 +541,8 @@ function deleteRetainedSourceRecord(moduleName,record){
   const legacyRecord=Object.assign({},record);
   delete legacyRecord['_QAQC Record ID'];
   const legacyKey=sourceRecordKey_(moduleName,legacyRecord);
-  const tombstoneKeys=Array.from(new Set([key,legacyKey].filter(Boolean)));
+  const identityKeys=Array.from(sourceRecordIdentityKeys_(moduleName,record));
+  const tombstoneKeys=Array.from(new Set([key,legacyKey,...identityKeys].filter(Boolean)));
   const lock=LockService.getScriptLock();
   if(!lock.tryLock(5000))throw new Error('FGTS data is being synchronized. Please wait a few seconds and try Delete again.');
   try{
