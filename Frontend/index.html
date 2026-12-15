@@ -12666,3 +12666,47 @@ body:has(#recordFilters.punchlist-filterbar) #monitoringPanel .tablewrap table.p
  #punchlistModal .punchlist-add-item,#punchlistModal .punchlist-row-actions button{min-height:38px!important;font-size:13px!important}
 }
 </style>
+
+
+<style id="punchlist-modal-and-button-dimensions-match-rework">
+/* Exact Add Rework dialog width and footer button dimensions. */
+#punchlistModal .punchlist-entry-dialog{
+ width:min(1080px,92vw)!important;
+ max-width:1080px!important;
+ min-width:0!important;
+ max-height:88vh!important;
+ box-sizing:border-box!important;
+}
+#punchlistModal .punchlist-entry-actions{
+ gap:12px!important;
+ padding:12px 0 2px!important;
+ background:transparent!important;
+ border-top:1px solid #dce5f0!important;
+ border-radius:0!important;
+}
+#punchlistModal .punchlist-entry-actions button{
+ flex:0 0 auto!important;
+ min-width:125px!important;
+ min-height:48px!important;
+ height:48px!important;
+ padding:7px 17px!important;
+ border-radius:8px!important;
+ font-size:15px!important;
+ font-weight:850!important;
+ line-height:1.15!important;
+}
+#punchlistModal #punchlistSave{min-width:185px!important}
+@media(max-width:560px){
+ #punchlistModal .punchlist-entry-dialog{
+  width:96vw!important;min-width:0!important;max-width:96vw!important;
+ }
+ #punchlistModal .punchlist-entry-actions{
+  gap:8px!important;padding:9px 10px!important;
+ }
+ #punchlistModal .punchlist-entry-actions button{
+  min-width:105px!important;min-height:40px!important;height:40px!important;
+  padding:6px 13px!important;font-size:13px!important;
+ }
+ #punchlistModal #punchlistSave{min-width:150px!important}
+}
+</style>
