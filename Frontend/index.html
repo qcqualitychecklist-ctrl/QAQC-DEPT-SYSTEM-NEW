@@ -13188,3 +13188,22 @@ body:has(#recordFilters.punchlist-filterbar) #monitoringPanel .tablewrap table.p
   margin-top:5px!important;
 }
 </style>
+
+
+<style id="force-rework-punchlist-match-fgts-desktop-spacing-20261216">
+/* Use the same selector strength as the existing page-specific rules so these
+   final FGTS-matched spacing values actually win the CSS cascade. */
+body:has(#recordFilters.rework-filterbar) #dashboardCards.rework-dashboard,
+body:has(#recordFilters.punchlist-filterbar) #dashboardCards.punchlist-dashboard{
+  gap:10px!important;
+}
+body:has(#recordFilters.rework-filterbar) #dashboardCards.rework-dashboard>.dash-card,
+body:has(#recordFilters.punchlist-filterbar) #dashboardCards.punchlist-dashboard>.dash-card{
+  padding:9px 13px!important;
+  gap:8px!important;
+}
+body:has(#recordFilters.rework-filterbar) #dashboardCards.rework-dashboard .dash-value,
+body:has(#recordFilters.punchlist-filterbar) #dashboardCards.punchlist-dashboard .dash-value{
+  margin-top:11px!important;
+}
+</style>
