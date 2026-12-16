@@ -3611,7 +3611,7 @@ function openAddPunchlist(){
  editingPunchlistIds=[];
  el('punchlistForm').reset();el('punchlistRecordId').value='';el('punchlistTitle').querySelector('span').textContent='ADD PUNCHLIST';el('punchlistMainFields').innerHTML='';el('punchlistItemsList').innerHTML='';el('punchlistDescriptionsList').innerHTML='';
  [['Date','date',true],['J.O','text',true],['S.O','text',false],['Target Date','date',false],['Client','text',true]].forEach(([label,type,required])=>{const f=punchlistField(label,type,'',required);f.input.dataset.punchMain=label;el('punchlistMainFields').append(f.box)});
- bindPunchlistAutoFill();addPunchlistItem();el('punchlistSave').disabled=false;el('punchlistSave').textContent='Save';openModal('punchlistModal');
+ bindPunchlistAutoFill();addPunchlistItem();el('punchlistSave').disabled=false;el('punchlistSave').textContent='Save Punchlist';openModal('punchlistModal');
 }
 let editingPunchlistIds=[];
 let complaintHistoryEdit=null,pdiHistoryEdit=null;
@@ -13148,4 +13148,19 @@ body:has(#recordFilters.punchlist-filterbar) #monitoringPanel .tablewrap table.p
   grid-column:3!important;grid-row:2!important;
  }
 }
+</style>
+
+
+<style id="punchlist-description-actions-gap-and-save-label-20261216">
+/* Punchlist Monitoring only: add breathing room after Received By. */
+#punchlistModal .punchlist-description-row{
+ grid-template-columns:minmax(150px,1.5fr) minmax(110px,1fr) minmax(135px,1.1fr) minmax(110px,.9fr) minmax(115px,1fr) 88px!important;
+}
+#punchlistModal .punchlist-description-icon-actions{
+ justify-content:flex-start!important;
+ padding-left:10px!important;padding-right:0!important;
+ transform:none!important;
+ gap:6px!important;
+}
+#punchlistModal #punchlistSave{min-width:142px!important}
 </style>
