@@ -3640,9 +3640,7 @@ function loadRecords(useCache=false,silent=false){
  const hasCachedFull=Object.prototype.hasOwnProperty.call(recordCache,cacheKey);
  tablePage=1;
  if(useCache&&hasCachedFull){
-  records=recordCache[cacheKey];recordsLoadedFully=true;
-  if(requestedModule==='FGTS Monitoring')fgtsQtyVerified=true;
-  renderTable();
+  records=recordCache[cacheKey];recordsLoadedFully=true;renderTable();
   if(loading&&!silent)loading.classList.remove('show');
   return;
  }
@@ -3680,7 +3678,6 @@ function loadRecords(useCache=false,silent=false){
     return;
    }
    recordCache[cacheKey]=all.records||[];delete modulePartialCache[cacheKey];
-   if(requestedModule==='FGTS Monitoring'&&!searchByModule[requestedModule])fgtsQtyVerified=true;
    if(currentPage===requestedModule){
     records=recordCache[cacheKey];recordsLoadedFully=true;
     if(tablePage<1)tablePage=1;
@@ -3703,7 +3700,7 @@ let fgtsSilentRefreshTimer=null,fgtsSilentRefreshBusy=false;
 function refreshFgtsRecordsSilently(){
  if(currentPage!=='FGTS Monitoring'||document.visibilityState==='hidden'||fgtsSilentRefreshBusy)return;
  fgtsSilentRefreshBusy=true;
- callServer('getModuleData',['FGTS Monitoring','',1,PAGE_SIZE,true,false],r=>{
+ callServer('getModuleData',['FGTS Monitoring','',1,PAGE_SIZE,true,true],r=>{
   fgtsSilentRefreshBusy=false;
   if(currentPage!=='FGTS Monitoring'||!r||!r.ok)return;
   const latest=r.records||[],cacheKey='FGTS Monitoring::';
@@ -3717,18 +3714,11 @@ function configureFgtsSilentRefresh(page){
  if(fgtsSilentRefreshTimer){clearInterval(fgtsSilentRefreshTimer);fgtsSilentRefreshTimer=null;}
  fgtsSilentRefreshBusy=false;
  if(page==='FGTS Monitoring'){
-  // Keep the last complete FGTS dataset visible when returning to this tab.
-  const cacheKey='FGTS Monitoring::';
-  if(Object.prototype.hasOwnProperty.call(recordCache,cacheKey)){
-   records=recordCache[cacheKey];
-   recordsLoadedFully=true;
-   fgtsQtyVerified=true;
-  }else{
-   fgtsQtyVerified=false;
-  }
+  // Restore the verified quantity only after the fresh FGTS source check completes.
+  fgtsQtyVerified=false;
   renderDashboard(records);
-  // The normal cache/snapshot path is refreshed in the background; do not force
-  // a live source read on every tab entry.
+  // Refresh from the source on entry and then keep FGTS current without touching J.O.
+  refreshFgtsRecordsSilently();
   fgtsSilentRefreshTimer=setInterval(refreshFgtsRecordsSilently,15000);
  }
 }
