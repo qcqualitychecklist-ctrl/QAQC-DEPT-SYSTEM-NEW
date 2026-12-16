@@ -13100,3 +13100,52 @@ body:has(#recordFilters.punchlist-filterbar) #monitoringPanel .tablewrap table.p
  #punchlistModal .punchlist-row-actions button{min-height:30px!important;height:30px!important;font-size:10px!important}
 }
 </style>
+
+
+<style id="punchlist-item-actions-inline-and-footer-position-20261216">
+/* Punchlist Monitoring only: keep item controls in the same row as the four fields. */
+#punchlistModal .punchlist-item-grid{
+ display:grid!important;
+ grid-template-columns:minmax(105px,1fr) minmax(135px,1.35fr) minmax(68px,.62fr) minmax(112px,1fr) 76px!important;
+ align-items:end!important;column-gap:8px!important;row-gap:8px!important;
+}
+#punchlistModal .punchlist-item-grid>.field{min-width:0!important}
+#punchlistModal .punchlist-item-icon-actions{
+ grid-column:auto!important;grid-row:auto!important;
+ display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;
+ align-items:center!important;justify-content:flex-start!important;
+ gap:5px!important;width:76px!important;min-width:76px!important;
+ padding:0!important;margin:0!important;
+}
+#punchlistModal .punchlist-item-icon-actions button{
+ flex:0 0 30px!important;width:30px!important;min-width:30px!important;
+ height:30px!important;min-height:30px!important;
+}
+#punchlistModal .punchlist-description-row{
+ grid-template-columns:minmax(150px,1.5fr) minmax(110px,1fr) minmax(135px,1.1fr) minmax(110px,.9fr) minmax(115px,1fr) 70px!important;
+}
+#punchlistModal .punchlist-description-icon-actions{
+ justify-content:flex-start!important;
+ padding-left:0!important;padding-right:12px!important;
+ transform:translateX(-8px)!important;
+}
+#punchlistModal .punchlist-entry-actions{
+ padding:8px 0 12px!important;
+}
+@media(max-width:850px){
+ #punchlistModal .punchlist-item-grid{
+  grid-template-columns:repeat(2,minmax(0,1fr)) 76px!important;
+ }
+ #punchlistModal .punchlist-item-icon-actions{
+  grid-column:3!important;grid-row:2!important;
+ }
+}
+@media(max-width:540px){
+ #punchlistModal .punchlist-item-grid{
+  grid-template-columns:repeat(2,minmax(0,1fr)) 76px!important;
+ }
+ #punchlistModal .punchlist-item-icon-actions{
+  grid-column:3!important;grid-row:2!important;
+ }
+}
+</style>
