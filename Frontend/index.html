@@ -3714,14 +3714,10 @@ function configureFgtsSilentRefresh(page){
  if(fgtsSilentRefreshTimer){clearInterval(fgtsSilentRefreshTimer);fgtsSilentRefreshTimer=null;}
  fgtsSilentRefreshBusy=false;
  if(page==='FGTS Monitoring'){
-  // Restore the last verified FGTS dataset immediately when returning to this tab.
-  const cacheKey='FGTS Monitoring::';
-  if(fgtsQtyVerified&&Object.prototype.hasOwnProperty.call(recordCache,cacheKey)){
-   records=recordCache[cacheKey];
-   recordsLoadedFully=true;
-  }
-  // Keep the verified dashboard visible while the background refresh checks for changes.
+  // Restore the verified quantity only after the fresh FGTS source check completes.
+  fgtsQtyVerified=false;
   renderDashboard(records);
+  // Refresh from the source on entry and then keep FGTS current without touching J.O.
   refreshFgtsRecordsSilently();
   fgtsSilentRefreshTimer=setInterval(refreshFgtsRecordsSilently,15000);
  }
