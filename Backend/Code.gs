@@ -183,15 +183,6 @@ function sourceRecordIdentityKeys_(moduleName,record){
   return keys;
 }
 function isPermanentlyDeletedSourceRecord_(moduleName,record,deletedKeys){
-  // FGTS live-source records have a source-row ID. For those records, bind a
-  // permanent deletion only to that row ID. Do not let the legacy business key
-  // or exact-row fingerprint hide a newly appended row with identical details.
-  // Older retained FGTS snapshots without a source-row ID still use their
-  // legacy/fingerprint identities so existing deletion markers remain effective.
-  if(moduleName==='FGTS Monitoring'){
-    const stableId=String(record&&record['_QAQC Record ID']||'').trim();
-    if(stableId)return deletedKeys.has(stableId);
-  }
   const keys=sourceRecordIdentityKeys_(moduleName,record);
   for(const key of keys)if(deletedKeys.has(key))return true;
   return false;
