@@ -4516,46 +4516,7 @@ function openPdiDecisionModal(rec){
   if(decision==='Rescheduled'){updated['Date of PDI']=date.value;updated.Time=time.value;}
   const logo=document.querySelector('.system-topbar-logo');
   const requestHtml='<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Pre-Delivery Inspection Request</title>'+pdiRequestPrintStyles()+'</head><body>'+buildPdiRequestMarkup(updated,logo?logo.src:'',decision)+'\n\n
-<style id="punchlist-job-space-footer-item-delete-final-20261216">
-/* Punchlist Add form only: white breathing room around job fields without a separate card. */
-#punchlistModal .punchlist-step-section:first-of-type .punchlist-step-heading{margin-bottom:0!important}
-#punchlistModal #punchlistMainFields{
-  background:transparent!important;border:0!important;box-shadow:none!important;border-radius:0!important;
-  padding:20px 12px 22px!important;margin:0!important;gap:14px!important;
-}
-/* Item fields share one row; the delete control sits beside that row, not in a redundant item header. */
-#punchlistModal .punchlist-item-head{display:none!important}
-#punchlistModal .punchlist-item-grid{
-  grid-template-columns:minmax(0,1fr) minmax(0,1.5fr) minmax(90px,130px) minmax(0,1fr) 34px!important;
-  align-items:end!important;padding:12px!important;margin-top:0!important;gap:10px!important;
-}
-#punchlistModal .punchlist-item-delete{
-  display:inline-flex!important;align-items:center!important;justify-content:center!important;
-  width:32px!important;min-width:32px!important;height:36px!important;min-height:36px!important;
-  padding:7px!important;margin:0 0 1px!important;border:1px solid #f2b8b8!important;
-  border-radius:8px!important;background:#fff5f5!important;color:#c62828!important;
-}
-#punchlistModal .punchlist-item-delete svg{width:17px!important;height:17px!important;display:block!important}
-#punchlistModal .punchlist-entry-actions{
-  position:static!important;inset:auto!important;bottom:auto!important;z-index:auto!important;
-  display:flex!important;justify-content:flex-end!important;align-items:center!important;gap:9px!important;
-  width:calc(100% + 48px)!important;box-sizing:border-box!important;
-  margin:20px -24px -24px!important;padding:14px 24px 18px!important;
-  background:#fff!important;border-top:1px solid #dfe6ef!important;
-  box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
-}
-#punchlistModal #punchlistSave{margin-right:0!important}
-@media(max-width:760px){
- #punchlistModal #punchlistMainFields{padding:16px 8px 18px!important}
- #punchlistModal .punchlist-item-grid{grid-template-columns:1fr 1fr!important}
- #punchlistModal .punchlist-item-delete{grid-column:2;justify-self:end}
- #punchlistModal .punchlist-entry-actions{width:calc(100% + 28px)!important;margin:16px -14px -14px!important;padding:12px 14px 16px!important}
-}
-@media(max-width:520px){
- #punchlistModal .punchlist-item-grid{grid-template-columns:1fr!important}
- #punchlistModal .punchlist-item-delete{grid-column:1;justify-self:end}
-}
-</style>
+
 
 </body></html>';
   const payload={status:decision,qcInCharge:qc.value.trim(),reason:reason.value.trim(),newDate:date.value,newTime:time.value};
@@ -12091,6 +12052,46 @@ body.rework-monitoring-active #monitoringPanel{
   width:calc(100% + 24px)!important;margin:0 -12px -14px!important;
   padding:10px 12px 14px!important;
  }
+}
+</style>
+
+<style id="punchlist-job-space-footer-item-delete-final-20261216">
+/* Punchlist Add form only: breathing room around job fields, without a separate card. */
+#punchlistModal #punchlistMainFields{
+ background:transparent!important;border:0!important;box-shadow:none!important;border-radius:0!important;
+ padding:18px 12px 20px!important;margin:0!important;gap:14px!important;
+}
+/* Remove redundant Item 1 heading; place a trash icon beside each item's fields. */
+#punchlistModal .punchlist-item-head{display:none!important}
+#punchlistModal .punchlist-item-grid{
+ grid-template-columns:minmax(0,1fr) minmax(0,1.5fr) minmax(90px,130px) minmax(0,1fr) 34px!important;
+ align-items:end!important;gap:10px!important;
+}
+#punchlistModal .punchlist-item-delete{
+ display:inline-flex!important;align-items:center!important;justify-content:center!important;
+ width:32px!important;min-width:32px!important;height:32px!important;min-height:32px!important;
+ padding:6px!important;margin:0 0 1px!important;border:1px solid #f2b8b8!important;
+ border-radius:7px!important;background:#fff5f5!important;color:#c62828!important;
+}
+#punchlistModal .punchlist-item-delete svg{display:block!important;width:17px!important;height:17px!important}
+#punchlistModal .punchlist-entry-actions{
+ position:static!important;inset:auto!important;bottom:auto!important;z-index:auto!important;
+ display:flex!important;justify-content:flex-end!important;align-items:center!important;gap:9px!important;
+ flex:0 0 auto!important;width:calc(100% + 32px)!important;box-sizing:border-box!important;
+ margin:12px -16px -14px!important;padding:12px 24px 18px!important;
+ background:#fff!important;border-top:1px solid #dfe6ef!important;
+ box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+}
+#punchlistModal .punchlist-entry-dialog{padding-bottom:0!important}
+@media(max-width:760px){
+ #punchlistModal #punchlistMainFields{padding:16px 8px 18px!important}
+ #punchlistModal .punchlist-item-grid{grid-template-columns:1fr 1fr!important}
+ #punchlistModal .punchlist-item-delete{grid-column:2;justify-self:end}
+ #punchlistModal .punchlist-entry-actions{width:calc(100% + 32px)!important;margin:12px -16px -14px!important;padding:10px 18px 16px!important}
+}
+@media(max-width:520px){
+ #punchlistModal .punchlist-item-grid{grid-template-columns:1fr!important}
+ #punchlistModal .punchlist-item-delete{grid-column:1;justify-self:end}
 }
 </style>
 </body></html>
