@@ -4516,24 +4516,7 @@ function openPdiDecisionModal(rec){
   if(decision==='Rescheduled'){updated['Date of PDI']=date.value;updated.Time=time.value;}
   const logo=document.querySelector('.system-topbar-logo');
   const requestHtml='<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Pre-Delivery Inspection Request</title>'+pdiRequestPrintStyles()+'</head><body>'+buildPdiRequestMarkup(updated,logo?logo.src:'',decision)+'\n\n
-<style id="punchlist-toolbar-icons-and-footer-spacing-20261216">
-#punchlistModal .punchlist-item-section .punchlist-step-heading{margin-bottom:8px!important}
-#punchlistModal .punchlist-item-grid{grid-template-columns:minmax(110px,1fr) minmax(150px,1.35fr) minmax(76px,.65fr) minmax(120px,1fr) 76px!important;align-items:end!important;gap:9px!important}
-#punchlistModal .punchlist-item-grid input,#punchlistModal .punchlist-item-grid select{padding:7px 9px!important;min-height:34px!important;font-size:11px!important}
-#punchlistModal .punchlist-item-icon-actions,#punchlistModal .punchlist-description-icon-actions{display:flex!important;align-items:center!important;justify-content:center!important;gap:5px!important;min-width:0!important;padding-bottom:1px!important}
-#punchlistModal .punchlist-item-delete,#punchlistModal .punchlist-item-add,#punchlistModal .punchlist-description-delete,#punchlistModal .punchlist-description-add{display:inline-flex!important;align-items:center!important;justify-content:center!important;width:30px!important;min-width:30px!important;height:30px!important;min-height:30px!important;padding:5px!important;margin:0!important;border-radius:7px!important}
-#punchlistModal .punchlist-item-delete,#punchlistModal .punchlist-description-delete{background:#fff4f4!important;color:#c62828!important;border:1px solid #efc1c1!important}
-#punchlistModal .punchlist-item-add,#punchlistModal .punchlist-description-add{background:#eef6ff!important;color:#245da8!important;border:1px solid #c7dcf7!important}
-#punchlistModal .punchlist-item-icon-actions svg,#punchlistModal .punchlist-description-icon-actions svg{width:16px!important;height:16px!important;display:block!important}
-#punchlistModal .punchlist-description-row{display:grid!important;grid-template-columns:minmax(150px,1.5fr) minmax(115px,1fr) minmax(145px,1.1fr) minmax(115px,.9fr) minmax(120px,1fr) 70px!important;align-items:end!important;gap:8px!important;padding:10px!important}
-#punchlistModal .punchlist-description-field{min-width:0!important}
-#punchlistModal .punchlist-description-field input,#punchlistModal .punchlist-description-row input,#punchlistModal .punchlist-description-row select{min-height:34px!important;padding:7px 8px!important;font-size:11px!important}
-#punchlistModal .punchlist-entry-actions{position:static!important;inset:auto!important;bottom:auto!important;flex:0 0 auto!important;width:100%!important;box-sizing:border-box!important;margin:16px 0 0!important;padding:12px 18px 22px!important;display:flex!important;justify-content:flex-end!important;align-items:center!important;gap:10px!important;background:#fff!important;border-top:1px solid #dfe6ef!important;border-radius:0 0 12px 12px!important;box-shadow:none!important}
-#punchlistModal .punchlist-entry-form{padding-bottom:0!important}
-#punchlistModal #punchlistSave{min-width:138px!important}
-@media(max-width:850px){#punchlistModal .punchlist-description-row{grid-template-columns:repeat(3,minmax(0,1fr)) 70px!important}#punchlistModal .punchlist-item-grid{grid-template-columns:repeat(2,minmax(0,1fr)) 76px!important}}
-@media(max-width:540px){#punchlistModal .punchlist-description-row{grid-template-columns:repeat(2,minmax(0,1fr)) 70px!important}#punchlistModal .punchlist-item-grid{grid-template-columns:repeat(2,minmax(0,1fr)) 70px!important}}
-</style>
+
 </body></html>';
   const payload={status:decision,qcInCharge:qc.value.trim(),reason:reason.value.trim(),newDate:date.value,newTime:time.value};
   save.disabled=true;save.textContent='Saving…';
@@ -12109,6 +12092,24 @@ body.rework-monitoring-active #monitoringPanel{
  #punchlistModal .punchlist-item-grid{grid-template-columns:1fr!important}
  #punchlistModal .punchlist-item-delete{grid-column:1;justify-self:end}
 }
+</style>
+<style id="punchlist-toolbar-icons-and-footer-spacing-20261216">
+#punchlistModal .punchlist-item-section .punchlist-step-heading{margin-bottom:8px!important}
+#punchlistModal .punchlist-item-grid{grid-template-columns:minmax(110px,1fr) minmax(150px,1.35fr) minmax(76px,.65fr) minmax(120px,1fr) 76px!important;align-items:end!important;gap:9px!important}
+#punchlistModal .punchlist-item-grid input,#punchlistModal .punchlist-item-grid select{padding:7px 9px!important;min-height:34px!important;font-size:11px!important}
+#punchlistModal .punchlist-item-icon-actions,#punchlistModal .punchlist-description-icon-actions{display:flex!important;align-items:center!important;justify-content:center!important;gap:5px!important;min-width:0!important;padding-bottom:1px!important}
+#punchlistModal .punchlist-item-delete,#punchlistModal .punchlist-item-add,#punchlistModal .punchlist-description-delete,#punchlistModal .punchlist-description-add{display:inline-flex!important;align-items:center!important;justify-content:center!important;width:30px!important;min-width:30px!important;height:30px!important;min-height:30px!important;padding:5px!important;margin:0!important;border-radius:7px!important}
+#punchlistModal .punchlist-item-delete,#punchlistModal .punchlist-description-delete{background:#fff4f4!important;color:#c62828!important;border:1px solid #efc1c1!important}
+#punchlistModal .punchlist-item-add,#punchlistModal .punchlist-description-add{background:#eef6ff!important;color:#245da8!important;border:1px solid #c7dcf7!important}
+#punchlistModal .punchlist-item-icon-actions svg,#punchlistModal .punchlist-description-icon-actions svg{width:16px!important;height:16px!important;display:block!important}
+#punchlistModal .punchlist-description-row{display:grid!important;grid-template-columns:minmax(150px,1.5fr) minmax(115px,1fr) minmax(145px,1.1fr) minmax(115px,.9fr) minmax(120px,1fr) 70px!important;align-items:end!important;gap:8px!important;padding:10px!important}
+#punchlistModal .punchlist-description-field{min-width:0!important}
+#punchlistModal .punchlist-description-field input,#punchlistModal .punchlist-description-row input,#punchlistModal .punchlist-description-row select{min-height:34px!important;padding:7px 8px!important;font-size:11px!important}
+#punchlistModal .punchlist-entry-actions{position:static!important;inset:auto!important;bottom:auto!important;flex:0 0 auto!important;width:100%!important;box-sizing:border-box!important;margin:16px 0 0!important;padding:12px 18px 22px!important;display:flex!important;justify-content:flex-end!important;align-items:center!important;gap:10px!important;background:#fff!important;border-top:1px solid #dfe6ef!important;border-radius:0 0 12px 12px!important;box-shadow:none!important}
+#punchlistModal .punchlist-entry-form{padding-bottom:0!important}
+#punchlistModal #punchlistSave{min-width:138px!important}
+@media(max-width:850px){#punchlistModal .punchlist-description-row{grid-template-columns:repeat(3,minmax(0,1fr)) 70px!important}#punchlistModal .punchlist-item-grid{grid-template-columns:repeat(2,minmax(0,1fr)) 76px!important}}
+@media(max-width:540px){#punchlistModal .punchlist-description-row{grid-template-columns:repeat(2,minmax(0,1fr)) 70px!important}#punchlistModal .punchlist-item-grid{grid-template-columns:repeat(2,minmax(0,1fr)) 70px!important}}
 </style>
 </body></html>
 
