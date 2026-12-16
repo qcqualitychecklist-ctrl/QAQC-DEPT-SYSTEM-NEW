@@ -3516,7 +3516,7 @@ body:has(#recordFilters.rework-filterbar) #dashboardCards.rework-dashboard .dash
 <section class="punchlist-step-section"><div class="punchlist-step-heading"><span class="punchlist-step-number">1</span><div><h4>JOB INFORMATION</h4></div></div><div class="fields" id="punchlistMainFields"></div></section>
 <section class="punchlist-step-section punchlist-item-section"><div class="punchlist-step-heading"><span class="punchlist-step-number">2</span><div><h4>ITEM INFORMATION</h4></div><button type="button" class="punchlist-add-item" onclick="addPunchlistItem()">＋ Add Item</button></div><div class="muted punchlist-category-hint">Add item details only. Punchlist descriptions are entered separately below.</div><div id="punchlistItemsList"></div></section>
 <section class="punchlist-step-section punchlist-description-section"><div class="punchlist-step-heading"><span class="punchlist-step-number">3</span><div><h4>DESCRIPTION OF PUNCHLIST</h4></div></div><div id="punchlistDescriptionsList"></div></section>
-<div class="actions punchlist-entry-actions"><button type="button" onclick="closeModal('punchlistModal')">Close</button><button class="primary" type="submit" id="punchlistSave">Save Punchlist</button></div></form></div></div>
+<div class="actions punchlist-entry-actions"><button type="button" onclick="closeModal('punchlistModal')">Cancel</button><button class="primary" type="submit" id="punchlistSave">Save Punchlist</button></div></form></div></div>
 <div class="modal" id="punchlistDetailsModal" role="dialog" aria-modal="true"><div class="dialog transfer-details-dialog"><div class="dialoghead"><div><h3 id="punchlistDetailsTitle">Punchlist Details</h3><div class="muted" id="punchlistDetailsSubtitle"></div></div></div><div id="punchlistDetailsBody" class="transfer-details-body"></div><div class="transfer-details-actions"><button type="button" onclick="closeModal('punchlistDetailsModal')">Close</button></div></div></div>
 <div class="modal" id="punchlistCloseModal" role="dialog" aria-modal="true"><div class="dialog punchlist-close-dialog"><div class="dialoghead"><div><h3>Close Punchlist</h3><div class="muted" id="punchlistCloseSubtitle">Enter who closed this punchlist and the close date.</div></div></div><form id="punchlistCloseForm" onsubmit="submitClosePunchlist(event)"><input type="hidden" id="punchlistCloseId"><div class="fields"><div class="field full"><label for="punchlistClosedBy">Closed By</label><input id="punchlistClosedBy" required placeholder="Enter name"></div><div class="field full"><label for="punchlistClosedDate">Close Date</label><input id="punchlistClosedDate" type="date" required></div></div><div class="actions"><button class="primary" type="submit" id="punchlistCloseSave">Confirm Close</button><button type="button" onclick="closeModal('punchlistCloseModal')">Cancel</button></div></form></div></div>
 <div class="modal" id="punchlistEditModal" role="dialog" aria-modal="true"><div class="dialog punchlist-close-dialog"><div class="dialoghead"><div><h3>Edit Punchlist</h3><div class="muted">Edit this punchlist description record.</div></div></div><form id="punchlistEditForm" onsubmit="submitEditPunchlist(event)"><input type="hidden" id="punchlistEditId"><input type="hidden" id="punchlistEditStatus"><div id="punchlistEditFields" class="fields"></div><div class="actions"><button class="primary" type="submit" id="punchlistEditSave">Save Changes</button><button type="button" onclick="closeModal('punchlistEditModal')">Cancel</button></div></form></div></div>
@@ -12015,6 +12015,41 @@ body.rework-monitoring-active #monitoringPanel{
 @media(max-width:760px){
  #punchlistModal #punchlistMainFields{padding:14px 10px 12px!important}
  #punchlistModal .punchlist-entry-actions{margin-bottom:8px!important;padding:10px 12px 11px!important}
+}
+</style>
+
+<style id="punchlist-scroll-footer-exact-rework-structure">
+/* Match the proven Add Rework scroll-container structure exactly. */
+#punchlistModal .punchlist-entry-dialog{
+ display:flex!important;flex-direction:column!important;max-height:88vh!important;
+ overflow:hidden!important;padding:0!important;
+}
+#punchlistModal .punchlist-entry-head{position:relative!important;top:auto!important;flex:0 0 auto!important}
+#punchlistModal #punchlistForm{
+ display:flex!important;flex:1 1 auto!important;flex-direction:column!important;
+ min-height:0!important;max-height:none!important;overflow-y:auto!important;
+ overscroll-behavior:contain!important;padding:20px 18px 16px!important;gap:13px!important;
+}
+#punchlistModal .punchlist-entry-actions{
+ position:static!important;inset:auto!important;bottom:auto!important;z-index:auto!important;
+ flex:0 0 auto!important;align-self:stretch!important;box-sizing:border-box!important;
+ width:calc(100% + 36px)!important;margin:0 -18px -16px!important;
+ padding:12px 18px 16px!important;display:flex!important;justify-content:flex-end!important;
+ background:#fff!important;border:0!important;border-top:1px solid #dce5f0!important;
+ border-radius:0!important;box-shadow:none!important;backdrop-filter:none!important;
+ -webkit-backdrop-filter:none!important;
+}
+#punchlistModal #punchlistMainFields{
+ margin-top:9px!important;padding:18px 12px 14px!important;
+ background:#fff!important;border:1px solid #dce5f0!important;border-radius:10px!important;
+}
+#punchlistModal #punchlistSave{min-width:132px!important}
+@media(max-width:700px){
+ #punchlistModal #punchlistForm{padding:16px 12px 14px!important}
+ #punchlistModal .punchlist-entry-actions{
+  width:calc(100% + 24px)!important;margin:0 -12px -14px!important;
+  padding:10px 12px 14px!important;
+ }
 }
 </style>
 </body></html>
