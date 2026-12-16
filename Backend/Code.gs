@@ -1820,6 +1820,10 @@ function getFGTSMonitoringRecords_(searchText, skipAllocationSync) {
       if(!query||Object.values(rec).join(' ').toLowerCase().includes(query))records.push(rec);
     });
   }
+  // Reconcile old broad business-key tombstones against a complete live source read.
+  // The source-row ID remains the deletion identity while that exact row exists;
+  // legacy/fingerprint markers are released so sibling or newly appended identical rows can appear.
+  if(!query)restoreReappearedSourceDeletionMarkers_('FGTS Monitoring',records.filter(record=>String(record['_QAQC Record ID']||'').startsWith('FGTS_SOURCE_ROW_')));
   // Enforce permanent QAQC deletions on live reads too, not only on snapshots.
   const deletedKeys=getPermanentlyDeletedSourceKeys_('FGTS Monitoring');
   const activeRecords=records.filter(record=>!isPermanentlyDeletedSourceRecord_('FGTS Monitoring',record,deletedKeys));
