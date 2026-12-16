@@ -291,7 +291,10 @@ function restoreReappearedSourceDeletionMarkers_(moduleName,sourceRecords){
     if(!marker.startsWith(prefix)||!marker.endsWith('|PERMANENT'))return;
     let matches=false;
     if(moduleName==='FGTS Monitoring'){
-      try{sourceRecordIdentityKeys_(moduleName,JSON.parse(String(row[1]||'{}')).forEach(key=>{if(keys.has(key))matches=true;}));}catch(e){}
+      try{
+        const archived=JSON.parse(String(row[1]||'{}'));
+        sourceRecordIdentityKeys_(moduleName,archived).forEach(key=>{if(keys.has(key))matches=true;});
+      }catch(e){}
     }else{
       const key=marker.slice(prefix.length,-'|PERMANENT'.length);
       matches=keys.has(key);
