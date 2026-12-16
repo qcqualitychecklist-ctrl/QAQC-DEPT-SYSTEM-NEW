@@ -161,19 +161,30 @@ function sourceRecordKey_(moduleName,record){
   const identity=[fgts,so,item,qc,received];
   return identity.some(Boolean)?JSON.stringify(identity):JSON.stringify(record||{});
 }
+function fgtsSourceRowDeletionKey_(record){
+  const stableId=String(record&&record['_QAQC Record ID']||'').trim();
+  if(!stableId.startsWith('FGTS_SOURCE_ROW_'))return '';
+  const norm=value=>String(value==null?'':value).trim().toUpperCase().replace(/\s+/g,' ');
+  const exactFields=['FGTS no.','S.O. no.','Item no.','QC-In Charge','Date Received','Client','Panel Name','Qty'];
+  return 'FGTS_SOURCE_ROW_EXACT|'+stableId+'|'+JSON.stringify(exactFields.map(name=>norm(record[name])));
+}
 function sourceRecordIdentityKeys_(moduleName,record){
   const keys=new Set();
   if(!record||typeof record!=='object')return keys;
   const stableId=String(record['_QAQC Record ID']||'').trim();
+  if(moduleName==='FGTS Monitoring'&&stableId.startsWith('FGTS_SOURCE_ROW_')){
+    // Pair the physical row number with the archived row content. A shifted row
+    // must not inherit another record's deletion marker; appended identical rows
+    // have a different row ID and remain visible.
+    const rowKey=fgtsSourceRowDeletionKey_(record);
+    if(rowKey)keys.add(rowKey);
+    return keys;
+  }
   if(stableId)keys.add(stableId);
   const legacy=Object.assign({},record);
   delete legacy['_QAQC Record ID'];
   const legacyKey=sourceRecordKey_(moduleName,legacy);
   if(legacyKey)keys.add(legacyKey);
-  // FGTS source IDs contain the physical sheet row number and can change
-  // after source rows are inserted, removed, or reordered. Persist a narrowly
-  // scoped fingerprint of the complete business row as an additional identity.
-  // This does not alter record quantities, aggregation, or allocation matching.
   if(moduleName==='FGTS Monitoring'){
     const norm=value=>String(value==null?'':value).trim().toUpperCase().replace(/\s+/g,' ');
     const exactFields=['FGTS no.','S.O. no.','Item no.','QC-In Charge','Date Received','Client','Panel Name','Qty'];
@@ -192,12 +203,20 @@ function getPermanentlyDeletedSourceKeys_(moduleName){
   try{
     const sh=SpreadsheetApp.openById(DATABASE_ID).getSheetByName(SOURCE_ARCHIVE_SHEET_);
     if(!sh||sh.getLastRow()<2)return keys;
-    const rows=sh.getRange(2,1,sh.getLastRow()-1,6).getDisplayValues();
+    const rows=sh.getRange(2,1,sh.getLastRow()-1,6).getValues();
     rows.forEach(r=>{
-      if(String(r[0])===moduleName&&String(r[3])==='Permanently deleted in QAQC'){
-        const marker=String(r[5]||''),prefix=moduleName+'|';
-        if(marker.startsWith(prefix)&&marker.endsWith('|PERMANENT'))keys.add(marker.slice(prefix.length,-'|PERMANENT'.length));
+      if(String(r[0])!==moduleName||String(r[3])!=='Permanently deleted in QAQC')return;
+      const marker=String(r[5]||''),prefix=moduleName+'|';
+      if(!marker.startsWith(prefix)||!marker.endsWith('|PERMANENT'))return;
+      const markerKey=marker.slice(prefix.length,-'|PERMANENT'.length);
+      if(moduleName==='FGTS Monitoring'){
+        try{
+          const archived=JSON.parse(String(r[1]||'{}'));
+          const rowKey=fgtsSourceRowDeletionKey_(archived);
+          if(rowKey){keys.add(rowKey);return;}
+        }catch(e){}
       }
+      keys.add(markerKey);
     });
   }catch(e){console.error('Unable to read permanent deletion markers: '+String(e&&e.message||e));}
   return keys;
@@ -256,12 +275,12 @@ function archiveRemovedSourceRecords_(moduleName,oldRecords,newRecords,syncedAt,
   return rows.length;
 }
 function restoreReappearedSourceDeletionMarkers_(moduleName,sourceRecords){
-  // Keep a QAQC deletion permanent while the matching row is still present in
-  // the external source. Only release the tombstone after a non-empty successful
-  // source read confirms that the row has actually disappeared. This prevents
-  // the next scheduled snapshot from resurrecting a record deleted in QAQC.
   if(!Array.isArray(sourceRecords)||!sourceRecords.length)return 0;
-  const keys=new Set(sourceRecords.map(record=>sourceRecordKey_(moduleName,record)));
+  const keys=new Set();
+  sourceRecords.forEach(record=>{
+    if(moduleName==='FGTS Monitoring')sourceRecordIdentityKeys_(moduleName,record).forEach(key=>keys.add(key));
+    else keys.add(sourceRecordKey_(moduleName,record));
+  });
   const archive=SpreadsheetApp.openById(DATABASE_ID).getSheetByName(SOURCE_ARCHIVE_SHEET_);
   if(!archive||archive.getLastRow()<2)return 0;
   const range=archive.getRange(2,1,archive.getLastRow()-1,6),rows=range.getValues();
@@ -270,8 +289,14 @@ function restoreReappearedSourceDeletionMarkers_(moduleName,sourceRecords){
     if(String(row[0])!==moduleName||String(row[3])!=='Permanently deleted in QAQC')return;
     const marker=String(row[5]||''),prefix=moduleName+'|';
     if(!marker.startsWith(prefix)||!marker.endsWith('|PERMANENT'))return;
-    const key=marker.slice(prefix.length,-'|PERMANENT'.length);
-    if(keys.has(key))return;
+    let matches=false;
+    if(moduleName==='FGTS Monitoring'){
+      try{sourceRecordIdentityKeys_(moduleName,JSON.parse(String(row[1]||'{}')).forEach(key=>{if(keys.has(key))matches=true;}));}catch(e){}
+    }else{
+      const key=marker.slice(prefix.length,-'|PERMANENT'.length);
+      matches=keys.has(key);
+    }
+    if(matches)return;
     row[3]='Source row absent after QAQC deletion';
     released++;
   });
@@ -542,7 +567,8 @@ function deleteRetainedSourceRecord(moduleName,record){
   delete legacyRecord['_QAQC Record ID'];
   const legacyKey=sourceRecordKey_(moduleName,legacyRecord);
   const identityKeys=Array.from(sourceRecordIdentityKeys_(moduleName,record));
-  const tombstoneKeys=Array.from(new Set([key,legacyKey,...identityKeys].filter(Boolean)));
+  const isFgtsSourceRow=moduleName==='FGTS Monitoring'&&String(record['_QAQC Record ID']||'').startsWith('FGTS_SOURCE_ROW_');
+  const tombstoneKeys=isFgtsSourceRow?identityKeys:Array.from(new Set([key,legacyKey,...identityKeys].filter(Boolean)));
   const lock=LockService.getScriptLock();
   if(!lock.tryLock(5000))throw new Error('FGTS data is being synchronized. Please wait a few seconds and try Delete again.');
   try{
@@ -555,7 +581,9 @@ function deleteRetainedSourceRecord(moduleName,record){
         try{
           const parsed=JSON.parse(String(row[1]||'{}'));
           const savedKey=sourceRecordKey_(moduleName,parsed);
-          if(Number(row[3])===0||!tombstoneKeys.includes(savedKey))kept.push(row);
+          const savedIdentities=sourceRecordIdentityKeys_(moduleName,parsed);
+          const matchesTombstone=tombstoneKeys.includes(savedKey)||[...savedIdentities].some(identity=>tombstoneKeys.includes(identity));
+          if(Number(row[3])===0||!matchesTombstone)kept.push(row);
           else removedCount++;
         }catch(e){kept.push(row);}
       });
