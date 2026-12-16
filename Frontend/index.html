@@ -11969,6 +11969,54 @@ body.rework-monitoring-active #monitoringPanel{
 @media(max-width:760px){#punchlistModal #punchlistMainFields{grid-template-columns:repeat(2,minmax(0,1fr))!important}#punchlistModal .punchlist-entry-dialog{max-height:92vh!important}#punchlistModal #punchlistForm.punchlist-entry-form{padding:12px 12px 0!important}#punchlistModal .punchlist-entry-actions{width:calc(100% + 24px)!important;margin:10px -12px 0!important;padding:9px 12px 11px!important}#punchlistModal .punchlist-entry-head{min-height:68px!important;padding:10px 13px!important;gap:12px!important}#punchlistModal .punchlist-entry-head:before{flex-basis:46px!important;width:46px!important;height:46px!important;background-size:27px 27px!important}}
 @media(max-width:420px){#punchlistModal #punchlistMainFields{grid-template-columns:minmax(0,1fr)!important}}
 </style>
+
+<style id="punchlist-footer-save-and-job-padding-20261216">
+/* Job Information: add a clear white inset panel and breathing room above fields. */
+#punchlistModal .punchlist-step-section:first-of-type{
+ padding:0 0 12px!important;
+}
+#punchlistModal #punchlistMainFields{
+ box-sizing:border-box!important;
+ background:#fff!important;
+ border:1px solid #dce5f0!important;
+ border-radius:10px!important;
+ padding:16px 12px 13px!important;
+ margin-top:9px!important;
+ gap:10px!important;
+}
+/* Keep the action bar inset from the bottom edge; it remains at the end of form scroll. */
+#punchlistModal #punchlistForm.punchlist-entry-form{
+ padding-bottom:18px!important;
+}
+#punchlistModal .punchlist-entry-actions{
+ width:100%!important;
+ margin:12px 0 8px!important;
+ padding:11px 14px 12px!important;
+ border:1px solid #dce5f0!important;
+ border-radius:9px!important;
+ box-sizing:border-box!important;
+ background:#fff!important;
+ box-shadow:none!important;
+}
+#punchlistModal #punchlistSave{
+ display:inline-flex!important;
+ align-items:center!important;
+ justify-content:center!important;
+ gap:7px!important;
+ min-width:132px!important;
+}
+#punchlistModal #punchlistSave:before{
+ content:""!important;
+ display:inline-block!important;
+ flex:0 0 14px!important;
+ width:14px!important;height:14px!important;
+ background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2Z'/%3E%3Cpath d='M17 21v-8H7v8M7 3v5h8'/%3E%3C/svg%3E") center/14px 14px no-repeat!important;
+}
+@media(max-width:760px){
+ #punchlistModal #punchlistMainFields{padding:14px 10px 12px!important}
+ #punchlistModal .punchlist-entry-actions{margin-bottom:8px!important;padding:10px 12px 11px!important}
+}
+</style>
 </body></html>
 
 <style id="punchlist-final-jo-dashboard-and-filter-match-20261212">
