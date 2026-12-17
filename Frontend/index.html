@@ -13317,3 +13317,42 @@ body:has(#recordFilters.punchlist-filterbar) #dashboardCards.punchlist-dashboard
   margin-top:7px!important;
 }
 </style>
+
+
+<style id="punchlist-toolbar-and-dashboard-align-final-20261217">
+/* Punchlist toolbar Add button: match the actual Rework Add button exactly.
+   Include the .primary class in specificity so older Punchlist overrides cannot win. */
+body:has(#recordFilters.punchlist-filterbar) #monitoringPanel>.toolbar .actions #addPunchlistBtn.primary{
+ display:inline-flex!important;align-items:center!important;justify-content:center!important;
+ min-height:36px!important;height:36px!important;min-width:0!important;
+ padding:7px 14px!important;border:1px solid #0755c7!important;border-radius:7px!important;
+ background:#0755c7!important;background-color:#0755c7!important;color:#fff!important;
+ font-family:inherit!important;font-size:12px!important;font-weight:600!important;
+ line-height:1!important;letter-spacing:normal!important;box-shadow:none!important;
+}
+body:has(#recordFilters.punchlist-filterbar) #monitoringPanel>.toolbar .actions #addPunchlistBtn.primary:hover{
+ background:#0646a8!important;background-color:#0646a8!important;border-color:#0646a8!important;
+}
+/* Match Rework dashboard label/value alignment; remove the previous Punchlist-only
+   top padding and older 72px/14px/4px overrides that lifted the labels. */
+body:has(#recordFilters.punchlist-filterbar) #dashboardCards.punchlist-dashboard{
+ grid-auto-rows:78px!important;align-items:stretch!important;
+}
+body:has(#recordFilters.punchlist-filterbar) #dashboardCards.punchlist-dashboard>.dash-card{
+ box-sizing:border-box!important;height:78px!important;min-height:78px!important;max-height:78px!important;
+ padding:9px 13px!important;gap:8px!important;
+}
+body:has(#recordFilters.punchlist-filterbar) #dashboardCards.punchlist-dashboard .dash-card-info{
+ display:flex!important;flex:1 1 auto!important;flex-direction:column!important;
+ align-items:flex-start!important;justify-content:center!important;min-width:0!important;
+ overflow:hidden!important;transform:none!important;padding:0!important;margin:0!important;
+}
+body:has(#recordFilters.punchlist-filterbar) #dashboardCards.punchlist-dashboard .dash-label{
+ display:block!important;font-size:13px!important;line-height:1.15!important;
+ font-weight:700!important;white-space:nowrap!important;
+}
+body:has(#recordFilters.punchlist-filterbar) #dashboardCards.punchlist-dashboard .dash-value{
+ display:block!important;font-size:29px!important;line-height:1.1!important;
+ margin-top:7px!important;font-weight:800!important;white-space:nowrap!important;
+}
+</style>
