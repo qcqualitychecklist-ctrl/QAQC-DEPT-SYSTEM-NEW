@@ -13628,3 +13628,21 @@ body:has(#recordFilters.ncr-filterbar) main>.intro{
   border-left:7px solid #18a85b!important;
 }
 </style>
+
+<style id="ncr-explicit-toolbar-allowlist-20261217">
+/* NCR toolbar allowlist: preserve the original NCR actions only. */
+body:has(#recordFilters.ncr-filterbar) #monitoringPanel>.toolbar .actions #addTransferRowBtn,
+body:has(#recordFilters.ncr-filterbar) #monitoringPanel>.toolbar .actions #saveTransferRowsBtn,
+body:has(#recordFilters.ncr-filterbar) #monitoringPanel>.toolbar .actions #addBtn,
+body:has(#recordFilters.ncr-filterbar) #monitoringPanel>.toolbar .actions #additionalTransferBtn,
+body:has(#recordFilters.ncr-filterbar) #monitoringPanel>.toolbar .actions #addReworkBtn,
+body:has(#recordFilters.ncr-filterbar) #monitoringPanel>.toolbar .actions #addPunchlistBtn,
+body:has(#recordFilters.ncr-filterbar) #monitoringPanel>.toolbar .actions #complaintAddBtn,
+body:has(#recordFilters.ncr-filterbar) #monitoringPanel>.toolbar .actions #addPdiBtn{
+  display:none!important;
+}
+body:has(#recordFilters.ncr-filterbar) #monitoringPanel>.toolbar .actions #setupBtn,
+body:has(#recordFilters.ncr-filterbar) #monitoringPanel>.toolbar .actions #addNcrBtn{
+  display:inline-flex!important;
+}
+</style>
