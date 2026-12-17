@@ -13356,3 +13356,33 @@ body:has(#recordFilters.punchlist-filterbar) #dashboardCards.punchlist-dashboard
  margin-top:7px!important;font-weight:800!important;white-space:nowrap!important;
 }
 </style>
+
+
+<style id="punchlist-dashboard-content-position-match-rework-final-20261217">
+/* Mirror the final Rework dashboard title/number layout inside Punchlist cards. */
+body:has(#recordFilters.punchlist-filterbar) #dashboardCards.punchlist-dashboard .dash-card-info{
+  display:flex!important;
+  flex-direction:column!important;
+  align-items:flex-start!important;
+  justify-content:center!important;
+  min-width:0!important;
+  gap:0!important;
+  transform:translateY(5px)!important;
+  padding:0!important;
+  margin:0!important;
+}
+body:has(#recordFilters.punchlist-filterbar) #dashboardCards.punchlist-dashboard .dash-label{
+  display:block!important;
+  font-size:13px!important;
+  line-height:1.15!important;
+  margin:0!important;
+  padding:0!important;
+}
+body:has(#recordFilters.punchlist-filterbar) #dashboardCards.punchlist-dashboard .dash-value{
+  display:block!important;
+  font-size:29px!important;
+  line-height:1.1!important;
+  margin:7px 0 0!important;
+  padding:0!important;
+}
+</style>
