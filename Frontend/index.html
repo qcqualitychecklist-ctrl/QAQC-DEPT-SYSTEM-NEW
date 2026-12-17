@@ -3542,7 +3542,7 @@ body:has(#recordFilters.rework-filterbar) #dashboardCards.rework-dashboard .dash
 <section class="rework-step-section rework-item-section"><div class="rework-step-heading"><span class="rework-step-number">2</span><div><h4>ITEM INFORMATION</h4></div></div><div id="reworkItemFields"></div></section>
 <section class="rework-step-section rework-details-section"><div class="rework-step-heading"><span class="rework-step-number">3</span><div><h4>REWORK DETAILS</h4></div></div><div id="reworkDetailsList"></div></section>
 <section class="rework-step-section rework-attachments-step"><div class="rework-step-heading"><span class="rework-step-number">4</span><div><h4>PICTURE ATTACHMENTS (OPTIONAL)</h4></div></div><div class="rework-attachments-panel"><div class="rework-attachment-heading"><button type="button" onclick="el('reworkAttachmentInput').click()"><svg aria-hidden="true" viewBox="0 0 24 24" width="21" height="21" fill="currentColor"><path d="M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Zm1 12h14l-4.5-6-3.2 4-2.2-2.5L5 16Z"/></svg> Attach pictures</button></div><input id="reworkAttachmentInput" type="file" accept="image/jpeg,image/png,image/gif,image/webp" multiple style="display:none" onchange="renderReworkAttachmentList()"><ol id="reworkAttachmentList" class="rework-attachment-list"></ol></div></section><div class="actions rework-entry-actions"><button type="button" onclick="closeModal('reworkModal')">Cancel</button><button class="primary" type="submit" id="reworkSave"><svg aria-hidden="true" viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h12l4 2v14H3V3h2Zm2 0v6h10V3M7 21v-8h10v8"/></svg> Save Rework</button></div></form></div></div>
-<div class="modal" id="reworkViewModal" role="dialog" aria-modal="true" aria-labelledby="reworkViewTitle"><div class="dialog rework-view-dialog"><div class="dialoghead"><div><h3 id="reworkViewTitle">Rework Details</h3><div class="muted" id="reworkViewSubtitle">Case details</div></div></div><div id="reworkViewContent" class="rework-view-content"></div><div class="actions rework-entry-actions rework-view-actions"><button type="button" onclick="closeModal('reworkViewModal')">Cancel</button><button type="button" class="primary" onclick="printReworkDetails()"><svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 14h12v7H6z"/></svg><span>Print</span></button></div></div></div>
+<div class="modal" id="reworkViewModal" role="dialog" aria-modal="true" aria-labelledby="reworkViewTitle"><div class="dialog rework-view-dialog"><div class="dialoghead"><div><h3 id="reworkViewTitle">Rework Details</h3><div class="muted" id="reworkViewSubtitle">Case details</div></div></div><div id="reworkViewContent" class="rework-view-content"></div><div class="actions rework-entry-actions rework-view-actions"><button type="button" onclick="closeModal('reworkViewModal')">Close</button><button type="button" class="primary" onclick="printReworkDetails()"><svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 14h12v7H6z"/></svg><span>Print</span></button></div></div></div>
 <div class="modal" id="reworkFinishedModal" role="dialog" aria-modal="true" aria-labelledby="reworkFinishedTitle"><div class="dialog" style="width:min(420px,94vw);max-width:420px"><div class="dialoghead"><div><h3 id="reworkFinishedTitle">Close Rework Section</h3><div class="muted" id="reworkFinishedSubtitle">Enter the date finished.</div></div><button type="button" onclick="closeModal('reworkFinishedModal')">✕</button></div><form id="reworkFinishedForm" onsubmit="submitReworkFinishedDate(event)"><input type="hidden" id="reworkFinishedId"><input type="hidden" id="reworkFinishedSection"><div class="field"><label for="reworkFinishedDate">Date Finished</label><input id="reworkFinishedDate" type="date" required></div><div class="actions"><button class="primary" type="submit" id="reworkFinishedSave">Save Date</button><button type="button" onclick="closeModal('reworkFinishedModal')">Cancel</button></div></form></div></div>
 <div class="modal" id="allocationModal"><div class="dialog allocation-dialog"><div class="dialoghead"><div><h3 id="allocationTitle">FGTS / QC Allocation</h3><div class="muted" id="allocationSubtitle"></div></div><button onclick="closeModal('allocationModal')">✕</button></div>
 <div id="allocationFormNotice" class="transfer-form-notice" role="alert" aria-live="polite" hidden></div>
@@ -4951,8 +4951,8 @@ function openPunchlistDetails(rec){
  const overallClosed=all.length>0&&all.every(isClosed);
  const uniqueValues=(key)=>[...new Set(all.map(row=>String(row[key]??'').trim()).filter(Boolean))];
  const displayValues=(values)=>values.length?values.join(', '):'—';
- el('punchlistDetailsTitle').innerHTML='<span class="rework-view-title-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 4.5H6a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-13a2 2 0 0-2-2h-2"/><rect x="8" y="2.5" width="8" height="4" rx="1.5"/><path d="m8 13 2.2 2.2L16.5 9"/></svg></span><span>Punchlist Full Details - '+(jo||String(rec['S.O']||'—'))+'</span>';
- el('punchlistDetailsSubtitle').textContent=all.length+' punchlist description(s)';
+ el('punchlistDetailsTitle').innerHTML='<span class="rework-view-title-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 4.5H6a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-13a2 2 0 0-2-2h-2"/><rect x="8" y="2.5" width="8" height="4" rx="1.5"/><path d="m8 13 2.2 2.2L16.5 9"/></svg></span><span>Punchlist Full Details - J.O. '+(jo||String(rec['S.O']||'—'))+'</span>';
+ el('punchlistDetailsSubtitle').textContent='';
  const host=el('punchlistDetailsBody');host.innerHTML='';host.style.display='block';host.classList.add('punchlist-details-view');
  const makeField=(label,value)=>{const card=document.createElement('div');card.className='punchlist-view-meta';const l=document.createElement('span');l.className='punchlist-view-label';l.textContent=label;const v=document.createElement('span');v.className='punchlist-view-value';v.textContent=value==null||String(value).trim()===''?'—':String(value);card.append(l,v);return card};
  const makeGrid=()=>{const grid=document.createElement('div');grid.className='transfer-details-body';grid.style.padding='8px 0';grid.style.gridTemplateColumns='repeat(6,minmax(0,1fr))';return grid};
@@ -5307,7 +5307,7 @@ function printReworkDetails(){
 }
 function openReworkDetails(rec){
  const id=rec['Rework ID']||'';
- el('reworkViewTitle').innerHTML='<span class="rework-view-title-icon"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h8"/></svg></span><span>Rework Full Details - '+String(rec['J.O']||'—')+'</span>';
+ el('reworkViewTitle').innerHTML='<span class="rework-view-title-icon"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h8"/></svg></span><span>Rework Full Details - J.O. '+String(rec['J.O']||'—')+'</span>';
  el('reworkViewSubtitle').textContent='';
  const host=el('reworkViewContent');host.innerHTML='';host.append(buildReworkDetailSummary(rec));openModal('reworkViewModal');
 }
@@ -12178,6 +12178,46 @@ body:has(#recordFilters.punchlist-filterbar) #monitoringPanel .toolbar .actions 
 #reworkViewModal .rework-view-dialog{width:min(1080px,92vw)!important;max-width:1080px!important}
 @media(max-width:760px){#reworkViewModal .rework-view-dialog{width:96vw!important;max-width:96vw!important}}
 </style>
+
+<style id="punchlist-rework-full-details-final-polish-20261217">
+/* Punchlist Full Details header matches Rework's title scale and green circular clipboard icon. */
+#punchlistDetailsModal .dialoghead h3{font-size:22px!important;line-height:1.2!important;font-weight:800!important}
+#punchlistDetailsModal #punchlistDetailsSubtitle{display:none!important}
+#punchlistDetailsModal .rework-view-title-icon{
+ display:inline-flex!important;align-items:center!important;justify-content:center!important;
+ width:32px!important;height:32px!important;flex:0 0 32px!important;
+ border-radius:50%!important;background:#16a34a!important;color:#fff!important;
+}
+#punchlistDetailsModal .rework-view-title-icon svg{width:19px!important;height:19px!important;stroke:#fff!important;stroke-width:2!important}
+#punchlistDetailsModal .rework-view-actions{gap:9px!important;padding:9px 16px!important}
+#punchlistDetailsModal .rework-view-actions button{
+ min-width:94px!important;min-height:36px!important;height:36px!important;
+ padding:5px 12px!important;border-radius:7px!important;
+ font-size:13px!important;font-weight:700!important;line-height:1.15!important;
+}
+#punchlistDetailsModal .rework-view-actions button.primary{min-width:118px!important}
+#punchlistDetailsModal .rework-view-actions button.primary svg{width:17px!important;height:17px!important}
+/* Same Add-button blue shape and restrained type as Rework. */
+body:has(#recordFilters.punchlist-filterbar) #monitoringPanel>.toolbar .actions #addPunchlistBtn{
+ min-height:36px!important;height:36px!important;padding:7px 14px!important;
+ border:1px solid #0755c7!important;border-radius:7px!important;
+ background:#0755c7!important;color:#fff!important;
+ font-family:inherit!important;font-size:12px!important;font-weight:600!important;
+ line-height:1!important;letter-spacing:normal!important;box-shadow:none!important;
+}
+body:has(#recordFilters.punchlist-filterbar) #monitoringPanel>.toolbar .actions #addPunchlistBtn:hover{
+ background:#0646a8!important;border-color:#0646a8!important;
+}
+/* Align Punchlist card contents vertically with Rework when switching tabs. */
+body:has(#recordFilters.punchlist-filterbar) #dashboardCards.punchlist-dashboard>.dash-card{
+ padding-top:10px!important;
+}
+@media(max-width:560px){
+ #punchlistDetailsModal .rework-view-actions{gap:8px!important;padding:10px!important}
+ #punchlistDetailsModal .rework-view-actions button{min-width:88px!important;min-height:36px!important;height:36px!important;font-size:12px!important}
+}
+</style>
+
 </body></html>
 
 <style id="punchlist-final-jo-dashboard-and-filter-match-20261212">
