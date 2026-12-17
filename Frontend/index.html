@@ -13605,3 +13605,26 @@ body:has(#recordFilters.ncr-filterbar) #monitoringPanel .tablewrap table.ncr-tab
  body:has(#recordFilters.ncr-filterbar) #monitoringPanel #recordFilters.ncr-filterbar>button{justify-self:start!important}
 }
 </style>
+
+<style id="ncr-toolbar-preserve-original-buttons-20261217">
+/* Keep only NCR's original toolbar actions visible.
+   The shared toolbar contains buttons for other modules; never force them visible. */
+body:has(#recordFilters.ncr-filterbar) #monitoringPanel>.toolbar .actions button[style*="display: none"]{
+  display:none!important;
+}
+body:has(#recordFilters.ncr-filterbar) #monitoringPanel>.toolbar .actions button:not([style*="display: none"]){
+  display:inline-flex!important;
+}
+body:has(#recordFilters.ncr-filterbar) #monitoringPanel>.toolbar .actions{
+  display:flex!important;align-items:center!important;justify-content:flex-end!important;
+  flex-wrap:nowrap!important;gap:6px!important;margin:0 0 0 auto!important;
+}
+/* Preserve the original topbar-to-page-header spacing and white/green Punchlist header treatment. */
+body:has(#recordFilters.ncr-filterbar) main{padding-top:6px!important}
+body:has(#recordFilters.ncr-filterbar) main>.intro{
+  margin-top:0!important;margin-bottom:12px!important;
+  padding-top:2px!important;padding-bottom:2px!important;
+  background:#fff!important;color:#142b4a!important;
+  border-left:7px solid #18a85b!important;
+}
+</style>
