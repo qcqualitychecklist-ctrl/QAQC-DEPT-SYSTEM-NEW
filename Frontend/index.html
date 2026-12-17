@@ -4522,24 +4522,6 @@ function openPdiDecisionModal(rec){
   if(decision==='Rescheduled'){updated['Date of PDI']=date.value;updated.Time=time.value;}
   const logo=document.querySelector('.system-topbar-logo');
   const requestHtml='<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Pre-Delivery Inspection Request</title>'+pdiRequestPrintStyles()+'</head><body>'+buildPdiRequestMarkup(updated,logo?logo.src:'',decision)+'\n\n
-<style id="punchlist-rework-fullview-requested-final-overrides">
-#punchlistDetailsModal .transfer-details-dialog{width:min(1080px,92vw)!important;max-width:1080px!important}
-#punchlistDetailsModal .dialoghead{padding:14px 18px!important}
-#punchlistDetailsModal .dialoghead h3{display:flex!important;align-items:center!important;gap:9px!important;font-size:17px!important;line-height:1.2!important;font-weight:800!important}
-#punchlistDetailsModal .rework-view-title-icon{display:inline-flex!important;align-items:center!important;justify-content:center!important;width:27px!important;height:27px!important;flex:0 0 27px!important}
-#punchlistDetailsModal .rework-view-title-icon svg{width:23px!important;height:23px!important;fill:none!important;stroke:currentColor!important;stroke-width:1.8!important;stroke-linecap:round!important;stroke-linejoin:round!important}
-#punchlistDetailsModal .punchlist-snag-preview{width:100%!important;max-width:100%!important}
-#punchlistDetailsModal .rework-view-actions{display:flex!important;align-items:center!important;justify-content:flex-end!important;gap:12px!important;padding:12px 18px!important}
-#punchlistDetailsModal .rework-view-actions button{display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:8px!important;min-width:125px!important;min-height:48px!important;padding:7px 17px!important;border-radius:8px!important;font-size:15px!important;font-weight:850!important}
-#punchlistDetailsModal .rework-view-actions button:not(.primary){order:1!important;background:#fff!important;color:#0752e8!important;border:1.5px solid #1264ff!important}
-#punchlistDetailsModal .rework-view-actions button.primary{order:2!important;min-width:130px!important;background:#08a83e!important;border:1.5px solid #08a83e!important;color:#fff!important}
-#punchlistDetailsModal .rework-view-actions button.primary svg{width:21px!important;height:21px!important}
-@media(max-width:560px){#punchlistDetailsModal .transfer-details-dialog{width:96vw!important;max-width:96vw!important}#punchlistDetailsModal .rework-view-actions{gap:8px!important;padding:10px!important}#punchlistDetailsModal .rework-view-actions button{min-width:105px!important;min-height:40px!important;padding:6px 13px!important;font-size:13px!important}}
-body:has(#recordFilters.punchlist-filterbar) #monitoringPanel .toolbar .actions #addPunchlistBtn{display:inline-flex!important;align-items:center!important;justify-content:center!important;min-height:36px!important;padding:8px 16px!important;border-radius:8px!important;background:#2459a9!important;color:#fff!important;border:1px solid #2459a9!important;font-family:inherit!important;font-size:12px!important;font-weight:800!important;letter-spacing:normal!important}
-body:has(#recordFilters.punchlist-filterbar) #monitoringPanel .toolbar .actions #addPunchlistBtn:hover{background:#1d4f96!important;border-color:#1d4f96!important}
-#reworkViewModal .rework-view-dialog{width:min(1080px,92vw)!important;max-width:1080px!important}
-@media(max-width:760px){#reworkViewModal .rework-view-dialog{width:96vw!important;max-width:96vw!important}}
-</style>
 </body></html>';
   const payload={status:decision,qcInCharge:qc.value.trim(),reason:reason.value.trim(),newDate:date.value,newTime:time.value};
   save.disabled=true;save.textContent='Saving…';
@@ -12178,6 +12160,24 @@ body.rework-monitoring-active #monitoringPanel{
 #punchlistModal #punchlistSave{min-width:138px!important}
 @media(max-width:850px){#punchlistModal .punchlist-description-row{grid-template-columns:repeat(3,minmax(0,1fr)) 70px!important}#punchlistModal .punchlist-item-grid{grid-template-columns:repeat(2,minmax(0,1fr)) 76px!important}}
 @media(max-width:540px){#punchlistModal .punchlist-description-row{grid-template-columns:repeat(2,minmax(0,1fr)) 70px!important}#punchlistModal .punchlist-item-grid{grid-template-columns:repeat(2,minmax(0,1fr)) 70px!important}}
+</style>
+<style id="punchlist-rework-fullview-requested-final-overrides">
+#punchlistDetailsModal .transfer-details-dialog{width:min(1080px,92vw)!important;max-width:1080px!important}
+#punchlistDetailsModal .dialoghead{padding:14px 18px!important}
+#punchlistDetailsModal .dialoghead h3{display:flex!important;align-items:center!important;gap:9px!important;font-size:17px!important;line-height:1.2!important;font-weight:800!important}
+#punchlistDetailsModal .rework-view-title-icon{display:inline-flex!important;align-items:center!important;justify-content:center!important;width:27px!important;height:27px!important;flex:0 0 27px!important}
+#punchlistDetailsModal .rework-view-title-icon svg{width:23px!important;height:23px!important;fill:none!important;stroke:currentColor!important;stroke-width:1.8!important;stroke-linecap:round!important;stroke-linejoin:round!important}
+#punchlistDetailsModal .punchlist-snag-preview{width:100%!important;max-width:100%!important}
+#punchlistDetailsModal .rework-view-actions{display:flex!important;align-items:center!important;justify-content:flex-end!important;gap:12px!important;padding:12px 18px!important}
+#punchlistDetailsModal .rework-view-actions button{display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:8px!important;min-width:125px!important;min-height:48px!important;padding:7px 17px!important;border-radius:8px!important;font-size:15px!important;font-weight:850!important}
+#punchlistDetailsModal .rework-view-actions button:not(.primary){order:1!important;background:#fff!important;color:#0752e8!important;border:1.5px solid #1264ff!important}
+#punchlistDetailsModal .rework-view-actions button.primary{order:2!important;min-width:130px!important;background:#08a83e!important;border:1.5px solid #08a83e!important;color:#fff!important}
+#punchlistDetailsModal .rework-view-actions button.primary svg{width:21px!important;height:21px!important}
+@media(max-width:560px){#punchlistDetailsModal .transfer-details-dialog{width:96vw!important;max-width:96vw!important}#punchlistDetailsModal .rework-view-actions{gap:8px!important;padding:10px!important}#punchlistDetailsModal .rework-view-actions button{min-width:105px!important;min-height:40px!important;padding:6px 13px!important;font-size:13px!important}}
+body:has(#recordFilters.punchlist-filterbar) #monitoringPanel .toolbar .actions #addPunchlistBtn{display:inline-flex!important;align-items:center!important;justify-content:center!important;min-height:36px!important;padding:8px 16px!important;border-radius:8px!important;background:#2459a9!important;color:#fff!important;border:1px solid #2459a9!important;font-family:inherit!important;font-size:12px!important;font-weight:800!important;letter-spacing:normal!important}
+body:has(#recordFilters.punchlist-filterbar) #monitoringPanel .toolbar .actions #addPunchlistBtn:hover{background:#1d4f96!important;border-color:#1d4f96!important}
+#reworkViewModal .rework-view-dialog{width:min(1080px,92vw)!important;max-width:1080px!important}
+@media(max-width:760px){#reworkViewModal .rework-view-dialog{width:96vw!important;max-width:96vw!important}}
 </style>
 </body></html>
 
