@@ -13723,3 +13723,136 @@ body.ncr-monitoring-active main>.intro #pageHeading{
   top:0px!important;
 }
 </style>
+
+
+<style id="ncr-add-form-rework-theme-match-20261217">
+/* Add/Edit NCR only: bring the form into the current Add Rework visual theme.
+   Keep all NCR fields, IDs, validation, PIC row behavior, and submit handlers unchanged. */
+#ncrModal .ncr-dialog{
+  width:min(980px,96vw)!important;max-width:980px!important;max-height:94vh!important;
+  overflow:auto!important;padding:0!important;box-sizing:border-box!important;
+  border:1px solid #d9e4f2!important;border-radius:14px!important;background:#fff!important;
+  box-shadow:0 24px 80px #0f274733!important;
+}
+#ncrModal .dialoghead{
+  position:sticky!important;top:0!important;z-index:8!important;display:flex!important;
+  align-items:center!important;justify-content:space-between!important;gap:14px!important;
+  margin:0!important;padding:17px 24px!important;
+  background:linear-gradient(110deg,#102d68,#173d86)!important;color:#fff!important;border:0!important;
+}
+#ncrModal .dialoghead h3{
+  margin:0 0 3px!important;color:#fff!important;font-size:21px!important;
+  font-weight:850!important;letter-spacing:.1px!important;
+}
+#ncrModal .dialoghead .muted{color:#e4edff!important;font-size:12px!important;line-height:1.4!important}
+#ncrModal .dialoghead>button{
+  display:inline-flex!important;align-items:center!important;justify-content:center!important;
+  width:32px!important;min-width:32px!important;height:32px!important;min-height:32px!important;
+  padding:0!important;border:1px solid #ffffff44!important;border-radius:8px!important;
+  background:#ffffff18!important;color:#fff!important;font-size:18px!important;
+}
+#ncrModal #ncrForm{
+  display:flex!important;flex-direction:column!important;gap:13px!important;
+  padding:14px 18px 0!important;background:#fff!important;
+}
+#ncrModal .ncr-form-section{
+  margin:0!important;padding:0!important;border:0!important;border-radius:0!important;
+  background:#fff!important;box-shadow:none!important;
+}
+#ncrModal .ncr-section-heading{
+  display:flex!important;align-items:center!important;gap:9px!important;
+  min-height:39px!important;margin:0 0 10px!important;padding:5px 10px!important;
+  border:0!important;border-radius:8px!important;background:#e5edff!important;
+  color:#122d72!important;font-size:13px!important;font-weight:850!important;
+  letter-spacing:.15px!important;line-height:1.2!important;
+}
+#ncrModal #ncrForm>.ncr-form-section:nth-of-type(1)>.ncr-section-heading:before,
+#ncrModal #ncrForm>.ncr-form-section:nth-of-type(2) .allocation-form-head .ncr-section-heading:before{
+  display:inline-flex!important;align-items:center!important;justify-content:center!important;
+  flex:0 0 29px!important;width:29px!important;height:29px!important;
+  border-radius:50%!important;background:#17b66b!important;color:#fff!important;
+  font-size:15px!important;font-weight:850!important;line-height:1!important;
+}
+#ncrModal #ncrForm>.ncr-form-section:nth-of-type(1)>.ncr-section-heading:before{content:"1"}
+#ncrModal #ncrForm>.ncr-form-section:nth-of-type(2) .allocation-form-head .ncr-section-heading:before{content:"2"}
+#ncrModal .fields{
+  display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;
+  gap:10px!important;padding:0 2px!important;margin:0!important;
+}
+#ncrModal .fields>.field{min-width:0!important;margin:0!important}
+#ncrModal .fields>.field.full{grid-column:1/-1!important}
+#ncrModal .field label{
+  display:block!important;margin:0 0 4px!important;color:#152b58!important;
+  font-size:10px!important;font-weight:800!important;
+}
+#ncrModal input:not([type="hidden"]),#ncrModal select,#ncrModal textarea{
+  box-sizing:border-box!important;width:100%!important;min-width:0!important;min-height:34px!important;
+  padding:7px 9px!important;border:1px solid #cbd6e8!important;border-radius:7px!important;
+  background:#fff!important;color:#14264c!important;font-size:11px!important;
+}
+#ncrModal textarea{min-height:74px!important;resize:vertical!important}
+#ncrModal input:focus,#ncrModal select:focus,#ncrModal textarea:focus{
+  outline:none!important;border-color:#477ce0!important;box-shadow:0 0 0 2px #dce8ff!important;
+}
+#ncrModal #ncrReference[readonly]{background:#f0f3f8!important;color:#52617b!important}
+#ncrModal .allocation-form-head{
+  display:flex!important;align-items:center!important;justify-content:space-between!important;
+  gap:10px!important;flex-wrap:wrap!important;margin:0 0 9px!important;
+}
+#ncrModal .allocation-form-head>div{min-width:0!important;flex:1 1 auto!important}
+#ncrModal .allocation-form-head .ncr-section-heading{margin:0!important}
+#ncrModal .allocation-form-head .muted{
+  margin:2px 0 0 38px!important;color:#52627c!important;font-size:10px!important;line-height:1.35!important;
+}
+#ncrModal .allocation-form-head>button{
+  display:inline-flex!important;align-items:center!important;justify-content:center!important;
+  min-height:32px!important;padding:6px 11px!important;border:1px solid #c8dcf7!important;
+  border-radius:7px!important;background:#edf5ff!important;color:#2459a9!important;
+  font-size:10px!important;font-weight:800!important;white-space:nowrap!important;
+}
+#ncrModal .ncr-pic-rows{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}
+#ncrModal .ncr-pic-row{
+  display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;align-items:end!important;
+  gap:8px!important;min-width:0!important;margin:0!important;padding:8px!important;
+  border:1px solid #dce7f7!important;border-radius:8px!important;background:#f4f8ff!important;
+}
+#ncrModal .ncr-pic-row .field{min-width:0!important;margin:0!important}
+#ncrModal .ncr-pic-row .field label{font-size:9px!important;margin-bottom:3px!important}
+#ncrModal .ncr-pic-row .field input{min-height:30px!important;padding:5px 8px!important;background:#fff!important}
+#ncrModal .ncr-pic-row>button{
+  display:inline-flex!important;align-items:center!important;justify-content:center!important;
+  min-height:30px!important;padding:5px 9px!important;border:1px solid #f0c8c8!important;
+  border-radius:7px!important;background:#fff5f5!important;color:#b42318!important;
+  font-size:10px!important;font-weight:750!important;white-space:nowrap!important;
+}
+#ncrModal .actions{
+  position:sticky!important;bottom:0!important;z-index:7!important;
+  display:flex!important;justify-content:flex-end!important;align-items:center!important;gap:9px!important;
+  margin:0 -18px!important;padding:11px 18px!important;
+  background:#ffffffed!important;border-top:1px solid #e0e8f5!important;backdrop-filter:blur(8px)!important;
+}
+#ncrModal .actions button{
+  display:inline-flex!important;align-items:center!important;justify-content:center!important;
+  min-height:36px!important;padding:7px 14px!important;border:1px solid #cbd6e8!important;
+  border-radius:8px!important;background:#fff!important;color:#24405f!important;
+  font-size:11px!important;font-weight:750!important;white-space:nowrap!important;
+}
+#ncrModal #ncrSave{
+  min-width:112px!important;background:#18ad67!important;border-color:#18ad67!important;
+  color:#fff!important;font-weight:850!important;
+}
+#ncrModal .actions button:disabled{opacity:.65!important;cursor:wait!important}
+@media(max-width:760px){
+  #ncrModal .dialoghead{padding:14px 16px!important}
+  #ncrModal #ncrForm{padding:11px 10px 0!important}
+  #ncrModal .fields{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+  #ncrModal .ncr-pic-rows{grid-template-columns:1fr!important}
+  #ncrModal .actions{margin:0 -10px!important;padding:9px 10px!important}
+}
+@media(max-width:520px){
+  #ncrModal .ncr-dialog{width:96vw!important}
+  #ncrModal .fields{grid-template-columns:1fr!important}
+  #ncrModal .fields>.field.full{grid-column:1!important}
+  #ncrModal .allocation-form-head{align-items:flex-start!important}
+}
+</style>
