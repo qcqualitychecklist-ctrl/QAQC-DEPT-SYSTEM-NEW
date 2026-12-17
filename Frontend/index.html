@@ -13646,3 +13646,48 @@ body:has(#recordFilters.ncr-filterbar) #monitoringPanel>.toolbar .actions #addNc
   display:inline-flex!important;
 }
 </style>
+
+<style id="ncr-header-top-spacing-match-punchlist-20261217">
+/* Match Punchlist's exact top offset and header box dimensions on NCR. */
+body:has(#recordFilters.ncr-filterbar) main{
+  box-sizing:border-box!important;
+  padding:5px 14px 14px!important;
+  margin-top:0!important;
+}
+body:has(#recordFilters.ncr-filterbar) main>.intro{
+  position:relative!important;
+  inset:auto!important;
+  top:auto!important;
+  z-index:1!important;
+  display:flex!important;
+  align-items:center!important;
+  justify-content:flex-start!important;
+  float:none!important;
+  box-sizing:border-box!important;
+  width:100%!important;
+  height:58px!important;
+  min-height:58px!important;
+  max-height:58px!important;
+  margin:10px 0 15px!important;
+  padding:2px 4px 2px 16px!important;
+  transform:none!important;
+  transition:none!important;
+  animation:none!important;
+  background:#fff!important;
+  background-image:none!important;
+  color:#142b4a!important;
+  border:0!important;
+  border-left:7px solid #18a85b!important;
+  border-radius:0!important;
+  clip-path:none!important;
+  box-shadow:none!important;
+  overflow:visible!important;
+}
+@media(max-width:700px){
+  body:has(#recordFilters.ncr-filterbar) main{padding:5px 8px 14px!important}
+  body:has(#recordFilters.ncr-filterbar) main>.intro{
+    height:58px!important;min-height:58px!important;max-height:58px!important;
+    margin:10px 0 10px!important;
+  }
+}
+</style>
