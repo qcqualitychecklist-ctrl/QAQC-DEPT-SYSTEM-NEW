@@ -4868,7 +4868,7 @@ function renderNcrTable(){
  const from=el('ncrMonthFrom')?.value||'',to=el('ncrMonthTo')?.value||'',status=el('ncrStatusFilter')?.value||'',section=el('ncrSectionFilter')?.value||'',pic=el('ncrPicFilter')?.value||'',q=String(el('search')?.value||'').trim().toLowerCase();
  const shown=records.filter(r=>{const d=String(r.Date||'').slice(0,7);if(from&&(!d||d<from))return false;if(to&&(!d||d>to))return false;if(status&&statusOf(r).toLowerCase()!==status.toLowerCase())return false;if(section&&String(r.Section||'').trim()!==section)return false;if(pic&&String(r['Person In Charge']||'').trim()!==pic)return false;if(q&&!JSON.stringify(r).toLowerCase().includes(q))return false;return true});
  const closed=shown.filter(r=>statusOf(r).toLowerCase()==='closed').length,open=shown.length-closed;el('dashboardCards').innerHTML='';
- [['Total NCR',shown.length,'ncr-total'],['Open NCR',open,'ncr-open'],['Closed NCR',closed,'ncr-closed']].forEach(v=>{const card=document.createElement('div');card.className='dash-card '+v[2];const l=document.createElement('div');l.className='dash-label';l.textContent=v[0];const n=document.createElement('div');n.className='dash-value';n.textContent=v[1];card.append(l,n);el('dashboardCards').append(card)});
+ [['Total NCR',shown.length,'ncr-total','M4 4h16v16H4z','M8 9h8M8 13h8M8 17h5'],['Open NCR',open,'ncr-open','M12 3a9 9 0 1 0 9 9','M12 7v5l3 2'],['Closed NCR',closed,'ncr-closed','M12 3a9 9 0 1 0 9 9','m8 12 2.5 2.5L16 9']].forEach(v=>{const card=document.createElement('div');card.className='dash-card '+v[2];const info=document.createElement('div');info.className='dash-card-info';const l=document.createElement('div');l.className='dash-label';l.textContent=v[0];const n=document.createElement('div');n.className='dash-value';n.textContent=v[1];info.append(l,n);const icon=document.createElement('span');icon.className='dash-icon';icon.setAttribute('aria-hidden','true');icon.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="'+v[3]+'"/><path d="'+v[4]+'"/></svg>';card.append(info,icon);el('dashboardCards').append(card)});
  const heads=['Reference','Date','Prepared by','Section','Person In Charge','Description of Issue','Corrective Action','Status','Date Closed','Action'];const pages=Math.max(1,Math.ceil(shown.length/PAGE_SIZE));if(tablePage>pages)tablePage=pages;const start=(tablePage-1)*PAGE_SIZE,rows=shown.slice(start,start+PAGE_SIZE);
  el('thead').innerHTML='';el('tbody').innerHTML='';const hr=document.createElement('tr');heads.forEach(h=>{const th=document.createElement('th');th.textContent=h;hr.append(th)});el('thead').append(hr);applyMonitoringStatusColumnWidth();
  el('count').textContent=shown.length?(start+1)+'–'+Math.min(start+PAGE_SIZE,shown.length)+' of '+shown.length+' NCR records':'0 NCR records';renderPagination(shown.length);
@@ -13393,4 +13393,37 @@ body:has(#recordFilters.punchlist-filterbar) #dashboardCards.punchlist-dashboard
 body:has(#recordFilters.punchlist-filterbar) #dashboardCards.punchlist-dashboard .dash-card-info{
   transform:translateY(0)!important;
 }
+</style>
+
+<style id="ncr-punchlist-layout-standard-20261217">
+/* NCR labels, columns, controls, forms and workflows remain NCR-specific.
+   Match only the dashboard card geometry and icon layout used by Punchlist. */
+body:has(#recordFilters.ncr-filterbar) #dashboardCards.ncr-dashboard{
+ display:grid!important;grid-auto-rows:78px!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;
+ gap:10px!important;align-items:stretch!important;margin:0 0 22px!important;width:100%!important;max-width:100%!important;box-sizing:border-box!important;
+}
+body:has(#recordFilters.ncr-filterbar) #dashboardCards.ncr-dashboard>.dash-card{
+ display:flex!important;box-sizing:border-box!important;height:78px!important;min-height:78px!important;max-height:78px!important;
+ padding:9px 13px!important;gap:8px!important;align-items:center!important;justify-content:space-between!important;overflow:hidden!important;
+}
+body:has(#recordFilters.ncr-filterbar) #dashboardCards.ncr-dashboard .dash-card-info{
+ display:flex!important;flex:1 1 auto!important;flex-direction:column!important;align-items:flex-start!important;justify-content:center!important;
+ min-width:0!important;gap:0!important;margin:0!important;padding:0!important;transform:none!important;
+}
+body:has(#recordFilters.ncr-filterbar) #dashboardCards.ncr-dashboard .dash-label{
+ display:block!important;min-width:0!important;overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important;
+ font-size:13px!important;line-height:1.15!important;font-weight:700!important;
+}
+body:has(#recordFilters.ncr-filterbar) #dashboardCards.ncr-dashboard .dash-value{
+ display:block!important;min-width:0!important;overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important;
+ font-size:29px!important;line-height:1.1!important;margin:7px 0 0!important;font-weight:800!important;
+}
+body:has(#recordFilters.ncr-filterbar) #dashboardCards.ncr-dashboard .dash-icon{
+ display:flex!important;flex:0 0 36px!important;width:36px!important;height:36px!important;align-items:center!important;justify-content:center!important;border-radius:10px!important;
+}
+body:has(#recordFilters.ncr-filterbar) #dashboardCards.ncr-dashboard .dash-icon svg{width:21px!important;height:21px!important}
+#dashboardCards.ncr-dashboard>.ncr-total .dash-icon,#dashboardCards.ncr-dashboard>.ncr-total .dash-icon svg,#dashboardCards.ncr-dashboard>.ncr-total .dash-icon svg *{color:#2563eb!important;stroke:#2563eb!important}
+#dashboardCards.ncr-dashboard>.ncr-open .dash-icon,#dashboardCards.ncr-dashboard>.ncr-open .dash-icon svg,#dashboardCards.ncr-dashboard>.ncr-open .dash-icon svg *{color:#d97706!important;stroke:#d97706!important}
+#dashboardCards.ncr-dashboard>.ncr-closed .dash-icon,#dashboardCards.ncr-dashboard>.ncr-closed .dash-icon svg,#dashboardCards.ncr-dashboard>.ncr-closed .dash-icon svg *{color:#16a34a!important;stroke:#16a34a!important}
+@media(max-width:600px){body:has(#recordFilters.ncr-filterbar) #dashboardCards.ncr-dashboard{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
 </style>
