@@ -3714,8 +3714,8 @@ function configureFgtsSilentRefresh(page){
  if(fgtsSilentRefreshTimer){clearInterval(fgtsSilentRefreshTimer);fgtsSilentRefreshTimer=null;}
  fgtsSilentRefreshBusy=false;
  if(page==='FGTS Monitoring'){
-  // Restore the verified quantity only after the fresh FGTS source check completes.
-  fgtsQtyVerified=false;
+  // Keep the already verified dashboard quantity visible when returning to this tab.
+  // The existing FGTS refresh and quantity calculation remain unchanged.
   renderDashboard(records);
   // Refresh from the source on entry and then keep FGTS current without touching J.O.
   refreshFgtsRecordsSilently();
