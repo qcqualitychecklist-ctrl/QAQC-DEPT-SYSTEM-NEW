@@ -14348,3 +14348,58 @@ body.ncr-monitoring-active #monitoringPanel>.tablewrap{border-radius:0!important
 #reworkModal .rework-entry-dialog,#reworkModal #reworkForm{overflow-x:clip!important;min-width:0!important;max-width:100%!important}
 #reworkModal #reworkForm .fields,#reworkModal #reworkForm .field,#reworkModal #reworkForm input,#reworkModal #reworkForm select,#reworkModal #reworkForm textarea,#reworkModal #reworkForm .rework-form-item{min-width:0!important;max-width:100%!important;box-sizing:border-box!important}
 </style>
+
+<style id="qaqc-20261219-user-final-request-punchlist-footers-and-global-pagination">
+/* Punchlist toolbar: match Add Rework's compact but readable control proportions. */
+body:has(#recordFilters.punchlist-filterbar) #monitoringPanel>.toolbar .actions #addPunchlistBtn,
+body:has(#recordFilters.punchlist-filterbar) #monitoringPanel>.toolbar .actions #addPunchlistBtn.primary{
+ display:inline-flex!important;align-items:center!important;justify-content:center!important;
+ box-sizing:border-box!important;flex:0 0 auto!important;width:auto!important;min-width:0!important;
+ height:28px!important;min-height:28px!important;max-height:28px!important;
+ padding:5px 10px!important;border:1px solid #0755c7!important;border-radius:5px!important;
+ background:#0755c7!important;color:#fff!important;font-family:inherit!important;
+ font-size:10px!important;font-weight:700!important;line-height:1.1!important;
+ letter-spacing:normal!important;white-space:nowrap!important;box-shadow:none!important;
+}
+body:has(#recordFilters.punchlist-filterbar) #monitoringPanel>.toolbar .actions #addPunchlistBtn:hover{background:#0646a8!important;border-color:#0646a8!important}
+/* Punchlist Prepare Database: requested bold, while preserving its existing dimensions. */
+body:has(#recordFilters.punchlist-filterbar) #monitoringPanel>.toolbar #setupBtn{font-weight:700!important}
+
+/* Punchlist footer: full-bleed white strip to the dialog's right edge; keep it docked. */
+#punchlistModal .punchlist-entry-dialog{display:flex!important;flex-direction:column!important;min-width:0!important;overflow:hidden!important}
+#punchlistModal #punchlistForm.punchlist-entry-form{display:flex!important;flex:1 1 auto!important;flex-direction:column!important;min-width:0!important;min-height:0!important;max-width:100%!important;overflow-x:hidden!important;overflow-y:auto!important}
+#punchlistModal .punchlist-entry-actions{
+ position:sticky!important;bottom:0!important;z-index:30!important;flex:0 0 auto!important;
+ align-self:stretch!important;box-sizing:border-box!important;width:calc(100% + 36px)!important;max-width:none!important;
+ margin:auto -18px -16px!important;padding:12px 0 16px 18px!important;
+ display:flex!important;justify-content:flex-end!important;align-items:center!important;gap:9px!important;
+ background:#fff!important;background-image:none!important;border-top:1px solid #dce5f0!important;
+ border-radius:0!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+}
+#punchlistModal .punchlist-entry-actions button{flex:0 0 auto!important}
+@media(max-width:760px){#punchlistModal .punchlist-entry-actions{width:calc(100% + 24px)!important;margin:auto -12px -12px!important;padding:10px 0 12px 12px!important}}
+
+/* Rework footer: white background and action buttons reach the dialog's right edge. */
+#reworkModal .rework-entry-dialog{display:flex!important;flex-direction:column!important;min-width:0!important;overflow:hidden!important}
+#reworkModal #reworkForm.rework-entry-form{display:flex!important;flex:1 1 auto!important;flex-direction:column!important;min-width:0!important;min-height:0!important;max-width:100%!important;overflow-x:hidden!important;overflow-y:auto!important}
+#reworkModal .rework-entry-actions{
+ position:sticky!important;bottom:0!important;z-index:30!important;flex:0 0 auto!important;
+ align-self:stretch!important;box-sizing:border-box!important;width:calc(100% + 48px)!important;max-width:none!important;
+ margin:auto -24px -24px!important;padding:12px 0 16px 24px!important;
+ display:flex!important;justify-content:flex-end!important;align-items:center!important;gap:9px!important;
+ background:#fff!important;background-image:none!important;border-top:1px solid #dce5f0!important;
+ border-radius:0!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+}
+#reworkModal .rework-entry-actions button{flex:0 0 auto!important}
+@media(max-width:760px){#reworkModal .rework-entry-actions{width:calc(100% + 24px)!important;margin:auto -12px -12px!important;padding:10px 0 12px 12px!important}}
+
+/* Every monitoring module uses Transfer's exact Previous (78px) and Next (83px) widths. */
+#monitoringPanel>.toolbar #pagination button:first-child{
+ box-sizing:border-box!important;width:78px!important;min-width:78px!important;max-width:78px!important;
+ white-space:nowrap!important;flex:0 0 78px!important;
+}
+#monitoringPanel>.toolbar #pagination button:last-child{
+ box-sizing:border-box!important;width:83px!important;min-width:83px!important;max-width:83px!important;
+ white-space:nowrap!important;flex:0 0 83px!important;
+}
+</style>
