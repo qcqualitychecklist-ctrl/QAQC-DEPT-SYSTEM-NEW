@@ -1440,9 +1440,9 @@ function getNcrRecords_(searchText){
    const rawDate=data[i][dateCol];let dateKey='';
    if(rawDate instanceof Date&&!isNaN(rawDate.getTime()))dateKey=Utilities.formatDate(rawDate,Session.getScriptTimeZone(),'yyyyMMdd');
    else{
-    const value=String(rawDate||'').trim();let m=value.match(/^(\\d{4})-(\\d{2})-(\\d{2})/);
+    const value=String(rawDate||'').trim();let m=value.match(/^(\d{4})-(\d{2})-(\d{2})/);
     if(m)dateKey=m[1]+m[2]+m[3];
-    else{m=value.match(/^(\\d{1,2})\\/(\\d{1,2})\\/(\\d{4})/);if(m)dateKey=m[3]+String(m[1]).padStart(2,'0')+String(m[2]).padStart(2,'0');}
+    else{m=value.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/);if(m)dateKey=m[3]+String(m[1]).padStart(2,'0')+String(m[2]).padStart(2,'0');}
    }
    if(!dateKey)continue;
    counters[dateKey]=(counters[dateKey]||0)+1;
