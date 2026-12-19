@@ -12863,7 +12863,7 @@ body:has(#recordFilters.punchlist-filterbar) #monitoringPanel table.punchlist-ta
 <style id="punchlist-final-column-and-button-fixes">
 /* Force the requested button treatments in the Punchlist toolbar. */
 body:has(#recordFilters.punchlist-filterbar) #monitoringPanel .toolbar .actions #setupBtn{
- color:#2459a9!important;font-weight:900!important;
+ color:#2459a9!important;font-weight:400!important;
 }
 body:has(#recordFilters.punchlist-filterbar) #monitoringPanel .toolbar .actions #addPunchlistBtn,
 body:has(#recordFilters.punchlist-filterbar) #monitoringPanel .toolbar .actions #addPunchlistBtn.primary{
@@ -13997,10 +13997,10 @@ body.ncr-monitoring-active main>.intro #pageHeading{
 body:has(#recordFilters.punchlist-filterbar) #monitoringPanel>.toolbar .actions #addPunchlistBtn.primary{
  display:inline-flex!important;align-items:center!important;justify-content:center!important;
  width:auto!important;min-width:0!important;max-width:max-content!important;flex:0 0 auto!important;
- height:36px!important;min-height:36px!important;padding:7px 14px!important;
- border:1px solid #0755c7!important;border-radius:7px!important;
+ height:24px!important;min-height:24px!important;padding:3px 7px!important;
+ border:1px solid #0755c7!important;border-radius:4px!important;
  background:#0755c7!important;color:#fff!important;font-family:inherit!important;
- font-size:12px!important;font-weight:800!important;line-height:1!important;
+ font-size:9px!important;font-weight:600!important;line-height:1!important;
  letter-spacing:normal!important;box-shadow:none!important;
 }
 
@@ -14322,7 +14322,7 @@ body.ncr-monitoring-active #monitoringPanel table.ncr-table td{
 /* Punchlist: dock Cancel/Save to the bottom of the scrolling form. */
 #punchlistModal .punchlist-entry-dialog{display:flex!important;flex-direction:column!important;max-height:88vh!important;overflow:hidden!important;max-width:94vw!important;min-width:0!important}
 #punchlistModal #punchlistForm{display:flex!important;flex:1 1 auto!important;flex-direction:column!important;min-height:0!important;max-height:none!important;min-width:0!important;overflow-y:auto!important;overflow-x:clip!important;overscroll-behavior:contain!important;padding:14px 18px 16px!important;gap:13px!important}
-#punchlistModal .punchlist-entry-actions{position:sticky!important;bottom:0!important;z-index:20!important;flex:0 0 auto!important;align-self:stretch!important;box-sizing:border-box!important;width:calc(100% + 36px)!important;max-width:none!important;margin:0 -18px -16px!important;padding:12px 18px 16px!important;display:flex!important;justify-content:flex-end!important;align-items:center!important;background:#fff!important;border-top:1px solid #dce5f0!important;border-radius:0!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+#punchlistModal .punchlist-entry-actions{position:sticky!important;bottom:0!important;z-index:20!important;flex:0 0 auto!important;align-self:stretch!important;box-sizing:border-box!important;width:calc(100% + 36px)!important;max-width:none!important;margin:auto -18px -16px!important;padding:12px 18px 16px!important;display:flex!important;justify-content:flex-end!important;align-items:center!important;background:#fff!important;border-top:1px solid #dce5f0!important;border-radius:0!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
 #punchlistModal #punchlistForm>*{min-width:0!important;max-width:100%!important;box-sizing:border-box!important}
 @media(max-width:700px){#punchlistModal #punchlistForm{padding:12px 12px 14px!important}#punchlistModal .punchlist-entry-actions{width:calc(100% + 24px)!important;margin:0 -12px -14px!important;padding:10px 12px 14px!important}}
 
@@ -14341,4 +14341,10 @@ body:has(#recordFilters.punchlist-filterbar) #monitoringPanel>.toolbar .actions 
 #reworkModal .rework-entry-actions{box-sizing:border-box!important;width:calc(100% + 36px)!important;max-width:none!important;margin:0 -18px -16px!important;padding:12px 18px 16px!important;background:#fff!important;border-top:1px solid #dce5f0!important;border-radius:0!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
 #reworkModal #reworkForm>*{min-width:0!important;max-width:100%!important;box-sizing:border-box!important}
 @media(max-width:700px){#reworkModal #reworkForm{padding:12px 12px 14px!important}#reworkModal .rework-entry-actions{width:calc(100% + 24px)!important;margin:0 -12px -14px!important;padding:10px 12px 14px!important}}
+
+/* NCR: remove the rounding on the outer record-table viewport as well as the cells. */
+body.ncr-monitoring-active #monitoringPanel>.tablewrap{border-radius:0!important}
+/* Rework: clip horizontal overflow at the modal and all form grid/control levels. */
+#reworkModal .rework-entry-dialog,#reworkModal #reworkForm{overflow-x:clip!important;min-width:0!important;max-width:100%!important}
+#reworkModal #reworkForm .fields,#reworkModal #reworkForm .field,#reworkModal #reworkForm input,#reworkModal #reworkForm select,#reworkModal #reworkForm textarea,#reworkModal #reworkForm .rework-form-item{min-width:0!important;max-width:100%!important;box-sizing:border-box!important}
 </style>
