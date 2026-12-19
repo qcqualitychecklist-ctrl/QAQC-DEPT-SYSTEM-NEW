@@ -14463,3 +14463,56 @@ body:has(#recordFilters.punchlist-filterbar) #monitoringPanel>.toolbar #setupBtn
   }
 }
 </style>
+
+
+<style id="qaqc-20261219-ncr-footer-and-punchlist-prepare-bold-rework-save">
+/* Punchlist: explicitly strengthen Prepare Database in the active Punchlist view. */
+body:has(#recordFilters.punchlist-filterbar) #monitoringPanel #setupBtn,
+body:has(#dashboardCards.punchlist-dashboard) #monitoringPanel #setupBtn,
+body.intro-punchlist #monitoringPanel #setupBtn{
+  font-weight:800!important;
+  -webkit-text-stroke:.2px currentColor!important;
+}
+
+/* NCR entry form: match the full-width white Cancel/Save footer used by Rework and Punchlist. */
+#ncrModal .ncr-dialog{
+  background:#fff!important;
+  overflow:hidden!important;
+  min-width:0!important;
+}
+#ncrModal #ncrForm{
+  display:flex!important;
+  flex-direction:column!important;
+  box-sizing:border-box!important;
+  min-width:0!important;
+  max-width:100%!important;
+  background:#fff!important;
+}
+#ncrModal #ncrForm>.actions{
+  position:static!important;
+  align-self:stretch!important;
+  box-sizing:border-box!important;
+  width:100%!important;
+  min-width:0!important;
+  max-width:100%!important;
+  margin:8px 0 0!important;
+  padding:12px 0 16px!important;
+  display:flex!important;
+  justify-content:flex-end!important;
+  align-items:center!important;
+  gap:9px!important;
+  background:#fff!important;
+  background-image:none!important;
+  border-top:1px solid #dce5f0!important;
+  border-radius:0!important;
+  box-shadow:none!important;
+  backdrop-filter:none!important;
+  -webkit-backdrop-filter:none!important;
+}
+#ncrModal #ncrForm>.actions button{flex:0 0 auto!important}
+#ncrModal #ncrForm{padding-bottom:0!important}
+#reworkModal #reworkSave,
+#reworkModal #reworkSave span{
+  font-weight:700!important;
+}
+</style>
