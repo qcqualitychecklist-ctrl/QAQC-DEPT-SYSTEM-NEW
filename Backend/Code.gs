@@ -894,7 +894,7 @@ function saveNcr_(input){
   if(suppliedRef){for(let i=1;i<data.length;i++)if(String(data[i][refCol]).trim()===suppliedRef){row=i+1;break}}
   if(!ref){
    const dateValue=String(input.Date||'').trim();
-   if(!/^\\d{4}-\\d{2}-\\d{2}$/.test(dateValue))throw new Error('A valid NCR Date is required to generate the reference.');
+   if(!/^\d{4}-\d{2}-\d{2}$/.test(dateValue))throw new Error('A valid NCR Date is required to generate the reference.');
    const dateKey=dateValue.replace(/-/g,'');
    const prefix='NCR-'+dateKey+'-';
    let maxSequence=0;
