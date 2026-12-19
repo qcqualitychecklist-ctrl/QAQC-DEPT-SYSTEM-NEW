@@ -14246,3 +14246,73 @@ body:has(#recordFilters.punchlist-filterbar) #monitoringPanel>.toolbar #setupBtn
 #monitoringPanel table.ncr-table,#monitoringPanel table.ncr-table thead,#monitoringPanel table.ncr-table tbody,#monitoringPanel table.ncr-table tr,#monitoringPanel table.ncr-table th:first-child,#monitoringPanel table.ncr-table th:last-child,#monitoringPanel table.ncr-table td:first-child,#monitoringPanel table.ncr-table td:last-child{border-radius:0!important}
 body:has(#recordFilters.ncr-filterbar) #monitoringPanel #resetFilters svg{width:15px!important;height:15px!important;min-width:15px!important;min-height:15px!important;stroke-width:1.8!important}
 </style>
+
+
+<style id="qaqc-20261219-punchlist-footer-sticky-ncr-icon-table-final">
+/* Punchlist: keep the action strip stuck to the bottom of the form scroll area,
+   extend its white background flush to both dialog edges, and clip horizontal overflow. */
+#punchlistModal .punchlist-entry-dialog{
+ display:flex!important;flex-direction:column!important;max-width:94vw!important;
+ overflow-x:hidden!important;overflow-y:hidden!important;
+}
+#punchlistModal #punchlistForm.punchlist-entry-form{
+ display:flex!important;flex:1 1 auto!important;flex-direction:column!important;
+ min-width:0!important;max-width:100%!important;min-height:0!important;
+ overflow-x:hidden!important;overflow-y:auto!important;
+}
+#punchlistModal .punchlist-entry-actions{
+ position:sticky!important;bottom:0!important;z-index:12!important;
+ flex:0 0 auto!important;align-self:stretch!important;box-sizing:border-box!important;
+ width:calc(100% + 36px)!important;max-width:none!important;
+ margin:0 -18px -16px!important;padding:12px 18px 16px!important;
+ display:flex!important;justify-content:flex-end!important;align-items:center!important;
+ background:#fff!important;background-image:none!important;
+ border-top:1px solid #dce5f0!important;border-radius:0!important;
+ box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+}
+#punchlistModal #punchlistForm,
+#punchlistModal .punchlist-entry-form>*{min-width:0!important;max-width:100%!important;box-sizing:border-box!important}
+#punchlistModal .punchlist-entry-dialog,
+#punchlistModal #punchlistForm{scrollbar-gutter:stable}
+@media(max-width:760px){
+ #punchlistModal .punchlist-entry-actions{
+  width:calc(100% + 24px)!important;margin:0 -12px -12px!important;
+  padding:10px 12px 12px!important
+ }
+}
+
+/* Match Punchlist Prepare Database weight to the normal-weight Rework control. */
+body:has(#recordFilters.punchlist-filterbar) #monitoringPanel>.toolbar #setupBtn{font-weight:400!important}
+
+/* Keep Add Punchlist compact, using the established 9px/24px toolbar treatment. */
+body:has(#recordFilters.punchlist-filterbar) #monitoringPanel>.toolbar .actions #addPunchlistBtn{
+ height:24px!important;min-height:24px!important;padding:4px 7px!important;
+ font-size:9px!important;line-height:1.1!important;font-weight:600!important;
+ border-radius:4px!important;box-sizing:border-box!important
+}
+
+/* NCR table cells and row edges are square, matching the other monitoring tables. */
+body.ncr-monitoring-active #monitoringPanel table.ncr-table,
+body.ncr-monitoring-active #monitoringPanel table.ncr-table *,
+body.ncr-monitoring-active #monitoringPanel table.ncr-table tr,
+body.ncr-monitoring-active #monitoringPanel table.ncr-table th,
+body.ncr-monitoring-active #monitoringPanel table.ncr-table td{
+ border-radius:0!important
+}
+
+/* Make the NCR form's header icon drawing visibly bolder. */
+#ncrModal .ncr-entry-icon svg{
+ stroke-width:3.5!important;stroke-linecap:round!important;stroke-linejoin:round!important
+}
+
+/* Rework form: prevent horizontal scrolling while retaining its sticky full-width footer. */
+#reworkModal .rework-entry-dialog{
+ max-width:94vw!important;overflow-x:hidden!important
+}
+#reworkModal #reworkForm.rework-entry-form{
+ width:100%!important;max-width:100%!important;min-width:0!important;overflow-x:hidden!important
+}
+#reworkModal .rework-entry-form>*{
+ min-width:0!important;max-width:100%!important;box-sizing:border-box!important
+}
+</style>
