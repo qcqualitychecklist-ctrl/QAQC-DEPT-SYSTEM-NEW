@@ -14200,3 +14200,30 @@ body:has(#recordFilters.ncr-filterbar) #monitoringPanel>.toolbar #setupBtn{
  stroke-linecap:round!important;stroke-linejoin:round!important;
 }
 </style>
+
+<style id="punchlist-footer-and-controls-correction-20261219">
+#punchlistModal .punchlist-entry-dialog{display:flex!important;flex-direction:column!important;max-height:88vh!important;overflow:hidden!important}
+#punchlistModal #punchlistForm.punchlist-entry-form{display:flex!important;flex:1 1 auto!important;flex-direction:column!important;min-height:0!important;overflow-y:auto!important;overscroll-behavior:contain!important;padding-bottom:16px!important}
+#punchlistModal .punchlist-entry-actions{
+ position:sticky!important;bottom:0!important;z-index:12!important;align-self:stretch!important;
+ box-sizing:border-box!important;flex:0 0 auto!important;width:calc(100% + 36px)!important;
+ margin:12px -18px -16px!important;padding:12px 30px 16px 18px!important;
+ display:flex!important;justify-content:flex-end!important;align-items:center!important;gap:10px!important;
+ background:#fff!important;background-image:none!important;opacity:1!important;
+ border-top:1px solid #dce5f0!important;border-radius:0!important;box-shadow:none!important;
+ backdrop-filter:none!important;-webkit-backdrop-filter:none!important;filter:none!important;
+}
+#punchlistModal .punchlist-entry-actions button{box-sizing:border-box!important;height:40px!important;min-height:40px!important;padding:7px 18px!important;border-radius:8px!important;font-size:13px!important;font-weight:700!important}
+#punchlistModal .punchlist-entry-actions button:not(#punchlistSave){min-width:112px!important}
+#punchlistModal #punchlistSave{min-width:162px!important;background:#18ad67!important;background-color:#18ad67!important;border:1px solid #18ad67!important;color:#fff!important;font-weight:800!important}
+#punchlistModal #punchlistSave svg{display:inline-block!important;width:21px!important;height:21px!important;margin-right:7px!important}
+#punchlistModal #punchlistSave::before,#punchlistModal #punchlistSave::after{display:none!important;content:none!important}
+@media(max-width:760px){#punchlistModal .punchlist-entry-actions{width:calc(100% + 24px)!important;margin:12px -12px -12px!important;padding:10px 20px 12px 12px!important}}
+</style>
+
+<style id="ncr-add-button-and-subtitle-correction-20261219">
+#monitoringPanel .toolbar #addNcrBtn.primary,body.ncr-monitoring-active #monitoringPanel>.toolbar #addNcrBtn.primary{background:#0755c7!important;background-color:#0755c7!important;border:1px solid #0755c7!important;color:#fff!important}
+#monitoringPanel .toolbar #addNcrBtn.primary:hover,body.ncr-monitoring-active #monitoringPanel>.toolbar #addNcrBtn.primary:hover{background:#0646a8!important;border-color:#0646a8!important}
+#ncrModal .ncr-entry-head .ncr-entry-brand>div{display:flex!important;flex-direction:column!important;align-items:flex-start!important;gap:4px!important}
+#ncrModal .ncr-entry-head .ncr-entry-brand>div>.muted{display:block!important;visibility:visible!important;opacity:1!important;color:#dbeafe!important;font-size:12px!important;font-weight:500!important;line-height:1.4!important;margin:0!important;max-width:720px!important}
+</style>
