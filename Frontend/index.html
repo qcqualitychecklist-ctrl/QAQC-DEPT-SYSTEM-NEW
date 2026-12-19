@@ -14316,3 +14316,29 @@ body.ncr-monitoring-active #monitoringPanel table.ncr-table td{
  min-width:0!important;max-width:100%!important;box-sizing:border-box!important
 }
 </style>
+
+
+<style id="qaqc-20261219-final-footer-overflow-and-weight">
+/* Punchlist: dock Cancel/Save to the bottom of the scrolling form. */
+#punchlistModal .punchlist-entry-dialog{display:flex!important;flex-direction:column!important;max-height:88vh!important;overflow:hidden!important;max-width:94vw!important;min-width:0!important}
+#punchlistModal #punchlistForm{display:flex!important;flex:1 1 auto!important;flex-direction:column!important;min-height:0!important;max-height:none!important;min-width:0!important;overflow-y:auto!important;overflow-x:clip!important;overscroll-behavior:contain!important;padding:14px 18px 16px!important;gap:13px!important}
+#punchlistModal .punchlist-entry-actions{position:sticky!important;bottom:0!important;z-index:20!important;flex:0 0 auto!important;align-self:stretch!important;box-sizing:border-box!important;width:calc(100% + 36px)!important;max-width:none!important;margin:0 -18px -16px!important;padding:12px 18px 16px!important;display:flex!important;justify-content:flex-end!important;align-items:center!important;background:#fff!important;border-top:1px solid #dce5f0!important;border-radius:0!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+#punchlistModal #punchlistForm>*{min-width:0!important;max-width:100%!important;box-sizing:border-box!important}
+@media(max-width:700px){#punchlistModal #punchlistForm{padding:12px 12px 14px!important}#punchlistModal .punchlist-entry-actions{width:calc(100% + 24px)!important;margin:0 -12px -14px!important;padding:10px 12px 14px!important}}
+
+/* Rework Prepare Database is 600: make Punchlist exactly the same weight. */
+body:has(#recordFilters.punchlist-filterbar) #monitoringPanel>.toolbar #setupBtn{font-weight:600!important}
+
+/* Smaller Add Punchlist button footprint. */
+body:has(#recordFilters.punchlist-filterbar) #monitoringPanel>.toolbar .actions #addPunchlistBtn{height:24px!important;min-height:24px!important;padding:3px 7px!important;font-size:9px!important;line-height:1!important;border-radius:3px!important;box-sizing:border-box!important}
+
+/* NCR record table: square edges on table and every cell. */
+#monitoringPanel table.ncr-table,#monitoringPanel table.ncr-table *{border-radius:0!important}
+
+/* Rework: full-width white action strip, clipped horizontal overflow. */
+#reworkModal .rework-entry-dialog{max-width:94vw!important;min-width:0!important;overflow-x:hidden!important}
+#reworkModal #reworkForm{width:100%!important;max-width:100%!important;min-width:0!important;overflow-x:clip!important;box-sizing:border-box!important}
+#reworkModal .rework-entry-actions{box-sizing:border-box!important;width:calc(100% + 36px)!important;max-width:none!important;margin:0 -18px -16px!important;padding:12px 18px 16px!important;background:#fff!important;border-top:1px solid #dce5f0!important;border-radius:0!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+#reworkModal #reworkForm>*{min-width:0!important;max-width:100%!important;box-sizing:border-box!important}
+@media(max-width:700px){#reworkModal #reworkForm{padding:12px 12px 14px!important}#reworkModal .rework-entry-actions{width:calc(100% + 24px)!important;margin:0 -12px -14px!important;padding:10px 12px 14px!important}}
+</style>
