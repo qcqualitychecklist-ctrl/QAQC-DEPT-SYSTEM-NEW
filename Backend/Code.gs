@@ -1430,12 +1430,32 @@ function deleteComplaint(id){
 function getNcrRecords_(searchText){
  const ss=SpreadsheetApp.openById(DATABASE_ID),sh=ss.getSheetByName(NCR_SHEET);
  if(!sh||sh.getLastRow()<2)return {ok:true,records:[],fields:NCR_HEADERS};
- const headers=sh.getRange(1,1,1,sh.getLastColumn()).getDisplayValues()[0].map(String);
- const records=sh.getRange(2,1,sh.getLastRow()-1,sh.getLastColumn()).getValues().map(row=>{const rec={};headers.forEach((h,i)=>rec[h]=formatCell_(row[i]));if(!String(rec.Status||'').trim())rec.Status=String(rec['Date Closed']||'').trim()?'Closed':'Open';return rec;});
- const q=String(searchText||'').trim().toLowerCase();
- return {ok:true,records:q?records.filter(rec=>Object.values(rec).some(v=>String(v||'').toLowerCase().includes(q))):records,fields:NCR_HEADERS};
+ const lock=LockService.getScriptLock();lock.waitLock(20000);
+ try{
+  const data=sh.getDataRange().getValues(),headers=data[0].map(String);
+  const refCol=headers.indexOf('Reference'),dateCol=headers.indexOf('Date');
+  if(refCol<0||dateCol<0)throw new Error('NCR Reference or Date column is missing.');
+  const counters={},updates=[];
+  for(let i=1;i<data.length;i++){
+   const rawDate=data[i][dateCol];let dateKey='';
+   if(rawDate instanceof Date&&!isNaN(rawDate.getTime()))dateKey=Utilities.formatDate(rawDate,Session.getScriptTimeZone(),'yyyyMMdd');
+   else{
+    const value=String(rawDate||'').trim();let m=value.match(/^(\\d{4})-(\\d{2})-(\\d{2})/);
+    if(m)dateKey=m[1]+m[2]+m[3];
+    else{m=value.match(/^(\\d{1,2})\\/(\\d{1,2})\\/(\\d{4})/);if(m)dateKey=m[3]+String(m[1]).padStart(2,'0')+String(m[2]).padStart(2,'0');}
+   }
+   if(!dateKey)continue;
+   counters[dateKey]=(counters[dateKey]||0)+1;
+   const expected='NCR-'+dateKey+'-'+String(counters[dateKey]).padStart(3,'0');
+   if(String(data[i][refCol]||'').trim()!==expected)updates.push({row:i+1,value:expected});
+  }
+  updates.forEach(item=>sh.getRange(item.row,refCol+1).setValue(item.value));
+  const fresh=sh.getDataRange().getValues();
+  const records=fresh.slice(1).map(row=>{const rec={};headers.forEach((h,i)=>rec[h]=formatCell_(row[i]));if(!String(rec.Status||'').trim())rec.Status=String(rec['Date Closed']||'').trim()?'Closed':'Open';return rec;});
+  const q=String(searchText||'').trim().toLowerCase();
+  return {ok:true,records:q?records.filter(rec=>Object.values(rec).some(v=>String(v||'').toLowerCase().includes(q))):records,fields:NCR_HEADERS};
+ }finally{lock.releaseLock()}
 }
-
 function nextPunchlistReferenceNo_(sheet,dateIssue){
  const dateKey=reworkRefDateKey_(dateIssue);
  if(!dateKey)throw new Error('Date Issue is required to generate the Punchlist Ref. No.');
