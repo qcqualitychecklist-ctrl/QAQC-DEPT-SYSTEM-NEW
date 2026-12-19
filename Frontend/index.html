@@ -3612,7 +3612,7 @@ function openAddPunchlist(){
  editingPunchlistIds=[];
  el('punchlistForm').reset();el('punchlistRecordId').value='';el('punchlistTitle').querySelector('span').textContent='ADD PUNCHLIST';el('punchlistMainFields').innerHTML='';el('punchlistItemsList').innerHTML='';el('punchlistDescriptionsList').innerHTML='';
  [['Date','date',true],['J.O','text',true],['S.O','text',false],['Target Date','date',false],['Client','text',true]].forEach(([label,type,required])=>{const f=punchlistField(label,type,'',required);f.input.dataset.punchMain=label;el('punchlistMainFields').append(f.box)});
- bindPunchlistAutoFill();addPunchlistItem();el('punchlistSave').disabled=false;el('punchlistSave').textContent='Save Punchlist';openModal('punchlistModal');
+ bindPunchlistAutoFill();addPunchlistItem();el('punchlistSave').disabled=false;el('punchlistSave').querySelector('span').textContent='Save Punchlist';openModal('punchlistModal');
 }
 let editingPunchlistIds=[];
 let complaintHistoryEdit=null,pdiHistoryEdit=null;
@@ -3624,10 +3624,10 @@ function submitPunchlist(ev){
  const payloads=[];for(let i=0;i<items.length;i++){const item=items[i];if(!item.Item||!item.Qty||Number(item.Qty)<=0){showStatus(false,'Required item fields','Enter Item No. and Qty for Item '+(i+1)+'.');return}if(!item.Category){showStatus(false,'Category required','Choose Category for Item '+(i+1)+'.');return}if(!item.descriptions.length){showStatus(false,'Description required','Add at least one description for Item '+(i+1)+'.');return}
  for(const d of item.descriptions){if(!d['Description of Punchlist']||!d['Concern Section']||!d.Classification){showStatus(false,'Required description fields','Enter Description, Concern Section, and Classification for Item '+(i+1)+'.');return}
  payloads.push({'Date Issue':main.Date,'J.O':main['J.O'],'S.O':main['S.O'],'Client':main.Client,'Target Date':main['Target Date']||'','Item':item.Item,'Panel Name':item['Panel Name']||'','Qty':item.Qty,'Category':item.Category,'Classification':d.Classification,'Description of Punchlist':d['Description of Punchlist'],'Punchlist ID':d['Punchlist ID']||'','Concern Section':d['Concern Section'],'Received Date':d['Received Date']||'','Received By':d['Received By']||'','Status':d.Status||'Open','Closed By':d['Closed By']||'','Closed Date':d['Closed Date']||''})}}
- const retained=new Set(payloads.map(p=>String(p['Punchlist ID']||'')).filter(Boolean)),removed=editingPunchlistIds.filter(id=>!retained.has(String(id))),btn=el('punchlistSave');btn.disabled=true;btn.textContent='Saving 0/'+payloads.length+'...';let index=0;
- const fail=(t,m)=>{btn.disabled=false;btn.textContent='Save Punchlist';showStatus(false,t,m)};
+ const retained=new Set(payloads.map(p=>String(p['Punchlist ID']||'')).filter(Boolean)),removed=editingPunchlistIds.filter(id=>!retained.has(String(id))),btn=el('punchlistSave');btn.disabled=true;btn.querySelector('span').textContent='Saving 0/'+payloads.length+'...';let index=0;
+ const fail=(t,m)=>{btn.disabled=false;btn.querySelector('span').textContent='Save Punchlist';showStatus(false,t,m)};
  const removeNext=()=>{let di=0;const next=()=>{if(di>=removed.length){editingPunchlistIds=[];delete recordCache['Punchlist Monitoring::'];showStatus(true,'Punchlist updated',payloads.length+' description(s) saved; '+removed.length+' removed.');closeModal('punchlistModal');refreshCurrentModuleQuietly('Punchlist Monitoring');return}callServer('deletePunchlist',[removed[di]],r=>{if(!r||r.ok===false){fail('Update partly completed','Saved descriptions, but could not remove a deleted description: '+(r&&r.message||'Unknown error'));return}di++;next()},err=>fail('Update partly completed','Saved descriptions, but could not remove a deleted description: '+(err&&err.message||String(err))))};next()};
- const saveNext=()=>{if(index>=payloads.length){removeNext();return}btn.textContent='Saving '+(index+1)+'/'+payloads.length+'...';callServer('saveRecord',['Punchlist Monitoring',payloads[index]],r=>{if(!r||r.ok===false){fail('Save incomplete',index+' of '+payloads.length+' descriptions saved. '+(r&&r.message||'Server did not confirm this record.'));return}index++;saveNext()},err=>fail('Save incomplete',index+' of '+payloads.length+' descriptions saved. '+(err&&err.message||String(err))))};saveNext();
+ const saveNext=()=>{if(index>=payloads.length){removeNext();return}btn.querySelector('span').textContent='Saving '+(index+1)+'/'+payloads.length+'...';callServer('saveRecord',['Punchlist Monitoring',payloads[index]],r=>{if(!r||r.ok===false){fail('Save incomplete',index+' of '+payloads.length+' descriptions saved. '+(r&&r.message||'Server did not confirm this record.'));return}index++;saveNext()},err=>fail('Save incomplete',index+' of '+payloads.length+' descriptions saved. '+(err&&err.message||String(err))))};saveNext();
 }
 function renumberPunchlistItems(){[...el('punchlistItemsList').children].forEach((card,i)=>{const h=card.querySelector('.punchlist-item-head h4');if(h)h.textContent='Item '+(i+1);const g=el('punchlistDescriptionsList').children[i];if(g){const t=g.querySelector('.punchlist-description-item-title'),fields=[...card.querySelectorAll('[data-punch-item]')],item=String(fields.find(x=>x.dataset.punchItem==='Item')?.value||'').trim(),panel=String(fields.find(x=>x.dataset.punchItem==='Panel Name')?.value||'').trim(),itemNumber=/^\d+$/.test(item)?item:String(i+1),description=/^\d+$/.test(item)?panel:[item,panel].filter(Boolean).join(' ');if(t)t.textContent='ITEM '+itemNumber+' - '+(description||'Item');[...g.querySelectorAll('.punchlist-description-row')].forEach((r,j)=>{const l=r.querySelector('.punchlist-description-title');if(l)l.textContent='Description '+(j+1)})}})}
 function addPunchlistItem(data){data=data||{};const host=el('punchlistItemsList'),card=document.createElement('section');card.className='punchlist-form-item';const grid=document.createElement('div');grid.className='punchlist-item-grid';[['Item No.','text',true],['Panel Name','text',false],['Qty','number',true],['Category','select',true]].forEach(([label,type,required])=>{const f=punchlistField(label,type,data[label==='Item No.'?'Item':label]||'',required,label==='Category'?PUNCHLIST_FORM_CATEGORIES:null);f.input.dataset.punchItem=label==='Item No.'?'Item':label;f.input.addEventListener('input',renumberPunchlistItems);f.input.addEventListener('change',renumberPunchlistItems);grid.append(f.box)});const actions=document.createElement('div');actions.className='punchlist-item-icon-actions';const remove=button('','small danger',()=>{if(host.children.length===1){showStatus(false,'Required item','At least one item is required.');return}const i=[...host.children].indexOf(card);card.remove();el('punchlistDescriptionsList').children[i]?.remove();renumberPunchlistItems()});remove.classList.add('punchlist-item-delete');remove.title='Delete item';remove.setAttribute('aria-label','Delete item');remove.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14M10 11v6M14 11v6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';const add=button('','small',()=>addPunchlistItem());add.classList.add('punchlist-item-add');add.title='Add item';add.setAttribute('aria-label','Add item');add.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';actions.append(remove,add);grid.append(actions);card.append(grid);host.append(card);bindPunchlistAutoFill();const group=document.createElement('section');group.className='punchlist-description-item-group';const gh=document.createElement('div');gh.className='punchlist-description-item-head';const gt=document.createElement('h4');gt.className='punchlist-description-item-title';gh.append(gt);const list=document.createElement('div');list.className='punchlist-description-list';addPunchlistDescription(list,{});group.append(gh,list);el('punchlistDescriptionsList').append(group);renumberPunchlistItems()}
@@ -4399,7 +4399,7 @@ let joModalDefs=null;
 function openEditJO(rec){freeFormTransfer=false;const defs=[['CLASSIFICATION','text',false],['J.O','text',false],['S.O','text',false],['Received','date',false],['Delivery Date','date',false],['Client','text',false],['Item No.','text',false],['Panel Name','text',false],['Qty','number',false],['Unit','text',false],['Transferred','number',false],['Balance','number',false],['FGTS No.','text',false],['Date Completion','date',false],['Remarks','textarea',false],['Status','select',false],['Timeliness','select',false]];activeTransferFields=defs;joModalDefs=defs;el('transferRecordId').value=rec['Record ID'];el('transferTitle').textContent='Edit J.O Register — '+(rec['J.O']||'');el('transferSave').textContent='Save Changes';el('additionalItemsSection').style.display='none';makeFields('transferFields',defs,Object.assign({},rec,{'Date Completion':rec['Date Served']||''}));const status=el('transferFields_15');status.innerHTML='';['Finished','Partial','Not Served','Cancelled'].forEach(v=>{const o=document.createElement('option');o.value=v;o.textContent=v;status.appendChild(o)});status.value=rec.Status||'Not Served';const time=el('transferFields_16');time.innerHTML='';['On Time','Delayed','Pending'].forEach(v=>{const o=document.createElement('option');o.value=v;o.textContent=v;time.appendChild(o)});time.value=rec.Timeliness||'Pending';openModal('transferModal')}
 const originalSubmitTransfer=submitTransfer;
 submitTransfer=function(ev){ev.preventDefault();if(currentPage==='J.O Register'){const data=readFields('transferFields',joModalDefs);data['Date Served']=data['Date Completion']||'';delete data['Date Completion'];data['Record ID']=el('transferRecordId').value;const btn=el('transferSave');btn.disabled=true;callServer('saveRecord',['J.O Register',data],r=>{btn.disabled=false;const idx=records.findIndex(x=>String(x['Record ID'])===String(data['Record ID']));if(idx>=0){const updated=Object.assign({},records[idx],data);const served=updated['Date Served']?new Date(String(updated['Date Served']).slice(0,10)+'T00:00:00'):null;const due=updated['Delivery Date']?new Date(String(updated['Delivery Date']).slice(0,10)+'T00:00:00'):null;updated.Timeliness=served&&due&&!isNaN(served.getTime())&&!isNaN(due.getTime())?(served.getTime()<=due.getTime()?'On Time':'Delayed'):'Pending';records[idx]=updated;recordCache['J.O Register::']=records;renderTable()}showStatus(true,'Changes saved',r.message||'J.O Register updated.');closeModal('transferModal')},()=>{btn.disabled=false});return}originalSubmitTransfer(ev)}
-function openAddNcr(){el('ncrForm').reset();el('ncrReference').readOnly=false;el('ncrReference').value='';el('ncrDate').value=new Date().toISOString().slice(0,10);el('ncrStatusInput').value='Open';el('ncrDateClosed').value='';el('ncrPicRows').innerHTML='';addNcrPicRow();el('ncrModal').querySelector('.dialoghead h3').textContent='Add Non-Conformance Report';el('ncrSave').querySelector('span').textContent='Save';openModal('ncrModal')}
+function openAddNcr(){el('ncrForm').reset();el('ncrReference').readOnly=false;el('ncrReference').value='';el('ncrDate').value=new Date().toISOString().slice(0,10);el('ncrStatusInput').value='Open';el('ncrDateClosed').value='';el('ncrPicRows').innerHTML='';addNcrPicRow();el('ncrModal').querySelector('.dialoghead h3').textContent='Add Non-Conformance Report';el('ncrSave').querySelector('span').textContent='Save NCR';openModal('ncrModal')}
 function openEditNcr(rec){el('ncrForm').reset();el('ncrReference').value=rec.Reference||'';el('ncrReference').readOnly=true;el('ncrDate').value=rec.Date||'';el('ncrPreparedBy').value=rec['Prepared by']||'';el('ncrSection').value=rec.Section||'';el('ncrIssue').value=rec['Description of Issue']||'';el('ncrAction').value=rec['Corrective Action']||'';el('ncrStatusInput').value=rec.Status||'Open';el('ncrDateClosed').value=rec['Date Closed']||'';el('ncrPicRows').innerHTML='';String(rec['Person In Charge']||'').split(',').map(x=>x.trim()).filter(Boolean).forEach(v=>addNcrPicRow(v));if(!el('ncrPicRows').children.length)addNcrPicRow();el('ncrModal').querySelector('.dialoghead h3').textContent='Edit NCR';el('ncrSave').querySelector('span').textContent='Save Changes';openModal('ncrModal')}
 let ncrStatusTarget=null;
 function toggleNcrStatus(rec){
@@ -4460,7 +4460,7 @@ function submitNcr(ev){
  if(!data.Date||!data['Prepared by']||!data.Section||!people.length||!data['Description of Issue']){showStatus(false,'Required fields','Complete all required fields and add at least one Person In Charge.');return}
  if(data.Status==='Closed'&&!data['Date Closed']){showStatus(false,'Date Closed required','Enter the Date Closed for a closed NCR.');return}
  const btn=el('ncrSave'),editing=!!data.Reference;btn.disabled=true;btn.querySelector('span').textContent='Saving...';
- callServer('saveRecord',['NCR Monitoring',data],r=>{btn.disabled=false;btn.querySelector('span').textContent=editing?'Save Changes':'Save';if(!r||r.ok===false){showStatus(false,'Save failed',r&&r.message||'No confirmation returned.');return}delete recordCache['NCR Monitoring::'];showStatus(true,editing?'NCR updated':'NCR saved',r.message||'NCR record saved.');closeModal('ncrModal');loadRecords(false)},()=>{btn.disabled=false;btn.querySelector('span').textContent=editing?'Save Changes':'Save'});
+ callServer('saveRecord',['NCR Monitoring',data],r=>{btn.disabled=false;btn.querySelector('span').textContent=editing?'Save Changes':'Save NCR';if(!r||r.ok===false){showStatus(false,'Save failed',r&&r.message||'No confirmation returned.');return}delete recordCache['NCR Monitoring::'];showStatus(true,editing?'NCR updated':'NCR saved',r.message||'NCR record saved.');closeModal('ncrModal');loadRecords(false)},()=>{btn.disabled=false;btn.querySelector('span').textContent=editing?'Save Changes':'Save NCR'});
 }
 function addComplaintMonitoringItem(item){
  const host=el('complaintItems'),row=document.createElement('div');row.className='public-complaint-item';
@@ -5028,7 +5028,7 @@ function openEditPunchlistGroup(rec){
  el('punchlistItemsList').innerHTML='';el('punchlistDescriptionsList').innerHTML='';
  const itemGroups=[];group.forEach(row=>{const key=['Item','Panel Name','Qty','Category'].map(k=>String(row[k]||'').trim()).join('¦');let g=itemGroups.find(x=>x.key===key);if(!g){g={key,record:row,rows:[]};itemGroups.push(g)}g.rows.push(row)});
  itemGroups.forEach(g=>{const data={};['Item','Panel Name','Qty','Category'].forEach(k=>data[k]=g.record[k]||'');addPunchlistItem(data);const list=el('punchlistDescriptionsList').lastElementChild.querySelector('.punchlist-description-list');list.innerHTML='';g.rows.forEach(row=>addPunchlistDescription(list,row))});
- renumberPunchlistItems();el('punchlistSave').textContent='Save Changes';openModal('punchlistModal');
+ renumberPunchlistItems();el('punchlistSave').querySelector('span').textContent='Save Changes';openModal('punchlistModal');
 }
 function openEditPunchlist(rec){
  el('punchlistEditId').value=rec['Punchlist ID']||'';el('punchlistEditStatus').value=rec.Status||'Open';const host=el('punchlistEditFields');host.innerHTML='';const defs=[['Date Issue','date'],['J.O','text'],['S.O','text'],['Client','text'],['Item','text'],['Panel Name','text'],['Qty','number'],['Category','select'],['Description of Punchlist','text'],['Concern Section','text'],['Target Date','date'],['Received By','text'],['Received Date','date'],['Closed By','text'],['Closed Date','date']];
@@ -12222,29 +12222,7 @@ body:has(#recordFilters.punchlist-filterbar) #dashboardCards.punchlist-dashboard
 </style>
 
 
-<style id="ncr-punchlist-action-buttons-match-reference-20261217">
-/* Compact footer actions: retain the reference colors and rounded shape without oversized controls. */
-#ncrModal .actions,#punchlistModal .punchlist-entry-actions{
- display:flex!important;align-items:center!important;justify-content:flex-end!important;gap:10px!important;
-}
-#ncrModal .actions button,#punchlistModal .punchlist-entry-actions button{
- display:inline-flex!important;align-items:center!important;justify-content:center!important;
- box-sizing:border-box!important;height:42px!important;min-height:42px!important;
- min-width:110px!important;padding:8px 16px!important;border-radius:9px!important;
- font-family:inherit!important;font-size:14px!important;font-weight:800!important;line-height:1.1!important;
-}
-#ncrModal .actions .ncr-cancel-btn,#punchlistModal .punchlist-entry-actions button:not(#punchlistSave){
- background:#fff!important;color:#1760bd!important;border:1.5px solid #1760bd!important;
- border-radius:9px!important;font-weight:800!important;
-}
-#ncrModal .actions #ncrSave,#punchlistModal .punchlist-entry-actions #punchlistSave{
- min-width:170px!important;background:#0ca34a!important;color:#fff!important;
- border:1.5px solid #0ca34a!important;border-radius:9px!important;font-weight:800!important;
-}
-#ncrModal .actions #ncrSave svg,#punchlistModal .punchlist-entry-actions #punchlistSave svg{
- width:20px!important;height:20px!important;flex:0 0 20px!important;margin-right:7px!important;
-}
-</style>
+
 
 </body></html>
 
@@ -13988,4 +13966,25 @@ body.ncr-monitoring-active main>.intro #pageHeading{
 #ncrModal .actions .ncr-cancel-btn{min-width:105px!important;min-height:40px!important;padding:6px 13px!important;font-size:13px!important}
 #ncrModal #ncrSave{min-width:105px!important;min-height:40px!important;padding:6px 13px!important;font-size:13px!important}
 
+</style>
+
+<style id="ncr-punchlist-action-buttons-match-rework-20261219">
+/* Exact compact action-button proportions from the Add Rework footer. */
+#ncrModal .actions button,#punchlistModal .punchlist-entry-actions button{
+ display:inline-flex!important;align-items:center!important;justify-content:center!important;
+ box-sizing:border-box!important;height:36px!important;min-height:36px!important;
+ padding:7px 14px!important;border-radius:8px!important;
+ font-family:inherit!important;font-size:12px!important;font-weight:850!important;line-height:1.15!important;
+}
+#ncrModal .actions .ncr-cancel-btn,#punchlistModal .punchlist-entry-actions button:not(#punchlistSave){
+ min-width:112px!important;background:#fff!important;color:#2459a9!important;
+ border:1px solid #cbd6e8!important;border-radius:8px!important;font-weight:850!important;
+}
+#ncrModal .actions #ncrSave,#punchlistModal .punchlist-entry-actions #punchlistSave{
+ min-width:145px!important;background:#18ad67!important;border:1px solid #18ad67!important;
+ color:#fff!important;border-radius:8px!important;font-weight:850!important;
+}
+#ncrModal .actions #ncrSave svg,#punchlistModal .punchlist-entry-actions #punchlistSave svg{
+ width:21px!important;height:21px!important;flex:0 0 21px!important;margin-right:7px!important;
+}
 </style>
