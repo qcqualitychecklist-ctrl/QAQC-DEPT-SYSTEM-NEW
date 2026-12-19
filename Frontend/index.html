@@ -14403,3 +14403,63 @@ body:has(#recordFilters.punchlist-filterbar) #monitoringPanel>.toolbar #setupBtn
  white-space:nowrap!important;flex:0 0 83px!important;
 }
 </style>
+
+
+<style id="qaqc-20261219-punchlist-rework-footer-white-edge-fix">
+/* Both entry forms: let the form's own white surface fill the entire dialog width.
+   Keep the action row inside the padded form content so no negative-margin strip
+   gets clipped by the form/dialog overflow rules. */
+#punchlistModal .punchlist-entry-dialog,
+#reworkModal .rework-entry-dialog{
+  background:#fff!important;
+}
+#punchlistModal #punchlistForm.punchlist-entry-form,
+#reworkModal #reworkForm.rework-entry-form{
+  box-sizing:border-box!important;
+  background:#fff!important;
+  min-width:0!important;
+  max-width:100%!important;
+}
+#punchlistModal .punchlist-entry-actions,
+#reworkModal .rework-entry-actions:not(.rework-view-actions){
+  position:static!important;
+  inset:auto!important;
+  bottom:auto!important;
+  align-self:stretch!important;
+  box-sizing:border-box!important;
+  width:100%!important;
+  min-width:0!important;
+  max-width:100%!important;
+  margin:8px 0 0!important;
+  padding:12px 0 16px!important;
+  display:flex!important;
+  justify-content:flex-end!important;
+  align-items:center!important;
+  gap:9px!important;
+  background:#fff!important;
+  background-image:none!important;
+  border-top:1px solid #dce5f0!important;
+  border-radius:0!important;
+  box-shadow:none!important;
+  backdrop-filter:none!important;
+  -webkit-backdrop-filter:none!important;
+  filter:none!important;
+  opacity:1!important;
+}
+#punchlistModal #punchlistForm.punchlist-entry-form{
+  padding-bottom:0!important;
+}
+#reworkModal #reworkForm.rework-entry-form{
+  padding-bottom:0!important;
+}
+body:has(#recordFilters.punchlist-filterbar) #monitoringPanel>.toolbar #setupBtn{
+  font-weight:700!important;
+}
+@media(max-width:700px){
+  #punchlistModal .punchlist-entry-actions,
+  #reworkModal .rework-entry-actions:not(.rework-view-actions){
+    margin-top:8px!important;
+    padding:10px 0 14px!important;
+  }
+}
+</style>
