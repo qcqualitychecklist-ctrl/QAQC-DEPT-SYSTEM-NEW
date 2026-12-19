@@ -880,19 +880,35 @@ function saveNcr_(input){
  if(!input)throw new Error('No NCR data received.');
  const ss=SpreadsheetApp.openById(DATABASE_ID),sh=ss.getSheetByName(NCR_SHEET);
  if(!sh)throw new Error('Click Prepare Database first to create the NCR Monitoring tab.');
- const data=sh.getDataRange().getValues(),headers=data[0].map(String),now=new Date();
  const required=['Date','Prepared by','Section','Person In Charge','Description of Issue'];
  required.forEach(h=>{if(!String(input[h]||'').trim())throw new Error(h+' is required.')});
  const status=String(input.Status||'Open').trim();
  if(!['Open','Closed'].includes(status))throw new Error('Status must be Open or Closed.');
  if(status==='Closed'&&!String(input['Date Closed']||'').trim())throw new Error('Date Closed is required when Status is Closed.');
- const ref=String(input.Reference||'').trim()||('NCR-'+Utilities.formatDate(now,Session.getScriptTimeZone(),'yyyyMMdd-HHmmss'));
- const rec=Object.assign({},input,{Reference:ref,Status:status}),out=headers.map(h=>rec[h]===undefined?'':rec[h]);
- let row=-1;const refCol=headers.indexOf('Reference');
- if(refCol>=0&&String(input.Reference||'').trim())for(let i=1;i<data.length;i++)if(String(data[i][refCol]).trim()===ref){row=i+1;break}
- if(row>0)sh.getRange(row,1,1,out.length).setValues([out]);else sh.appendRow(out);
- invalidateModuleCache_('NCR Monitoring');
- return {ok:true,recordId:ref,message:row>0?'NCR record updated.':'NCR record saved.'};
+ const lock=LockService.getScriptLock();lock.waitLock(30000);
+ try{
+  const data=sh.getDataRange().getValues(),headers=data[0].map(String),now=new Date();
+  const suppliedRef=String(input.Reference||'').trim();
+  let ref=suppliedRef,row=-1;const refCol=headers.indexOf('Reference');
+  if(refCol<0)throw new Error('NCR Reference column is missing.');
+  if(suppliedRef){for(let i=1;i<data.length;i++)if(String(data[i][refCol]).trim()===suppliedRef){row=i+1;break}}
+  if(!ref){
+   const dateValue=String(input.Date||'').trim();
+   if(!/^\\d{4}-\\d{2}-\\d{2}$/.test(dateValue))throw new Error('A valid NCR Date is required to generate the reference.');
+   const dateKey=dateValue.replace(/-/g,'');
+   const prefix='NCR-'+dateKey+'-';
+   let maxSequence=0;
+   for(let i=1;i<data.length;i++){
+    const existing=String(data[i][refCol]||'').trim();
+    if(existing.indexOf(prefix)===0){const n=Number(existing.slice(prefix.length));if(Number.isInteger(n)&&n>maxSequence)maxSequence=n;}
+   }
+   ref=prefix+String(maxSequence+1).padStart(3,'0');
+  }
+  const rec=Object.assign({},input,{Reference:ref,Status:status}),out=headers.map(h=>rec[h]===undefined?'':rec[h]);
+  if(row>0)sh.getRange(row,1,1,out.length).setValues([out]);else sh.appendRow(out);
+  invalidateModuleCache_('NCR Monitoring');
+  return {ok:true,recordId:ref,message:row>0?'NCR record updated.':'NCR record saved.'};
+ }finally{lock.releaseLock()}
 }
 function updateNcrStatus(reference,status,dateClosed){
  const ref=String(reference||'').trim(),next=String(status||'').trim(),closedDate=String(dateClosed||'').trim();
