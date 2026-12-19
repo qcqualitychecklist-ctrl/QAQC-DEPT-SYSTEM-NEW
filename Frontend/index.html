@@ -13988,3 +13988,59 @@ body.ncr-monitoring-active main>.intro #pageHeading{
  width:21px!important;height:21px!important;flex:0 0 21px!important;margin-right:7px!important;
 }
 </style>
+
+<style id="qaqc-button-standardization-rework-punchlist-ncr-20261219">
+/* Match the final Add Rework action controls across the requested modules. */
+#reworkModal .rework-entry-actions button:not(#reworkSave){font-weight:850!important}
+
+/* Punchlist toolbar Add button: content-width, like Add Rework. */
+body:has(#recordFilters.punchlist-filterbar) #monitoringPanel>.toolbar .actions #addPunchlistBtn.primary{
+ display:inline-flex!important;align-items:center!important;justify-content:center!important;
+ width:auto!important;min-width:0!important;max-width:max-content!important;flex:0 0 auto!important;
+ height:36px!important;min-height:36px!important;padding:7px 14px!important;
+ border:1px solid #0755c7!important;border-radius:7px!important;
+ background:#0755c7!important;color:#fff!important;font-family:inherit!important;
+ font-size:12px!important;font-weight:800!important;line-height:1!important;
+ letter-spacing:normal!important;box-shadow:none!important;
+}
+
+/* Same dimensions as the final Add Rework footer: 40px high, 105px Cancel,
+   150px Save, matching 8px corners and 13px text. */
+#punchlistModal .punchlist-entry-actions,#ncrModal .actions{
+ display:flex!important;align-items:center!important;justify-content:flex-end!important;
+ flex:0 0 auto!important;gap:9px!important;
+}
+#punchlistModal .punchlist-entry-actions button,#ncrModal .actions button{
+ display:inline-flex!important;align-items:center!important;justify-content:center!important;
+ box-sizing:border-box!important;flex:0 0 auto!important;
+ min-width:105px!important;width:auto!important;height:40px!important;min-height:40px!important;
+ padding:6px 13px!important;border-radius:8px!important;
+ font-family:inherit!important;font-size:13px!important;font-weight:850!important;
+ line-height:1.15!important;white-space:nowrap!important;
+}
+#punchlistModal .punchlist-entry-actions button:not(#punchlistSave),#ncrModal .actions .ncr-cancel-btn{
+ order:1!important;background:#fff!important;color:#0752e8!important;
+ border:1.5px solid #1264ff!important;font-weight:850!important;
+}
+#punchlistModal #punchlistSave,#ncrModal .actions #ncrSave{
+ order:2!important;min-width:150px!important;
+ background:#08a83e!important;background-color:#08a83e!important;
+ border:1.5px solid #08a83e!important;color:#fff!important;
+ border-radius:8px!important;font-weight:850!important;
+}
+#punchlistModal #punchlistSave svg,#ncrModal .actions #ncrSave svg{
+ width:21px!important;height:21px!important;flex:0 0 21px!important;margin-right:7px!important;
+}
+
+/* NCR's footer stays at the bottom on a solid white surface, without blur. */
+#ncrModal .ncr-dialog{display:flex!important;flex-direction:column!important;overflow:hidden!important}
+#ncrModal #ncrForm{display:flex!important;flex-direction:column!important;min-height:0!important;overflow:auto!important}
+#ncrModal .actions{
+ position:sticky!important;bottom:0!important;z-index:8!important;flex:0 0 auto!important;
+ margin:0 -18px!important;padding:10px 18px!important;
+ background:#fff!important;background-image:none!important;border-top:1px solid #dce5f0!important;
+ box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+ filter:none!important;opacity:1!important;
+}
+@media(max-width:760px){#ncrModal .actions{margin:0 -10px!important;padding:9px 10px!important}}
+</style>
