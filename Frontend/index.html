@@ -14537,11 +14537,12 @@ body:has(#monitoringPanel table.punchlist-table) #monitoringPanel>.toolbar #setu
   font-weight:700!important;
   -webkit-text-stroke:0!important;
 }
-/* NCR: reduce the toolbar-to-table gap itself so the table starts higher, without shifting its contents. */
-body.ncr-monitoring-active #monitoringPanel>.toolbar{
-  margin-bottom:4px!important;
+/* NCR: lower the record table slightly; keep the toolbar and table contents unchanged. */
+body.ncr-monitoring-active #monitoringPanel>.toolbar .actions #addNcrBtn{
+  font-weight:700!important;
+  -webkit-text-stroke:0!important;
 }
 body.ncr-monitoring-active #monitoringPanel>.tablewrap{
-  margin-top:0!important;
+  margin-top:3px!important;
 }
 </style>
