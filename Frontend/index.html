@@ -14528,3 +14528,20 @@ body.ncr-monitoring-active #monitoringPanel>.tablewrap{
   margin-top:-4px!important;
 }
 </style>
+<style id="qaqc-20261221-punchlist-ncr-alignment-override">
+/* Final active-view selector: later legacy Punchlist rules were resetting this button to regular weight. */
+body:has(#monitoringPanel table.punchlist-table) #monitoringPanel>.toolbar .actions #setupBtn,
+body:has(#monitoringPanel table.punchlist-table) #monitoringPanel>.toolbar #setupBtn{
+  font-family:Arial,Helvetica,sans-serif!important;
+  font-size:10px!important;
+  font-weight:700!important;
+  -webkit-text-stroke:0!important;
+}
+/* NCR: reduce the toolbar-to-table gap itself so the table starts higher, without shifting its contents. */
+body.ncr-monitoring-active #monitoringPanel>.toolbar{
+  margin-bottom:4px!important;
+}
+body.ncr-monitoring-active #monitoringPanel>.tablewrap{
+  margin-top:0!important;
+}
+</style>
