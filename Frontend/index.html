@@ -14608,4 +14608,11 @@ html body:has(#monitoringPanel) #monitoringPanel:not(#qaqc-typography-scope) .ta
   white-space:nowrap!important;
   vertical-align:middle!important;
 }
+
+/* Unify typography for every badge and status/category pill in monitoring records. */
+html body #monitoringPanel .tablewrap table tbody td :is([class*="badge"],[class*="pill"],.status-select,.status-tag,.category-tag){
+  font-family:Arial,Helvetica,sans-serif!important;
+  font-size:11px!important;
+  font-weight:700!important;
+}
 </style>
