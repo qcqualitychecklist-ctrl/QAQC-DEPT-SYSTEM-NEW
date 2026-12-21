@@ -3216,7 +3216,7 @@ body:has(#recordFilters.rework-filterbar) #dashboardCards.rework-dashboard .dash
 .rework-print-signatures{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;margin:24px 14px 17px;padding-top:18px;border-top:3px solid #079b48;break-inside:avoid}
 .rework-print-signature{min-height:94px;text-align:center;padding:0 14px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start}
 .rework-print-signature+.rework-print-signature{border-left:2px solid #0b2e64}
-.rework-print-signature-line{height:1px;background:#19365f;width:90%;margin:0 auto 7px}
+.rework-print-signature-line{display:block!important;height:0!important;min-height:0!important;border-top:1px solid #19365f!important;background:none!important;width:90%;margin:0 auto 7px;box-sizing:border-box!important}
 .rework-print-signature strong{font-size:13px;font-weight:800;color:#10264a;margin-bottom:3px}
 .rework-print-signature .rework-print-signer{font-size:13px;min-height:17px;color:#10264a}
 .rework-print-signature .rework-print-role{font-size:12px;color:#10264a}
@@ -3252,6 +3252,7 @@ body:has(#recordFilters.rework-filterbar) #dashboardCards.rework-dashboard .dash
  .rework-print-picture img{height:118px}
  .rework-print-signatures{margin-top:17px;padding-top:13px}
  .rework-print-signature{min-height:78px}
+ .rework-print-signature-line{display:block!important;height:0!important;min-height:0!important;border-top:1px solid #19365f!important;background:none!important;-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}
  .rework-print-footer{padding:7px;font-size:13px}
  .rework-print-section-bar{background:#092e66!important;color:#fff!important;-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}
  .rework-print-section-bar strong{color:#fff!important}
