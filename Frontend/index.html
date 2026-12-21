@@ -14588,3 +14588,35 @@ body:has(#recordFilters.punchlist-filterbar) #monitoringPanel .tablewrap table.p
   box-sizing:border-box!important;
 }
 </style>
+
+
+<style id="qaqc-monitoring-record-table-common-start-position-20261221">
+/* Desktop: standardize the vertical stack above the records table to Transfer Monitoring's position. */
+@media(min-width:901px){
+  body:has(#monitoringPanel>.tablewrap table) #dashboardCards{
+    height:78px!important;
+    min-height:78px!important;
+    max-height:78px!important;
+    box-sizing:border-box!important;
+    overflow:hidden!important;
+  }
+  body:has(#monitoringPanel>.tablewrap table) #recordFilters{
+    height:58px!important;
+    min-height:58px!important;
+    max-height:58px!important;
+    box-sizing:border-box!important;
+    align-items:end!important;
+  }
+  body:has(#monitoringPanel>.tablewrap table) #monitoringPanel>.toolbar{
+    height:30px!important;
+    min-height:30px!important;
+    max-height:30px!important;
+    margin:0 0 7px!important;
+    box-sizing:border-box!important;
+  }
+  body:has(#monitoringPanel>.tablewrap table) #monitoringPanel>.tablewrap{
+    margin:0!important;
+    padding:0!important;
+  }
+}
+</style>
