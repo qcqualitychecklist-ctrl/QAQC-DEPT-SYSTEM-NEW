@@ -3847,7 +3847,7 @@ if(isFGTS&&window.fgtsSortMode){const mode=window.fgtsSortMode,field=mode.starts
 if(tablePage>totalPages)tablePage=totalPages;
 const pageStart=(tablePage-1)*PAGE_SIZE;
 const pageRows=shown.slice(pageStart,pageStart+PAGE_SIZE);
-el('thead').innerHTML='';el('tbody').innerHTML='';const hr=document.createElement('tr');heads.forEach(h=>{const th=document.createElement('th');th.textContent=isJO&&h==='CLASSIFICATION'?'Classification':h;hr.appendChild(th)});el('thead').appendChild(hr);applyMonitoringStatusColumnWidth();
+el('thead').innerHTML='';el('tbody').innerHTML='';const hr=document.createElement('tr');heads.forEach(h=>{const th=document.createElement('th');th.textContent=isJO&&h==='CLASSIFICATION'?'Classification':(h==='Ref. No.'?'Reference No.':h);hr.appendChild(th)});el('thead').appendChild(hr);applyMonitoringStatusColumnWidth();
 el('count').textContent=recordsLoadedFully?(filteredCount?'Showing '+(pageStart+1)+'–'+Math.min(pageStart+PAGE_SIZE,filteredCount)+' of '+filteredCount+' records':'0 records'):'Showing '+Math.min(records.length,PAGE_SIZE)+' records · loading remaining records…';
 renderPagination(filteredCount);
 if(!pageRows.length){if(currentPage==='Transfer Monitoring'&&transferDraftRows.length){renderTransferDraftRows(heads);return}const tr=document.createElement('tr'),td=document.createElement('td');td.colSpan=heads.length;if(recordsLoadedFully){td.className='empty';td.textContent='No records found.'}else{td.innerHTML='<div class="loading-state"><span class="loading-spinner" aria-hidden="true"></span><span>Loading records, please wait…</span></div>'}tr.appendChild(td);el('tbody').appendChild(tr);if(currentPage==='Transfer Monitoring')renderTransferDraftRows(heads);return}
@@ -4574,7 +4574,7 @@ function renderPdiTable(){
  const startRow=(tablePage-1)*PAGE_SIZE,rows=shown.slice(startRow,startRow+PAGE_SIZE);
  el('thead').innerHTML='';el('tbody').innerHTML='';
  const hr=document.createElement('tr');
- heads.forEach(x=>{const th=document.createElement('th');th.textContent=x;hr.append(th)});
+ heads.forEach(x=>{const th=document.createElement('th');th.textContent=x==='Ref. No.'?'Reference No.':x;hr.append(th)});
  el('thead').append(hr);applyMonitoringStatusColumnWidth();
  if(!rows.length){
   const tr=document.createElement('tr'),td=document.createElement('td');td.colSpan=heads.length;
@@ -4840,7 +4840,7 @@ function renderComplaintTable(){
  const gemcorCount=shown.filter(r=>String(r.Company||'').trim().toUpperCase()==='GEMCOR').length;
  el('dashboardCards').classList.add('complaint-dashboard');el('dashboardCards').innerHTML='';[['Total Complaint',shown.length,'ncr-total'],['Qty',totalQty,'ncr-total'],['GPI',gpiCount,'ncr-open'],['GEMCOR',gemcorCount,'ncr-closed']].forEach(v=>{const card=document.createElement('div');card.className='dash-card '+v[2];const l=document.createElement('div');l.className='dash-label';l.textContent=v[0];const n=document.createElement('div');n.className='dash-value';n.textContent=v[1];card.append(l,n);el('dashboardCards').append(card)});
  const heads=['Ref. No.','Date','Company','Client','Name of Complainant','J.O','S.O','Item','Panel Name','Qty','Complaint Description','Person Resp.','Investigation','Attachment','Action'];const pages=Math.max(1,Math.ceil(shown.length/PAGE_SIZE));if(tablePage>pages)tablePage=pages;const start=(tablePage-1)*PAGE_SIZE,rows=shown.slice(start,start+PAGE_SIZE);
- el('thead').innerHTML='';el('tbody').innerHTML='';const hr=document.createElement('tr');heads.forEach(h=>{const th=document.createElement('th');th.textContent=h;hr.append(th)});el('thead').append(hr);applyMonitoringStatusColumnWidth();
+ el('thead').innerHTML='';el('tbody').innerHTML='';const hr=document.createElement('tr');heads.forEach(h=>{const th=document.createElement('th');th.textContent=h==='Ref. No.'?'Reference No.':h;hr.append(th)});el('thead').append(hr);applyMonitoringStatusColumnWidth();
  if(!rows.length){const tr=document.createElement('tr'),td=document.createElement('td');td.colSpan=heads.length;if(recordsLoadedFully){td.className='empty';td.textContent='No complaints found.'}else{td.innerHTML='<div class="loading-state"><span class="loading-spinner" aria-hidden="true"></span><span>Loading complaints, please wait…</span></div>'}tr.append(td);el('tbody').append(tr);return}
  const makeCell=(value,rowSpan)=>{const td=document.createElement('td');td.textContent=String(value??'');td.title=td.textContent;if(rowSpan>1)td.rowSpan=rowSpan;td.style.verticalAlign='middle';return td};
  rows.forEach(rec=>{
@@ -4873,7 +4873,7 @@ function renderNcrTable(){
  const closed=shown.filter(r=>statusOf(r).toLowerCase()==='closed').length,open=shown.length-closed;el('dashboardCards').innerHTML='';
  [['Total NCR',shown.length,'ncr-total','M4 4h16v16H4z','M8 9h8M8 13h8M8 17h5'],['Open NCR',open,'ncr-open','M12 3a9 9 0 1 0 9 9','M12 7v5l3 2'],['Closed NCR',closed,'ncr-closed','M12 3a9 9 0 1 0 9 9','m8 12 2.5 2.5L16 9']].forEach(v=>{const card=document.createElement('div');card.className='dash-card '+v[2];const info=document.createElement('div');info.className='dash-card-info';const l=document.createElement('div');l.className='dash-label';l.textContent=v[0];const n=document.createElement('div');n.className='dash-value';n.textContent=v[1];info.append(l,n);const icon=document.createElement('span');icon.className='dash-icon';icon.setAttribute('aria-hidden','true');icon.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="'+v[3]+'"/><path d="'+v[4]+'"/></svg>';card.append(info,icon);el('dashboardCards').append(card)});
  const heads=['Ref. No.','Date','Prepared by','Section','Person In Charge','Description of Issue','Corrective Action','Status','Date Closed','Action'];const pages=Math.max(1,Math.ceil(shown.length/PAGE_SIZE));if(tablePage>pages)tablePage=pages;const start=(tablePage-1)*PAGE_SIZE,rows=shown.slice(start,start+PAGE_SIZE);
- el('thead').innerHTML='';el('tbody').innerHTML='';const hr=document.createElement('tr');heads.forEach(h=>{const th=document.createElement('th');th.textContent=h;hr.append(th)});el('thead').append(hr);applyMonitoringStatusColumnWidth();
+ el('thead').innerHTML='';el('tbody').innerHTML='';const hr=document.createElement('tr');heads.forEach(h=>{const th=document.createElement('th');th.textContent=h==='Ref. No.'?'Reference No.':h;hr.append(th)});el('thead').append(hr);applyMonitoringStatusColumnWidth();
  el('count').textContent=shown.length?(start+1)+'–'+Math.min(start+PAGE_SIZE,shown.length)+' of '+shown.length+' NCR records':'0 NCR records';renderPagination(shown.length);
  const cell=(v,c)=>{const td=document.createElement('td');if(c)td.className=c;td.textContent=v==null||String(v).trim()===''?'—':String(v);td.title=td.textContent;return td};
  if(!rows.length){const tr=document.createElement('tr'),td=document.createElement('td');td.colSpan=heads.length;if(recordsLoadedFully){td.className='empty';td.textContent='No NCR records found.'}else{td.innerHTML='<div class="loading-state ncr-loading-state"><span class="loading-spinner" aria-hidden="true"></span><span>Loading NCR records, please wait…</span></div>'}tr.append(td);el('tbody').append(tr);return}
@@ -4893,7 +4893,7 @@ function renderPunchlistTable(){
  el('dashboardCards').innerHTML='';[['Total Punchlist',referenceNumbers.size,'punchlist-total'],['Total Qty',totalPunchlistQty,'punchlist-qty'],['Delayed',delayed,'punchlist-delayed'],['On Time',onTime,'punchlist-ontime'],['Plant Driven',plantDriven,'punchlist-plant'],['Client Request',clientRequest,'punchlist-client']].forEach(v=>{const c=document.createElement('div');c.className='dash-card '+v[2];const info=document.createElement('div');info.className='dash-card-info';const l=document.createElement('div');l.className='dash-label';l.textContent=v[0];const n=document.createElement('div');n.className='dash-value';n.textContent=v[1];info.append(l,n);const icon=document.createElement('span');icon.className='dash-icon';icon.setAttribute('aria-hidden','true');const paths={'punchlist-total':'<rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 9h8M8 13h8M8 17h5"/>','punchlist-qty':'<path d="M4 19V5m0 14h16"/><rect x="7" y="11" width="3" height="5" rx="1"/><rect x="13" y="7" width="3" height="9" rx="1"/>','punchlist-closed':'<circle cx="12" cy="12" r="9"/><path d="m8 12 2.5 2.5L16 9"/>','punchlist-open':'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>','punchlist-delayed':'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l-3 3"/>','punchlist-ontime':'<circle cx="12" cy="12" r="9"/><path d="m8 12 2.5 2.5L16 9"/>','punchlist-plant':'<path d="M3 21h18M5 21V8l7-5 7 5v13M9 21v-6h6v6"/>','punchlist-client':'<circle cx="9" cy="8" r="3"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M16 11a3 3 0 1 0 0-6M17 14c2.3.5 4 2.5 4 5"/> '};icon.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+(paths[v[2]]||'')+'</svg>';c.append(info,icon);el('dashboardCards').append(c)});
  const heads=['Ref. No.','Date Issue','J.O','S.O','Client','Item','Panel Name','Qty','Category','Description of Punchlist','Concern Section','Target Date','Received By','Received Date','Closed By','Closed Date','Classification','Status','Timeliness','Action'];
  const table=el('thead').closest('table');table.classList.remove('jo-table','fgts-table','rework-table','rework-merged-table');table.classList.add('punchlist-table');el('thead').innerHTML='';el('tbody').innerHTML='';
- const hr=document.createElement('tr');heads.forEach(h=>{const th=document.createElement('th');th.textContent=h;hr.append(th)});el('thead').append(hr);applyMonitoringStatusColumnWidth();
+ const hr=document.createElement('tr');heads.forEach(h=>{const th=document.createElement('th');th.textContent=h==='Ref. No.'?'Reference No.':h;hr.append(th)});el('thead').append(hr);applyMonitoringStatusColumnWidth();
  const pages=Math.max(1,Math.ceil(shown.length/PAGE_SIZE));if(tablePage>pages)tablePage=pages;const startRow=(tablePage-1)*PAGE_SIZE,rows=shown.slice(startRow,startRow+PAGE_SIZE);
  el('count').textContent=shown.length?(startRow+1)+'–'+Math.min(startRow+PAGE_SIZE,shown.length)+' of '+shown.length+' punchlist descriptions':'0 punchlist descriptions';renderPagination(shown.length);
  const cell=v=>{const td=document.createElement('td');td.textContent=v==null||v===''?'—':String(v);td.title=td.textContent;return td};const badgeCell=(v,type)=>{const td=document.createElement('td'),span=document.createElement('span'),value=String(v||'').trim();span.className='punchlist-badge punchlist-badge-'+type+' punchlist-badge-'+value.toLowerCase().replace(/[^a-z0-9]+/g,'-');span.textContent=value||'—';td.title=value||'—';if(type==='timeliness'&&value){const colors=value==='Delayed'?['#b91c1c','#fee2e2','#fecaca']:value==='On Time'?['#166534','#dcfce7','#bbf7d0']:['#475569','#f1f5f9','#cbd5e1'];span.style.setProperty('display','inline-flex','important');span.style.setProperty('align-items','center','important');span.style.setProperty('justify-content','center','important');span.style.setProperty('min-width','70px','important');span.style.setProperty('padding','4px 9px','important');span.style.setProperty('border-radius','999px','important');span.style.setProperty('border','1px solid '+colors[2],'important');span.style.setProperty('color',colors[0],'important');span.style.setProperty('background-color',colors[1],'important');span.style.setProperty('font-weight','800','important')}if(type==='concern'&&value){const palette=[['#1d4ed8','#dbeafe','#bfdbfe'],['#7c3aed','#ede9fe','#ddd6fe'],['#b45309','#fef3c7','#fde68a'],['#0f766e','#ccfbf1','#99f6e4'],['#be185d','#fce7f3','#fbcfe8'],['#166534','#dcfce7','#bbf7d0'],['#c2410c','#ffedd5','#fed7aa'],['#4338ca','#e0e7ff','#c7d2fe'],['#0369a1','#e0f2fe','#bae6fd'],['#a21caf','#fae8ff','#f5d0fe'],['#4d7c0f','#ecfccb','#d9f99d'],['#9f1239','#ffe4e6','#fecdd3']];const sections=[...new Set(records.map(x=>String(x['Concern Section']||'').trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b));const color=palette[sections.indexOf(value)%palette.length];span.style.setProperty('color',color[0],'important');span.style.setProperty('background-color',color[1],'important');span.style.setProperty('border-color',color[2],'important')}td.append(span);return td};
@@ -5066,7 +5066,7 @@ function renderReworkTable(){
  const totalPages=Math.max(1,Math.ceil(shown.length/PAGE_SIZE));if(tablePage>totalPages)tablePage=totalPages;const startRow=(tablePage-1)*PAGE_SIZE,rows=shown.slice(startRow,startRow+PAGE_SIZE);
  const heads=['Ref. No.','Date Issue','J.O.','S.O.','Client Name','Item No.','Panel Name','Qty','Concern Section','Description of Rework','Category Issue','Corrective Action / Resolution','Person In-Charge','Status','Date Finished','Lead Time','Rework or Back Job','Attachment','Action'];
  el('thead').innerHTML='';el('tbody').innerHTML='';el('thead').closest('table').classList.remove('jo-table','fgts-table');el('thead').closest('table').classList.add('rework-table','rework-merged-table');
- const hr=document.createElement('tr');heads.forEach(x=>{const th=document.createElement('th');th.textContent=x;hr.append(th)});el('thead').append(hr);applyMonitoringStatusColumnWidth();
+ const hr=document.createElement('tr');heads.forEach(x=>{const th=document.createElement('th');th.textContent=x==='Ref. No.'?'Reference No.':x;hr.append(th)});el('thead').append(hr);applyMonitoringStatusColumnWidth();
  el('count').textContent=shown.length?(startRow+1)+'–'+Math.min(startRow+PAGE_SIZE,shown.length)+' of '+shown.length+' rework cases':'0 rework cases';renderPagination(shown.length);
  if(!rows.length){const tr=document.createElement('tr'),td=document.createElement('td');td.colSpan=heads.length;if(recordsLoadedFully){td.className='empty';td.textContent='No rework records found.'}else{td.innerHTML='<div class="loading-state"><span class="loading-spinner" aria-hidden="true"></span><span>Loading records, please wait…</span></div>'}tr.append(td);el('tbody').append(tr);return}
  const cell=(value,cls)=>{const td=document.createElement('td');if(cls)td.className=cls;td.textContent=value==null||value===''?'—':String(value);td.title=td.textContent;return td};
@@ -5682,7 +5682,7 @@ function renderComplaintHistory(records){
  if(!records||!records.length){const p=document.createElement('p');p.className='muted';p.textContent='No complaint history yet.';host.append(p);return}
  const table=document.createElement('table');table.className='complaint-history-table';
  const thead=document.createElement('thead'),hr=document.createElement('tr');
- ['Ref. No.','Date','Client','Action'].forEach(label=>{const th=document.createElement('th');th.textContent=label;hr.append(th)});thead.append(hr);table.append(thead);
+ ['Ref. No.','Date','Client','Action'].forEach(label=>{const th=document.createElement('th');th.textContent=label==='Ref. No.'?'Reference No.':label;hr.append(th)});thead.append(hr);table.append(thead);
  const body=document.createElement('tbody');
  records.forEach(rec=>{
   const tr=document.createElement('tr');
@@ -5712,7 +5712,7 @@ function showComplaintHistoryDetails(rec){
  if(items.length){
   const table=document.createElement('table');table.className='complaint-items-table';
   const thead=document.createElement('thead'),hr=document.createElement('tr');
-  ['Item','Panel Name','Qty','Complaint Description','Person In Charge','Investigation'].forEach(label=>{const th=document.createElement('th');th.textContent=label;hr.append(th)});thead.append(hr);table.append(thead);
+  ['Item','Panel Name','Qty','Complaint Description','Person In Charge','Investigation'].forEach(label=>{const th=document.createElement('th');th.textContent=label==='Ref. No.'?'Reference No.':label;hr.append(th)});thead.append(hr);table.append(thead);
   const tbody=document.createElement('tbody');
   items.forEach(item=>{const tr=document.createElement('tr');[item.Item,item['Panel Name'],item.Qty,item['Complaint Description'],rec['Person Responsible']||rec['QC In-Charge'],rec.Investigation||rec.Cause].forEach(value=>{const td=document.createElement('td');td.textContent=String(value||'—');tr.append(td)});tbody.append(tr)});
   table.append(tbody);body.append(table);
@@ -11911,6 +11911,12 @@ body.rework-monitoring-active #monitoringPanel{
   if(next){event.preventDefault();next.focus();if(next.select&&next.tagName==='INPUT'&&['text','search','tel','url','email','number'].includes(next.type))next.select();}
  },true);
 })();
+
+// Keep a native hover tooltip with the complete value for truncated monitoring cells.
+document.addEventListener('mouseover',function(event){
+  const cell=event.target&&event.target.closest?event.target.closest('#monitoringPanel .tablewrap table tbody td'):null;
+  if(cell&&!cell.title){const fullText=String(cell.innerText||cell.textContent||'').trim();if(fullText)cell.title=fullText;}
+},true);
 </script>
 
 <style id="punchlist-rework-scroll-footer-and-header-icon">
@@ -14577,5 +14583,29 @@ html body:has(#monitoringPanel) #monitoringPanel:not(#qaqc-typography-scope) .ta
 html body:has(#monitoringPanel) #monitoringPanel:not(#qaqc-typography-scope) .tablewrap table:not(#qaqc-typography-table) tbody td{
   font-family:Arial!important;
   font-size:11px!important;
+}
+
+/* Monitoring tables: use Arial consistently for every badge/pill label. */
+#monitoringPanel .tablewrap table tbody td [class*="badge"],
+#monitoringPanel .tablewrap table tbody td [class*="pill"],
+#monitoringPanel .tablewrap table tbody td .pill,
+#monitoringPanel .tablewrap table tbody td .status-tag,
+#monitoringPanel .tablewrap table tbody td .category-tag{
+  font-family:Arial,Helvetica,sans-serif!important;
+}
+/* Let short values size naturally; clamp long record text with an ellipsis. */
+#monitoringPanel .tablewrap table tbody td{
+  max-width:220px!important;
+  overflow:hidden!important;
+  text-overflow:ellipsis!important;
+  white-space:nowrap!important;
+}
+#monitoringPanel .tablewrap table tbody td [class*="badge"],
+#monitoringPanel .tablewrap table tbody td [class*="pill"]{
+  max-width:100%!important;
+  overflow:hidden!important;
+  text-overflow:ellipsis!important;
+  white-space:nowrap!important;
+  vertical-align:middle!important;
 }
 </style>
