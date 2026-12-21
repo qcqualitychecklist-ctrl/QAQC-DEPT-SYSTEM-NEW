@@ -881,6 +881,7 @@ function saveNcr_(input){
  if(!input)throw new Error('No NCR data received.');
  const ss=SpreadsheetApp.openById(DATABASE_ID),sh=ss.getSheetByName(NCR_SHEET);
  if(!sh)throw new Error('Click Prepare Database first to create the NCR Monitoring tab.');
+ ensureNcrSchema_(sh);
  const required=['Date','Prepared by','Section','Person In Charge','Description of Issue'];
  required.forEach(h=>{if(!String(input[h]||'').trim())throw new Error(h+' is required.')});
  const status=String(input.Status||'Open').trim();
@@ -1460,7 +1461,9 @@ function deleteComplaint(id){
 
 function getNcrRecords_(searchText){
  const ss=SpreadsheetApp.openById(DATABASE_ID),sh=ss.getSheetByName(NCR_SHEET);
- if(!sh||sh.getLastRow()<2)return {ok:true,records:[],fields:NCR_HEADERS};
+ if(!sh)return {ok:true,records:[],fields:NCR_HEADERS};
+ ensureNcrSchema_(sh);
+ if(sh.getLastRow()<2)return {ok:true,records:[],fields:NCR_HEADERS};
  const lock=LockService.getScriptLock();lock.waitLock(20000);
  try{
   const data=sh.getDataRange().getValues(),headers=data[0].map(String);
