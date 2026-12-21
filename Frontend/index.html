@@ -14670,4 +14670,27 @@ html body #monitoringPanel .tablewrap table tbody td :is(
   font-weight:700!important;
 }
 
+
+/* FINAL FIX: badge itself OR badge inside a table record cell, all monitoring modules. */
+html body #monitoringPanel table tbody td:is(
+  .pill,.fgts-category-badge,.transfer-option-badge,.transfer-category-badge,
+  .transfer-status-pill,.status-select,.punchlist-badge,.punchlist-status-button,
+  .ncr-status-toggle,.pdi-status-action,.complaint-company-badge,
+  .rework-summary-pill,.rework-active-pill,.rework-person-tag,
+  [class*="badge"],[class*="Badge"],[class*="pill"],[class*="Pill"],
+  [class*="status"],[class*="Status"],[class*="tag"],[class*="Tag"]
+),
+html body #monitoringPanel table tbody td :is(
+  .pill,.fgts-category-badge,.transfer-option-badge,.transfer-category-badge,
+  .transfer-status-pill,.status-select,.punchlist-badge,.punchlist-status-button,
+  .ncr-status-toggle,.pdi-status-action,.complaint-company-badge,
+  .rework-summary-pill,.rework-active-pill,.rework-person-tag,
+  [class*="badge"],[class*="Badge"],[class*="pill"],[class*="Pill],
+  [class*="status"],[class*="Status"],[class*="tag"],[class*="Tag"]
+){
+  font-family:Arial,Helvetica,sans-serif!important;
+  font-size:11px!important;
+  font-weight:700!important;
+}
+
 </style>
