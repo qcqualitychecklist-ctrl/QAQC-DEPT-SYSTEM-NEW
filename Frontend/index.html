@@ -14585,18 +14585,18 @@ body.ncr-monitoring-active #monitoringPanel>.tablewrap{
   margin-top:0!important;
 }
 
-/* SINGLE FINAL TYPOGRAPHY AUTHORITY — all monitoring tables, no layout changes. */
-/* Extra selector specificity intentionally overrides older module-specific font declarations. */
-html body:not(#qaqc-legacy-override-a):not(#qaqc-legacy-override-b) #monitoringPanel .tablewrap table thead th{
+/* SINGLE FINAL TYPOGRAPHY AUTHORITY — every monitoring table, typography only. */
+/* Covers all tables inside the shared monitoring panel, regardless of module wrapper. */
+html body:not(#qaqc-legacy-override-a):not(#qaqc-legacy-override-b) #monitoringPanel table thead th{
   font-family:Arial,Helvetica,sans-serif!important;
   font-size:11px!important;
 }
-html body:not(#qaqc-legacy-override-a):not(#qaqc-legacy-override-b) #monitoringPanel .tablewrap table tbody td{
+html body:not(#qaqc-legacy-override-a):not(#qaqc-legacy-override-b) #monitoringPanel table tbody td{
   font-family:Arial,Helvetica,sans-serif!important;
   font-size:10px!important;
 }
-/* Every badge/status/category chip inside monitoring table record cells. */
-html body:not(#qaqc-legacy-override-a):not(#qaqc-legacy-override-b) #monitoringPanel .tablewrap table tbody td :is(
+/* One shared badge rule for status, category, classification and other chips in record cells. */
+html body:not(#qaqc-legacy-override-a):not(#qaqc-legacy-override-b) #monitoringPanel table tbody td :is(
   [class*="badge"],[class*="Badge"],
   [class*="pill"],[class*="Pill"],
   [class*="status"],[class*="Status"],
