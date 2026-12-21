@@ -4525,33 +4525,6 @@ function openPdiDecisionModal(rec){
   if(decision==='Rescheduled'){updated['Date of PDI']=date.value;updated.Time=time.value;}
   const logo=document.querySelector('.system-topbar-logo');
   const requestHtml='<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Pre-Delivery Inspection Request</title>'+pdiRequestPrintStyles()+'</head><body>'+buildPdiRequestMarkup(updated,logo?logo.src:'',decision)+'\n\n
-<style id="qaqc-global-monitoring-table-header-and-position-match-20261221">
-/* Global monitoring table header standard: identical Arial typography and slimmer header row only. */
-body:has(#recordFilters) #monitoringPanel .tablewrap table thead th{
-  font-family:Arial,Helvetica,sans-serif!important;
-  font-size:10px!important;
-  font-weight:700!important;
-  line-height:1.15!important;
-  padding:7px 7px!important;
-  vertical-align:middle!important;
-}
-/* Match module-specific selectors with the same header treatment. */
-body:has(#recordFilters.rework-filterbar) #monitoringPanel table.rework-merged-table thead th,
-body:has(#recordFilters.punchlist-filterbar) #monitoringPanel table.punchlist-table thead th,
-body.ncr-monitoring-active #monitoringPanel table.ncr-table thead th,
-body.transfer-monitoring-active #monitoringPanel table.transfer-monitoring-table thead th{
-  font-family:Arial,Helvetica,sans-serif!important;
-  font-size:10px!important;
-  font-weight:700!important;
-  line-height:1.15!important;
-  padding:7px 7px!important;
-  vertical-align:middle!important;
-}
-/* Keep every monitoring record table on the same vertical starting line. */
-body:has(#recordFilters) #monitoringPanel>.toolbar{margin-bottom:8px!important}
-body:has(#recordFilters) #monitoringPanel>.tablewrap{margin-top:0!important}
-</style>
-
 </body></html>';
   const payload={status:decision,qcInCharge:qc.value.trim(),reason:reason.value.trim(),newDate:date.value,newTime:time.value};
   save.disabled=true;save.textContent='Saving…';
@@ -12251,6 +12224,18 @@ body:has(#recordFilters.punchlist-filterbar) #dashboardCards.punchlist-dashboard
 
 
 
+
+<style id="qaqc-monitoring-record-header-only-20261221">
+/* Monitoring record table headers only: consistent font and slimmer header row. */
+body:has(#monitoringPanel) #monitoringPanel .tablewrap table thead th{
+  font-family:Arial,Helvetica,sans-serif!important;
+  font-size:10px!important;
+  font-weight:700!important;
+  line-height:1.15!important;
+  padding:6px 7px!important;
+  vertical-align:middle!important;
+}
+</style>
 
 </body></html>
 
