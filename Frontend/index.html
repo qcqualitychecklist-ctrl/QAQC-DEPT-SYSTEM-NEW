@@ -11917,6 +11917,36 @@ document.addEventListener('mouseover',function(event){
   const cell=event.target&&event.target.closest?event.target.closest('#monitoringPanel .tablewrap table tbody td'):null;
   if(cell&&!cell.title){const fullText=String(cell.innerText||cell.textContent||'').trim();if(fullText)cell.title=fullText;}
 },true);
+
+/* Enforce one typography standard on badge elements rendered inside monitoring table records. */
+function enforceMonitoringTableBadgeTypography(){
+ const root=document.getElementById('monitoringPanel');
+ if(!root)return;
+ root.querySelectorAll('table tbody td').forEach(td=>{
+  const candidates=[];
+  if(td.matches('.pill,[class*="badge" i],[class*="pill" i],[class*="status" i],[class*="tag" i]'))candidates.push(td);
+  td.querySelectorAll('span,button,select').forEach(node=>{
+   const cls=String(node.className||'').toLowerCase();
+   if(node.tagName==='SPAN'||/(badge|pill|status|tag)/.test(cls))candidates.push(node);
+  });
+  candidates.forEach(node=>{
+   node.style.setProperty('font-family','Arial,Helvetica,sans-serif','important');
+   node.style.setProperty('font-size','11px','important');
+   node.style.setProperty('font-weight','700','important');
+  });
+ });
+}
+(function observeMonitoringTableBadges(){
+ const start=()=>{
+  const root=document.getElementById('monitoringPanel');
+  if(!root)return;
+  enforceMonitoringTableBadgeTypography();
+  const observer=new MutationObserver(()=>enforceMonitoringTableBadgeTypography());
+  observer.observe(root,{childList:true,subtree:true});
+ };
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});else start();
+})();
+
 </script>
 
 <style id="punchlist-rework-scroll-footer-and-header-icon">
