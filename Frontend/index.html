@@ -9764,6 +9764,11 @@ body.fgts-monitoring-active #dashboardCards.fgts-dashboard{
   grid-auto-flow:row!important;
 }
 /* FGTS Lead Time: place only its clock behind the value, like Send Backward in Word. */
+/* Align only the Lead Time title with the other FGTS dashboard card titles. */
+body.fgts-monitoring-active #dashboardCards.fgts-dashboard .dash-card:nth-child(2) .dash-label{
+  position:relative!important;
+  top:-4px!important;
+}
 body.fgts-monitoring-active #dashboardCards.fgts-dashboard .dash-card:nth-child(2){
   position:relative!important;isolation:isolate!important;
 }
