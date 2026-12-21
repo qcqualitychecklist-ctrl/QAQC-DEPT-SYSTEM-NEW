@@ -14724,6 +14724,14 @@ html body #monitoringPanel table tbody td :is(
 }
 
 
+/* Ensure visible text nested inside monitoring record cells also uses Arial 11px.
+   Badge font weight remains controlled by the dedicated badge rules above. */
+#monitoringPanel .tablewrap table tbody td,
+#monitoringPanel .tablewrap table tbody td :is(span,div,p,a,strong,em,label,small){
+  font-family:Arial,Helvetica,sans-serif!important;
+  font-size:11px!important;
+}
+
 /* Table text only: keep header and record typography at Arial 11px. Badge typography remains controlled by the badge observer below. */
 #monitoringPanel .tablewrap table thead th,
 #monitoringPanel .tablewrap table tbody td:not(.pill):not([class*="badge" i]):not([class*="status" i]):not([class*="tag" i]){
