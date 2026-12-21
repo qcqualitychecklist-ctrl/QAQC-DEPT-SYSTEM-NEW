@@ -14723,34 +14723,4 @@ html body #monitoringPanel table tbody td :is(
   font-weight:700!important;
 }
 
-
-/* FINAL TABLE TYPOGRAPHY — high-specificity override for legacy 12px/11px rules.
-   Header: Arial 10px. Record/body: Arial 9px. Badges: Arial 9px bold.
-   Typography only; do not change row heights, padding, alignment, or badge dimensions. */
-html body:has(#monitoringPanel) #monitoringPanel:not(#qaqc-typography-scope) .tablewrap table:not(#qaqc-typography-table) thead th,
-html body:has(#monitoringPanel) #monitoringPanel:not(#qaqc-typography-scope) .tablewrap table:not(#qaqc-typography-table) thead th *{
-  font-family:Arial,Helvetica,sans-serif!important;
-  font-size:10px!important;
-}
-html body:has(#monitoringPanel) #monitoringPanel:not(#qaqc-typography-scope) .tablewrap table:not(#qaqc-typography-table) tbody td,
-html body:has(#monitoringPanel) #monitoringPanel:not(#qaqc-typography-scope) .tablewrap table:not(#qaqc-typography-table) tbody td *{
-  font-family:Arial,Helvetica,sans-serif!important;
-  font-size:9px!important;
-}
-html body:has(#monitoringPanel) #monitoringPanel:not(#qaqc-typography-scope) .tablewrap table:not(#qaqc-typography-table) tbody td :is(
-  .pill,.fgts-category-badge,.transfer-option-badge,.transfer-category-badge,
-  .transfer-status-pill,.status-select,.punchlist-badge,.punchlist-status-button,
-  .ncr-status-toggle,.pdi-status-action,.complaint-company-badge,
-  .rework-summary-pill,.rework-active-pill,.rework-person-tag,
-  [class*="badge"],[class*="Badge"],[class*="pill"],[class*="Pill"],
-  [class*="status"],[class*="Status"],[class*="tag"],[class*="Tag"],
-  [class*="category"],[class*="Category"],[class*="section"],[class*="Section"],
-  [class*="mount"],[class*="Mount"],[class*="option"],[class*="Option"],
-  [class*="classif"],[class*="Classif"],[class*="timeliness"],[class*="Timeliness"]
-){
-  font-family:Arial,Helvetica,sans-serif!important;
-  font-size:9px!important;
-  font-weight:700!important;
-}
-
 </style>
