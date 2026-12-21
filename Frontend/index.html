@@ -14558,4 +14558,14 @@ body.ncr-monitoring-active #monitoringPanel>.tablewrap{
   font-family:Calibri!important;
   font-size:10px!important;
 }
+
+/* Final high-specificity override: table typography only, all monitoring modules */
+html body:has(#monitoringPanel) #monitoringPanel:not(#qaqc-typography-scope) .tablewrap table:not(#qaqc-typography-table) thead th{
+  font-family:Calibri!important;
+  font-size:11px!important;
+}
+html body:has(#monitoringPanel) #monitoringPanel:not(#qaqc-typography-scope) .tablewrap table:not(#qaqc-typography-table) tbody td{
+  font-family:Calibri!important;
+  font-size:10px!important;
+}
 </style>
