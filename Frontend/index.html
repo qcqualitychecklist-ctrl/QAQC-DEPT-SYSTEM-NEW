@@ -3179,7 +3179,7 @@ body:has(#recordFilters.rework-filterbar) #dashboardCards.rework-dashboard .dash
 .rework-print-tag{justify-self:end;background:#092d65;color:#fff;border-radius:30px;padding:11px 18px;min-width:205px;text-align:center;font-size:16px;font-weight:800;white-space:nowrap}
 .rework-print-green-rule{height:3px;background:#079b48;margin:5px 0 17px}
 .rework-print-section{margin:0 0 17px;break-inside:auto}
-.rework-print-section-bar{height:40px;box-sizing:border-box;display:flex;align-items:center;gap:12px;padding:0 14px;background:#092e66;color:#fff;border-radius:7px 7px 0 0}
+.rework-print-section-bar{height:40px;box-sizing:border-box;display:flex;align-items:center;gap:12px;padding:0 14px;background:#092e66!important;color:#fff!important;border-radius:7px 7px 0 0;-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}
 .rework-print-section-bar strong{font-size:17px;line-height:1;font-weight:800}
 .rework-print-section-icon{width:23px;height:23px;display:flex;align-items:center;justify-content:center;flex:0 0 23px}
 .rework-print-section-icon svg{width:23px;height:23px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
@@ -3253,6 +3253,9 @@ body:has(#recordFilters.rework-filterbar) #dashboardCards.rework-dashboard .dash
  .rework-print-signatures{margin-top:17px;padding-top:13px}
  .rework-print-signature{min-height:78px}
  .rework-print-footer{padding:7px;font-size:13px}
+ .rework-print-section-bar{background:#092e66!important;color:#fff!important;-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}
+ .rework-print-section-bar strong{color:#fff!important}
+ .rework-print-section-icon svg{stroke:#fff!important}
  .rework-print-section-bar,.rework-print-description-head,.rework-print-status,.rework-print-value-badge,.rework-print-footer{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}
  .rework-print-description,.rework-print-picture,.rework-print-signatures{break-inside:avoid}
 }
