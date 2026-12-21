@@ -14615,4 +14615,11 @@ html body #monitoringPanel .tablewrap table tbody td :is([class*="badge"],[class
   font-size:11px!important;
   font-weight:700!important;
 }
+
+/* One typography standard for every badge/status chip in every monitoring table. */
+html body #monitoringPanel .tablewrap table tbody td :is(span,button,select):is(.pill,[class*="badge"],[class*="pill"],[class*="status"],[class*="tag"],[class*="category"]){
+  font-family:Arial,Helvetica,sans-serif!important;
+  font-size:11px!important;
+  font-weight:700!important;
+}
 </style>
