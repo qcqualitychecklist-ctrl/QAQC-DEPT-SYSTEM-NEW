@@ -5004,7 +5004,7 @@ function openPunchlistDetails(rec){
  const overallClosed=all.length>0&&all.every(isClosed);
  const uniqueValues=(key)=>[...new Set(all.map(row=>String(row[key]??'').trim()).filter(Boolean))];
  const displayValues=(values)=>values.length?values.join(', '):'—';
- el('punchlistDetailsTitle').innerHTML='<span class="rework-view-title-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 4.5H6a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-13a2 2 0 0-2-2h-2"/><rect x="8" y="2.5" width="8" height="4" rx="1.5"/><path d="m8 13 2.2 2.2L16.5 9"/></svg></span><span>Punchlist Full Details - J.O. '+(jo||String(rec['S.O']||'—'))+'</span>';
+ el('punchlistDetailsTitle').innerHTML='<span class="rework-view-title-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 4.5H6a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-13a2 2 0 0-2-2h-2"/><rect x="8" y="2.5" width="8" height="4" rx="1.5"/><path d="m8 13 2.2 2.2L16.5 9"/></svg></span><span>Punchlist Full Details - '+String(first['Ref. No.']||rec['Ref. No.']||'—')+'</span>';
  el('punchlistDetailsSubtitle').textContent='';
  const host=el('punchlistDetailsBody');host.innerHTML='';host.style.display='block';host.classList.add('punchlist-details-view');
  const makeField=(label,value)=>{const card=document.createElement('div');card.className='punchlist-view-meta';const l=document.createElement('span');l.className='punchlist-view-label';l.textContent=label;const v=document.createElement('span');v.className='punchlist-view-value';v.textContent=value==null||String(value).trim()===''?'—':String(value);card.append(l,v);return card};
@@ -5360,7 +5360,7 @@ function printReworkDetails(){
 }
 function openReworkDetails(rec){
  const id=rec['Rework ID']||'';
- el('reworkViewTitle').innerHTML='<span class="rework-view-title-icon"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h8"/></svg></span><span>Rework Full Details - J.O. '+String(rec['J.O']||'—')+'</span>';
+ el('reworkViewTitle').innerHTML='<span class="rework-view-title-icon"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h8"/></svg></span><span>Rework Full Details - '+String(rec['Ref. No.']||'—')+'</span>';
  el('reworkViewSubtitle').textContent='';
  const host=el('reworkViewContent');host.innerHTML='';host.append(buildReworkDetailSummary(rec));openModal('reworkViewModal');
 }
