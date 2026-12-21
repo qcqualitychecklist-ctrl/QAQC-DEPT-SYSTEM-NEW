@@ -3521,7 +3521,7 @@ body:has(#recordFilters.rework-filterbar) #dashboardCards.rework-dashboard .dash
 <div class="modal" id="punchlistDetailsModal" role="dialog" aria-modal="true"><div class="dialog transfer-details-dialog"><div class="dialoghead"><div><h3 id="punchlistDetailsTitle">Punchlist Details</h3><div class="muted" id="punchlistDetailsSubtitle"></div></div></div><div id="punchlistDetailsBody" class="transfer-details-body"></div><div class="actions rework-entry-actions rework-view-actions"><button type="button" onclick="closeModal('punchlistDetailsModal')">Close</button><button type="button" class="primary" onclick="printPunchlistSnagList()"><svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5h-2"/><path d="M6 14h12v7H6z"/></svg><span>Print</span></button></div></div></div>
 <div class="modal" id="punchlistCloseModal" role="dialog" aria-modal="true"><div class="dialog punchlist-close-dialog"><div class="dialoghead"><div><h3>Close Punchlist</h3><div class="muted" id="punchlistCloseSubtitle">Enter who closed this punchlist and the close date.</div></div></div><form id="punchlistCloseForm" onsubmit="submitClosePunchlist(event)"><input type="hidden" id="punchlistCloseId"><div class="fields"><div class="field full"><label for="punchlistClosedBy">Closed By</label><input id="punchlistClosedBy" required placeholder="Enter name"></div><div class="field full"><label for="punchlistClosedDate">Close Date</label><input id="punchlistClosedDate" type="date" required></div></div><div class="actions"><button class="primary" type="submit" id="punchlistCloseSave">Confirm Close</button><button type="button" onclick="closeModal('punchlistCloseModal')">Cancel</button></div></form></div></div>
 <div class="modal" id="punchlistEditModal" role="dialog" aria-modal="true"><div class="dialog punchlist-close-dialog"><div class="dialoghead"><div><h3>Edit Punchlist</h3><div class="muted">Edit this punchlist description record.</div></div></div><form id="punchlistEditForm" onsubmit="submitEditPunchlist(event)"><input type="hidden" id="punchlistEditId"><input type="hidden" id="punchlistEditStatus"><div id="punchlistEditFields" class="fields"></div><div class="actions"><button class="primary" type="submit" id="punchlistEditSave">Save Changes</button><button type="button" onclick="closeModal('punchlistEditModal')">Cancel</button></div></form></div></div>
-<div class="modal" id="ncrDetailsModal" role="dialog" aria-modal="true"><div class="dialog rework-view-dialog"><div class="dialoghead"><div><h3 id="ncrDetailsTitle">NCR Full View</h3><div class="muted" id="ncrDetailsSubtitle">Non-Conformance Report Full Detail</div></div></div><div id="ncrDetailsBody" class="rework-view-content"></div><div class="actions rework-entry-actions rework-view-actions"><button type="button" onclick="closeModal('ncrDetailsModal')">Close</button><button type="button" class="primary" onclick="printNcrDetails()"><svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V3h12v6M6 18H4a2 2 0 0 0-2 2v5h2"/><path d="M6 14h12v7H6z"/></svg><span>Print</span></button></div></div></div>
+<div class="modal" id="ncrDetailsModal" role="dialog" aria-modal="true"><div class="dialog rework-view-dialog"><div class="dialoghead"><div><h3 id="ncrDetailsTitle">NCR Full View</h3><div class="muted" id="ncrDetailsSubtitle">Non-Conformance Report Full Detail</div></div></div><div id="ncrDetailsBody" class="rework-view-content"></div><div class="actions rework-entry-actions rework-view-actions"><button type="button" onclick="closeModal('ncrDetailsModal')">Close</button><button type="button" class="primary" onclick="printNcrDetails()"><svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 14h12v7H6z"/></svg><span>Print</span></button></div></div></div>
 <div class="modal" id="ncrModal"><div class="dialog ncr-dialog"><div class="dialoghead ncr-entry-head"><div class="ncr-entry-brand"><span class="ncr-entry-icon"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="11" y="8" width="26" height="34" rx="4"/><path d="M18 8.5h12v6H18zM17 23h14M17 30h8M17 36h6M27 33l3 3 6-8"/></svg></span><div><h3>Add Non-Conformance Report</h3><div class="muted">Record non-conformities, corrective actions, and assigned personnel.</div></div></div><button type="button" aria-label="Close" onclick="closeModal('ncrModal')">✕</button></div>
 <form id="ncrForm" onsubmit="submitNcr(event)">
 <section class="panel ncr-form-section"><div class="ncr-section-heading">NCR INFORMATION</div><div class="fields">
@@ -4451,7 +4451,7 @@ function buildNcrPrintableForm(rec){
  const divider=document.createElement('span');divider.className='rework-print-brand-divider';
  const heading=document.createElement('div');heading.className='rework-print-heading';const title=document.createElement('strong');title.textContent='Non-Conformance Report';heading.append(title);
  const qcDivider=document.createElement('span');qcDivider.className='rework-print-brand-divider rework-print-qc-divider';
- const qcBrand=document.createElement('div');qcBrand.className='rework-qc-brand';qcBrand.innerHTML='<strong>QAQC Department</strong>';
+ const qcBrand=document.createElement('div');qcBrand.className='rework-qc-brand';qcBrand.innerHTML='<strong>QAQC<br>Department</strong>';
  mast.append(brand,divider,heading,qcDivider,qcBrand);wrap.append(mast);
  const green=document.createElement('div');green.className='rework-print-green-rule';wrap.append(green);
  const clean=v=>String(v==null?'':v).replace(/\\n/g,' ').replace(/\s{2,}/g,' ').trim();
@@ -12345,17 +12345,17 @@ body:has(#recordFilters.punchlist-filterbar) #dashboardCards.punchlist-dashboard
 }
 #ncrDetailsModal .rework-view-actions button{
  display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:8px!important;
- min-width:125px!important;min-height:48px!important;padding:7px 17px!important;
- border-radius:8px!important;font-size:15px!important;font-weight:850!important;
+ min-width:100px!important;min-height:36px!important;height:36px!important;padding:0 15px!important;
+ border-radius:8px!important;font-size:13px!important;font-weight:800!important;
 }
 #ncrDetailsModal .rework-view-actions button:not(.primary){
  order:1!important;border:1.5px solid #1264ff!important;background:#fff!important;color:#0752e8!important;
 }
 #ncrDetailsModal .rework-view-actions button.primary{
- order:2!important;min-width:185px!important;background:#08a83e!important;
+ order:2!important;min-width:100px!important;background:#08a83e!important;
  border:1.5px solid #08a83e!important;color:#fff!important;
 }
-#ncrDetailsModal .rework-view-actions button.primary svg{width:21px!important;height:21px!important;flex:0 0 21px!important}
+#ncrDetailsModal .rework-view-actions button.primary svg{width:16px!important;height:16px!important;flex:0 0 16px!important}
 #ncrDetailsModal .ncr-print-sheet{
  display:block!important;box-sizing:border-box!important;width:100%!important;max-width:none!important;
  margin:0!important;padding:0!important;
@@ -12388,7 +12388,7 @@ body:has(#recordFilters.punchlist-filterbar) #dashboardCards.punchlist-dashboard
 #ncrDetailsModal .ncr-print-sheet .rework-qc-brand{
  display:flex!important;align-items:center!important;justify-content:center!important;
  width:155px!important;min-width:0!important;min-height:60px!important;text-align:center!important;
- font-size:11px!important;font-weight:900!important;line-height:1.15!important;white-space:normal!important;
+ font-size:17px!important;font-weight:900!important;line-height:1.08!important;white-space:normal!important;
 }
 #ncrDetailsModal .ncr-print-sheet .rework-print-green-rule{
  display:block!important;width:100%!important;height:3px!important;min-height:3px!important;
@@ -12428,7 +12428,7 @@ body:has(#recordFilters.punchlist-filterbar) #dashboardCards.punchlist-dashboard
 }
 #ncrDetailsModal .ncr-print-sheet .rework-print-signatures{
  display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;
- gap:22px!important;width:100%!important;box-sizing:border-box!important;padding-top:20px!important;
+ gap:0!important;width:100%!important;box-sizing:border-box!important;margin:24px 0 17px!important;padding-top:18px!important;
  border-top:3px solid #079b48!important;
 }
 #ncrDetailsModal .ncr-print-sheet .rework-print-brand-divider,
@@ -12454,6 +12454,11 @@ body:has(#recordFilters.punchlist-filterbar) #dashboardCards.punchlist-dashboard
  #ncrDetailsModal .ncr-print-sheet .rework-print-table{width:100%!important;table-layout:fixed!important}
 }
 </style>
+#ncrDetailsModal .ncr-print-signature{min-height:94px!important;text-align:center!important;padding:4px 8px!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:flex-end!important;gap:3px!important}
+#ncrDetailsModal .ncr-print-signature .rework-print-signer{order:0!important;display:block!important;min-height:16px!important;width:100%!important;text-align:center!important;font-size:12px!important;font-weight:700!important;line-height:1.15!important}
+#ncrDetailsModal .ncr-print-signature .rework-print-signature-line{order:1!important;width:88%!important;margin:0 auto 7px!important}
+#ncrDetailsModal .ncr-print-signature .rework-print-role{order:2!important;display:block!important;margin:1px 0 0!important;text-align:center!important;font-size:10px!important;font-weight:700!important}
+
 </body></html>
 
 <style id="punchlist-final-jo-dashboard-and-filter-match-20261212">
