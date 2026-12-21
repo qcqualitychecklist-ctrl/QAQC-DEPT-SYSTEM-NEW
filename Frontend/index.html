@@ -4524,7 +4524,23 @@ function openPdiDecisionModal(rec){
   if(decision==='Approved')updated['QC in Charge']=qc.value.trim();
   if(decision==='Rescheduled'){updated['Date of PDI']=date.value;updated.Time=time.value;}
   const logo=document.querySelector('.system-topbar-logo');
-  const requestHtml='<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Pre-Delivery Inspection Request</title>'+pdiRequestPrintStyles()+'</head><body>'+buildPdiRequestMarkup(updated,logo?logo.src:'',decision)+'\n\n</body></html>';
+  const requestHtml='<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Pre-Delivery Inspection Request</title>'+pdiRequestPrintStyles()+'</head><body>'+buildPdiRequestMarkup(updated,logo?logo.src:'',decision)+'\n\n
+<style id="qaqc-global-monitoring-record-table-position-standard-20261221">
+/* Use Rework Monitoring's toolbar-to-record-table geometry across every monitoring module. */
+body:has(#monitoringPanel>.tablewrap table) #monitoringPanel>.toolbar{
+  position:static!important;top:auto!important;transform:none!important;
+  display:flex!important;align-items:center!important;
+  min-height:30px!important;height:30px!important;max-height:30px!important;
+  margin:-4px 0 7px!important;padding:0!important;
+  box-sizing:border-box!important;
+}
+body:has(#monitoringPanel>.tablewrap table) #monitoringPanel>.tablewrap{
+  position:static!important;top:auto!important;transform:none!important;
+  margin:0!important;
+}
+</style>
+
+</body></html>';
   const payload={status:decision,qcInCharge:qc.value.trim(),reason:reason.value.trim(),newDate:date.value,newTime:time.value};
   save.disabled=true;save.textContent='Saving…';
   callServer('updatePdiStatusAndNotify',[ref,payload,requestHtml],result=>{
