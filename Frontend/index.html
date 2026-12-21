@@ -14636,4 +14636,23 @@ html body #monitoringPanel :is(
   font-size:11px!important;
   font-weight:700!important;
 }
+
+/* FINAL: badge typography applies ONLY to badge elements inside monitoring table record cells. */
+html body #monitoringPanel .tablewrap table tbody td :is(
+  [class*="badge"],[class*="Badge"],
+  [class*="pill"],[class*="Pill"],
+  [class*="status"],[class*="Status"],
+  [class*="tag"],[class*="Tag"],
+  [class*="category"],[class*="Category"],
+  [class*="section"],[class*="Section"],
+  [class*="mount"],[class*="Mount"],
+  [class*="option"],[class*="Option"],
+  [class*="classif"],[class*="Classif"],
+  [class*="timeliness"],[class*="Timeliness"]
+){
+  font-family:Arial,Helvetica,sans-serif!important;
+  font-size:11px!important;
+  font-weight:700!important;
+}
+
 </style>
