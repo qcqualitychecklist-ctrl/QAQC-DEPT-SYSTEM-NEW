@@ -14724,14 +14724,33 @@ html body #monitoringPanel table tbody td :is(
 }
 
 
-/* FINAL TYPOGRAPHY OVERRIDE: force Arial 11px on table headers and all record text.
-   Do not set font-weight here; badge-specific 700 bold rules remain in control. */
+/* FINAL TABLE TYPOGRAPHY: header Arial 11px; record/body Arial 10px.
+   Keep badge labels at Arial 11px bold without changing their dimensions. */
 html body #monitoringPanel .tablewrap table thead th,
-html body #monitoringPanel .tablewrap table thead th *,
+html body #monitoringPanel .tablewrap table thead th *{
+  font-family:Arial,Helvetica,sans-serif!important;
+  font-size:11px!important;
+}
 html body #monitoringPanel .tablewrap table tbody td,
 html body #monitoringPanel .tablewrap table tbody td *{
   font-family:Arial,Helvetica,sans-serif!important;
+  font-size:10px!important;
+}
+/* Preserve badge typography independently from the smaller record text. */
+html body #monitoringPanel .tablewrap table tbody td :is(
+  .pill,.fgts-category-badge,.transfer-option-badge,.transfer-category-badge,
+  .transfer-status-pill,.status-select,.punchlist-badge,.punchlist-status-button,
+  .ncr-status-toggle,.pdi-status-action,.complaint-company-badge,
+  .rework-summary-pill,.rework-active-pill,.rework-person-tag,
+  [class*="badge"],[class*="Badge"],[class*="pill"],[class*="Pill"],
+  [class*="status"],[class*="Status"],[class*="tag"],[class*="Tag"],
+  [class*="category"],[class*="Category"],[class*="section"],[class*="Section"],
+  [class*="mount"],[class*="Mount"],[class*="option"],[class*="Option"],
+  [class*="classif"],[class*="Classif"],[class*="timeliness"],[class*="Timeliness"]
+){
+  font-family:Arial,Helvetica,sans-serif!important;
   font-size:11px!important;
+  font-weight:700!important;
 }
 
 </style>
