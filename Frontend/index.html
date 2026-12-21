@@ -12480,15 +12480,6 @@ body:has(#recordFilters.punchlist-filterbar) #dashboardCards.punchlist-dashboard
 
 
 
-<style id="monitoring-header-height-match-transfer">
-/* Match only the vertical header-cell sizing used by Transfer Monitoring.
-   Preserve each module's horizontal padding, font, colors, and wrapping. */
-#monitoringPanel .tablewrap table:not(.transfer-monitoring-table) thead th{
-  padding-top:11px!important;
-  padding-bottom:11px!important;
-  line-height:1.25!important;
-}
-</style>
 </body></html>
 
 <style id="punchlist-final-jo-dashboard-and-filter-match-20261212">
@@ -14841,5 +14832,16 @@ html body:not(#qaqc-legacy-override-a):not(#qaqc-legacy-override-b) #monitoringP
   font-family:Arial,Helvetica,sans-serif!important;
   font-size:11px!important;
   font-weight:400!important;
+}
+</style>
+
+<style id="monitoring-header-height-match-transfer-final">
+/* Final authority: match non-Transfer monitoring header height to Transfer's 11px vertical padding.
+   High specificity is intentional so module-specific 13px header rules cannot override it.
+   Horizontal padding, typography, colors, and body rows remain untouched. */
+html body #monitoringPanel#monitoringPanel#monitoringPanel table:not(.transfer-monitoring-table) thead th{
+  padding-top:11px!important;
+  padding-bottom:11px!important;
+  line-height:1.25!important;
 }
 </style>
