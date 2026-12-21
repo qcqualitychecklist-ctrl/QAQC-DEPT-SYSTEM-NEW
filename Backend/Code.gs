@@ -876,6 +876,7 @@ function sortModuleRecordsNewestFirst_(moduleName, records) {
 }
 
 
+function ensureNcrSchema_(sh){if(!sh)throw new Error('NCR Monitoring database is not prepared yet.');const last=Math.max(sh.getLastColumn(),1),headers=sh.getRange(1,1,1,last).getDisplayValues()[0].map(v=>String(v||'').trim());if(!headers.includes('Attachments JSON')){const col=sh.getLastColumn()+1;sh.getRange(1,col).setValue('Attachments JSON').setFontWeight('bold').setBackground('#142b4a').setFontColor('#ffffff');headers.push('Attachments JSON')}return headers}
 function saveNcr_(input){
  if(!input)throw new Error('No NCR data received.');
  const ss=SpreadsheetApp.openById(DATABASE_ID),sh=ss.getSheetByName(NCR_SHEET);
@@ -909,6 +910,36 @@ function saveNcr_(input){
   invalidateModuleCache_('NCR Monitoring');
   return {ok:true,recordId:ref,message:row>0?'NCR record updated.':'NCR record saved.'};
  }finally{lock.releaseLock()}
+}
+function startNcrAttachmentUpload(reference,fileName,mimeType,fileSize){
+ const ref=String(reference||'').trim(),name=String(fileName||'attachment').trim(),mime=String(mimeType||'application/octet-stream'),size=Number(fileSize||0);
+ if(!/^NCR-\d{8}-\d{3,}$/.test(ref))throw new Error('Invalid NCR Reference Number.');
+ if(!name||!size||size>200*1024*1024)throw new Error('Invalid attachment name or size. Maximum total size is 200 MB.');
+ const roots=DriveApp.getFoldersByName('QAQC NCR Attachments'),root=roots.hasNext()?roots.next():DriveApp.createFolder('QAQC NCR Attachments');
+ const folders=root.getFoldersByName(ref),folder=folders.hasNext()?folders.next():root.createFolder(ref);
+ const metadata={name:name,mimeType:mime,parents:[folder.getId()]};
+ const response=UrlFetchApp.fetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=resumable&fields=id,name,mimeType,webViewLink',{method:'post',contentType:'application/json; charset=UTF-8',payload:JSON.stringify(metadata),headers:{Authorization:'Bearer '+ScriptApp.getOAuthToken(),'X-Upload-Content-Type':mime,'X-Upload-Content-Length':String(size)},muteHttpExceptions:true,followRedirects:false});
+ const code=response.getResponseCode(),headers=response.getHeaders(),sessionUrl=headers.Location||headers.location||'';
+ if(code!==200||!sessionUrl)throw new Error('Google Drive could not start the NCR attachment upload. HTTP '+code+'.');
+ const token=Utilities.getUuid().replace(/-/g,'');CacheService.getScriptCache().put('ncr_upload_'+token,sessionUrl,3600);
+ return {ok:true,uploadToken:token,folderUrl:folder.getUrl()};
+}
+function uploadNcrAttachmentChunk(uploadToken,base64Chunk,start,end,total,mimeType){
+ const token=String(uploadToken||''),sessionUrl=CacheService.getScriptCache().get('ncr_upload_'+token);if(!sessionUrl)throw new Error('NCR attachment upload session expired. Please select the files again.');
+ const from=Number(start),to=Number(end),size=Number(total),mime=String(mimeType||'application/octet-stream');if(!isFinite(from)||!isFinite(to)||!isFinite(size)||from<0||to<=from||to>size||to-from>8*1024*1024)throw new Error('Invalid NCR attachment chunk range.');
+ const bytes=Utilities.base64Decode(String(base64Chunk||''));if(bytes.length!==to-from)throw new Error('NCR attachment chunk size did not match the requested range.');
+ const response=UrlFetchApp.fetch(sessionUrl,{method:'put',contentType:mime,payload:bytes,headers:{'Content-Range':'bytes '+from+'-'+(to-1)+'/'+size},muteHttpExceptions:true,followRedirects:false});const code=response.getResponseCode();if(code===308)return {ok:true,done:false};
+ if(code===200||code===201){const file=JSON.parse(response.getContentText()||'{}');CacheService.getScriptCache().remove('ncr_upload_'+token);if(!file.id)throw new Error('Google Drive completed the NCR attachment upload but did not return a file ID.');const driveFile=DriveApp.getFileById(file.id);file.webViewLink=driveFile.getUrl();return {ok:true,done:true,file:file}}
+ throw new Error('Google Drive NCR attachment upload failed. HTTP '+code+': '+response.getContentText().slice(0,300));
+}
+function saveNcrAttachments(reference,attachments){
+ const ref=String(reference||'').trim(),list=Array.isArray(attachments)?attachments:[];if(!/^NCR-\d{8}-\d{3,}$/.test(ref)||!list.length)throw new Error('Invalid NCR attachment details.');
+ const ss=SpreadsheetApp.openById(DATABASE_ID),sh=ss.getSheetByName(NCR_SHEET);if(!sh)throw new Error('NCR Monitoring database is not prepared.');const headers=ensureNcrSchema_(sh),refCol=headers.indexOf('Reference'),jsonCol=headers.indexOf('Attachments JSON');if(refCol<0||jsonCol<0)throw new Error('NCR attachment columns are missing.');
+ const data=sh.getDataRange().getValues();let row=-1;for(let i=1;i<data.length;i++)if(String(data[i][refCol]||'').trim()===ref){row=i+1;break}if(row<0)throw new Error('NCR record '+ref+' was not found. Save the NCR before uploading files.');
+ const roots=DriveApp.getFoldersByName('QAQC NCR Attachments');if(!roots.hasNext())throw new Error('NCR Drive folder was not found.');const folders=roots.next().getFoldersByName(ref);if(!folders.hasNext())throw new Error('The NCR Reference folder was not found in Drive.');const folder=folders.next();
+ let existing=[];try{existing=JSON.parse(String(sh.getRange(row,jsonCol+1).getValue()||'[]'))}catch(e){}if(!Array.isArray(existing))existing=[];
+ const safe=list.map(item=>{const id=String(item.fileId||'').trim();if(!id)throw new Error('An uploaded NCR file is missing its Drive ID.');const file=DriveApp.getFileById(id),parents=file.getParents();let belongs=false;while(parents.hasNext())if(parents.next().getId()===folder.getId()){belongs=true;break}if(!belongs)throw new Error('An uploaded file does not belong to NCR '+ref+'.');return {fileId:id,fileName:file.getName(),mimeType:file.getMimeType(),size:file.getSize(),url:file.getUrl(),folderUrl:folder.getUrl()}});
+ sh.getRange(row,jsonCol+1).setValue(JSON.stringify(existing.concat(safe)));invalidateModuleCache_('NCR Monitoring');return {ok:true,count:existing.length+safe.length,folderUrl:folder.getUrl()};
 }
 function updateNcrStatus(reference,status,dateClosed){
  const ref=String(reference||'').trim(),next=String(status||'').trim(),closedDate=String(dateClosed||'').trim();
