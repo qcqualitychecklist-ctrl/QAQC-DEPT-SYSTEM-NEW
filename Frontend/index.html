@@ -14607,12 +14607,12 @@ html body:has(#monitoringPanel) #monitoringPanel:not(#qaqc-typography-scope) .ta
 
 /* Final approved table typography for all monitoring modules */
 html body:has(#monitoringPanel) #monitoringPanel:not(#qaqc-typography-scope) .tablewrap table:not(#qaqc-typography-table) thead th{
-  font-family:Arial,Helvetica,sans-serif!important;
-  font-size:11px!important;
+  font-family:Arial!important;
+  font-size:12px!important;
 }
 html body:has(#monitoringPanel) #monitoringPanel:not(#qaqc-typography-scope) .tablewrap table:not(#qaqc-typography-table) tbody td{
-  font-family:Arial,Helvetica,sans-serif!important;
-  font-size:10px!important;
+  font-family:Arial!important;
+  font-size:11px!important;
 }
 
 /* Monitoring tables: use Arial consistently for every badge/pill label. */
@@ -14724,9 +14724,9 @@ html body #monitoringPanel table tbody td :is(
 }
 
 
-/* Shared monitoring table typography: headers and records both use Arial 11px. */
+/* Table text only: keep header and record typography at Arial 11px. Badge typography remains controlled by the badge observer below. */
 #monitoringPanel .tablewrap table thead th,
-#monitoringPanel .tablewrap table tbody td{
+#monitoringPanel .tablewrap table tbody td:not(.pill):not([class*="badge" i]):not([class*="status" i]):not([class*="tag" i]){
   font-family:Arial,Helvetica,sans-serif!important;
   font-size:11px!important;
 }
