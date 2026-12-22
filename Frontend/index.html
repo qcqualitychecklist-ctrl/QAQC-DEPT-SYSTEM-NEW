@@ -14184,38 +14184,28 @@ body.complaint-monitoring-active #monitoringPanel .tablewrap table.complaint-tab
 }
 </style>
 <style id="complaint-dashboard-column-row-fixes-20261222">
-/* Complaint dashboard: white cards, labels slightly higher, unique company icons and matched icon/value colors. */
-body.complaint-monitoring-active #dashboardCards.complaint-dashboard>.dash-card{display:flex!important;flex-direction:row!important;align-items:flex-start!important;justify-content:space-between!important;background:#fff!important;border:1px solid #dce3eb!important}
-body.complaint-monitoring-active #dashboardCards.complaint-dashboard .dash-card-info{display:flex!important;flex-direction:column!important;align-items:flex-start!important;justify-content:flex-start!important;flex:1 1 auto!important;min-width:0!important;padding-top:2px!important}
-body.complaint-monitoring-active #dashboardCards.complaint-dashboard .dash-label{align-self:flex-start!important;margin:0!important;text-align:left!important}
-body.complaint-monitoring-active #dashboardCards.complaint-dashboard .dash-value{align-self:flex-start!important;margin:7px 0 0!important;text-align:left!important}
-body.complaint-monitoring-active #dashboardCards.complaint-dashboard .dash-icon{align-self:center!important;display:grid!important;place-items:center!important;flex:0 0 34px!important;width:34px!important;height:34px!important;margin:0 0 0 8px!important}
-body.complaint-monitoring-active #dashboardCards.complaint-dashboard>.dash-card.complaint-total .dash-value,
-body.complaint-monitoring-active #dashboardCards.complaint-dashboard>.dash-card.complaint-total .dash-icon,
-body.complaint-monitoring-active #dashboardCards.complaint-dashboard>.dash-card.complaint-total .dash-icon svg,
-body.complaint-monitoring-active #dashboardCards.complaint-dashboard>.dash-card.complaint-total .dash-icon svg *{color:#2563eb!important;stroke:#2563eb!important}
-body.complaint-monitoring-active #dashboardCards.complaint-dashboard>.dash-card.complaint-qty .dash-value,
-body.complaint-monitoring-active #dashboardCards.complaint-dashboard>.dash-card.complaint-qty .dash-icon,
-body.complaint-monitoring-active #dashboardCards.complaint-dashboard>.dash-card.complaint-qty .dash-icon svg,
-body.complaint-monitoring-active #dashboardCards.complaint-dashboard>.dash-card.complaint-qty .dash-icon svg *{color:#7c3aed!important;stroke:#7c3aed!important}
-body.complaint-monitoring-active #dashboardCards.complaint-dashboard>.dash-card.ncr-open .dash-value,
-body.complaint-monitoring-active #dashboardCards.complaint-dashboard>.dash-card.ncr-open .dash-icon,
-body.complaint-monitoring-active #dashboardCards.complaint-dashboard>.dash-card.ncr-open .dash-icon svg,
-body.complaint-monitoring-active #dashboardCards.complaint-dashboard>.dash-card.ncr-open .dash-icon svg *{color:#d97706!important;stroke:#d97706!important}
-body.complaint-monitoring-active #dashboardCards.complaint-dashboard>.dash-card.ncr-closed .dash-value,
-body.complaint-monitoring-active #dashboardCards.complaint-dashboard>.dash-card.ncr-closed .dash-icon,
-body.complaint-monitoring-active #dashboardCards.complaint-dashboard>.dash-card.ncr-closed .dash-icon svg,
-body.complaint-monitoring-active #dashboardCards.complaint-dashboard>.dash-card.ncr-closed .dash-icon svg *{color:#16a34a!important;stroke:#16a34a!important}
+/* Complaint table: hard square edges on every record cell and a wider single-line complainant column. */
+body.complaint-monitoring-active #monitoringPanel .tablewrap,
 body.complaint-monitoring-active #monitoringPanel .tablewrap table.complaint-table,
 body.complaint-monitoring-active #monitoringPanel .tablewrap table.complaint-table thead,
 body.complaint-monitoring-active #monitoringPanel .tablewrap table.complaint-table tbody,
 body.complaint-monitoring-active #monitoringPanel .tablewrap table.complaint-table tr,
+body.complaint-monitoring-active #monitoringPanel .tablewrap table.complaint-table th,
+body.complaint-monitoring-active #monitoringPanel .tablewrap table.complaint-table td,
+body.complaint-monitoring-active #monitoringPanel .tablewrap table.complaint-table tr:first-child td,
+body.complaint-monitoring-active #monitoringPanel .tablewrap table.complaint-table tr:last-child td,
 body.complaint-monitoring-active #monitoringPanel .tablewrap table.complaint-table th:first-child,
 body.complaint-monitoring-active #monitoringPanel .tablewrap table.complaint-table th:last-child,
 body.complaint-monitoring-active #monitoringPanel .tablewrap table.complaint-table td:first-child,
-body.complaint-monitoring-active #monitoringPanel .tablewrap table.complaint-table td:last-child{border-radius:0!important}
-body.complaint-monitoring-active #monitoringPanel .tablewrap table.complaint-table tbody tr,
-body.complaint-monitoring-active #monitoringPanel .tablewrap table.complaint-table tbody td{border-radius:0!important}
+body.complaint-monitoring-active #monitoringPanel .tablewrap table.complaint-table td:last-child{
+ border-radius:0!important;
+}
+/* Name of Complainant is column 5: widen it and never wrap or truncate the text. */
+body.complaint-monitoring-active #monitoringPanel .tablewrap table.complaint-table th:nth-child(5),
+body.complaint-monitoring-active #monitoringPanel .tablewrap table.complaint-table td:nth-child(5){
+ width:250px!important;min-width:250px!important;max-width:250px!important;
+ white-space:nowrap!important;overflow:visible!important;text-overflow:clip!important;
+}
 </style>
 <style id="complaint-toolbar-allowlist-20261222">
 /* Complaint toolbar: only the existing Prepare Database and Add Complaint actions remain visible. */
