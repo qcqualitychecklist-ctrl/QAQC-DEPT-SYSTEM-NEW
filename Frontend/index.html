@@ -5640,7 +5640,7 @@ function runComplaintServer(method,args){
 function readComplaintBlobBase64(blob){
  return new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result||'').split(',').pop());reader.onerror=()=>reject(new Error('Unable to read an attachment.'));reader.readAsDataURL(blob)});
 }
-async async function restoreGuestSession(){
+async function restoreGuestSession(){
  let active=false;try{active=localStorage.getItem(QAQC_GUEST_KEY)==='1';}catch(e){}
  if(!active)return false;
  window.qaqcCurrentUser={fullName:'Guest User',role:'Guest Access'};
