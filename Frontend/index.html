@@ -12579,7 +12579,7 @@ body.complaint-monitoring-active #monitoringPanel>.tablewrap{
  max-height:68vh!important;margin:0!important;border:1px solid #e1e7ef!important;border-radius:8px!important;overflow:auto!important;
 }
 body.complaint-monitoring-active #monitoringPanel .tablewrap table.complaint-table{
- width:1960px!important;min-width:1960px!important;max-width:none!important;table-layout:fixed!important;
+ width:max-content!important;min-width:100%!important;max-width:none!important;table-layout:auto!important;
  border-collapse:separate!important;border-spacing:0!important;white-space:nowrap!important;
  font-family:Arial,Helvetica,sans-serif!important;font-size:11px!important;
 }
@@ -12597,12 +12597,9 @@ body.complaint-monitoring-active #monitoringPanel .tablewrap table.complaint-tab
  text-align:center!important;vertical-align:middle!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;
 }
 body.complaint-monitoring-active #monitoringPanel .tablewrap table.complaint-table tbody tr:hover td{background:#f7faff!important}
-body.complaint-monitoring-active #monitoringPanel .tablewrap table.complaint-table th:nth-child(1),
-body.complaint-monitoring-active #monitoringPanel .tablewrap table.complaint-table td:nth-child(1){width:125px!important;min-width:125px!important;max-width:125px!important}
-body.complaint-monitoring-active #monitoringPanel .tablewrap table.complaint-table th:nth-child(11),
-body.complaint-monitoring-active #monitoringPanel .tablewrap table.complaint-table td:nth-child(11){width:260px!important;min-width:260px!important;max-width:260px!important}
+/* Column widths are content-driven; no arbitrary fixed widths. */
 body.complaint-monitoring-active #monitoringPanel .tablewrap table.complaint-table td.actioncell{
- min-width:280px!important;max-width:none!important;white-space:nowrap!important;overflow:visible!important;text-overflow:clip!important;
+ width:auto!important;min-width:0!important;max-width:none!important;white-space:nowrap!important;overflow:visible!important;text-overflow:clip!important;
 }
 body.complaint-monitoring-active #monitoringPanel .tablewrap table.complaint-table td.actioncell button{margin:1px 2px!important}
 @media(max-width:1100px){
@@ -14184,27 +14181,15 @@ body.complaint-monitoring-active #monitoringPanel .tablewrap table.complaint-tab
 }
 </style>
 <style id="complaint-dashboard-column-row-fixes-20261222">
-/* Complaint table: hard square edges on every record cell and a wider single-line complainant column. */
+/* Complaint table cells use natural text width; keep the record edges square. */
 body.complaint-monitoring-active #monitoringPanel .tablewrap,
 body.complaint-monitoring-active #monitoringPanel .tablewrap table.complaint-table,
 body.complaint-monitoring-active #monitoringPanel .tablewrap table.complaint-table thead,
 body.complaint-monitoring-active #monitoringPanel .tablewrap table.complaint-table tbody,
 body.complaint-monitoring-active #monitoringPanel .tablewrap table.complaint-table tr,
 body.complaint-monitoring-active #monitoringPanel .tablewrap table.complaint-table th,
-body.complaint-monitoring-active #monitoringPanel .tablewrap table.complaint-table td,
-body.complaint-monitoring-active #monitoringPanel .tablewrap table.complaint-table tr:first-child td,
-body.complaint-monitoring-active #monitoringPanel .tablewrap table.complaint-table tr:last-child td,
-body.complaint-monitoring-active #monitoringPanel .tablewrap table.complaint-table th:first-child,
-body.complaint-monitoring-active #monitoringPanel .tablewrap table.complaint-table th:last-child,
-body.complaint-monitoring-active #monitoringPanel .tablewrap table.complaint-table td:first-child,
-body.complaint-monitoring-active #monitoringPanel .tablewrap table.complaint-table td:last-child{
+body.complaint-monitoring-active #monitoringPanel .tablewrap table.complaint-table td{
  border-radius:0!important;
-}
-/* Name of Complainant is column 5: widen it and never wrap or truncate the text. */
-body.complaint-monitoring-active #monitoringPanel .tablewrap table.complaint-table th:nth-child(5),
-body.complaint-monitoring-active #monitoringPanel .tablewrap table.complaint-table td:nth-child(5){
- width:250px!important;min-width:250px!important;max-width:250px!important;
- white-space:nowrap!important;overflow:visible!important;text-overflow:clip!important;
 }
 </style>
 <style id="complaint-toolbar-allowlist-20261222">
