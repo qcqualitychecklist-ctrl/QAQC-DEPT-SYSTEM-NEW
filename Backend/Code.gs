@@ -1029,6 +1029,18 @@ function saveComplaint_(input){
  * Imports Google Form responses from the linked response tab into Complaint Monitoring.
  * The response-row key makes imports idempotent: a row is imported only once.
  */
+function isGoogleFormComplaintResponseSheet_(sheet){
+  if(!sheet)return false;
+  const headers=sheet.getRange(1,1,1,Math.max(sheet.getLastColumn(),1)).getDisplayValues()[0].map(v=>String(v||'').trim());
+  const required=['Timestamp','Company','Client/Project','Name of Complainant','Complain Description'];
+  return required.every(name=>headers.indexOf(name)>=0);
+}
+function findGoogleFormComplaintResponseSheet_(ss){
+  const sheets=ss.getSheets();
+  const byGid=sheets.find(sh=>sh.getSheetId()===COMPLAINT_FORM_RESPONSE_GID);
+  if(byGid&&isGoogleFormComplaintResponseSheet_(byGid))return byGid;
+  return sheets.find(isGoogleFormComplaintResponseSheet_)||null;
+}
 function ensureGoogleFormComplaintTrigger_(){
   const triggers=ScriptApp.getProjectTriggers();
   const matching=triggers.filter(t=>t.getHandlerFunction()==='handleGoogleFormComplaintSubmit_');
@@ -1038,18 +1050,22 @@ function ensureGoogleFormComplaintTrigger_(){
 function handleGoogleFormComplaintSubmit_(event){
   if(!event||!event.range)return;
   const source=event.range.getSheet();
-  if(!source||source.getSheetId()!==COMPLAINT_FORM_RESPONSE_GID)return;
+  if(!isGoogleFormComplaintResponseSheet_(source))return;
   importGoogleFormComplaintRow_(source,event.range.getRow());
 }
 function importGoogleFormComplaints_(){
   const ss=SpreadsheetApp.openById(DATABASE_ID);
-  const source=ss.getSheets().find(sh=>sh.getSheetId()===COMPLAINT_FORM_RESPONSE_GID);
-  if(!source)throw new Error('The CLIENT COMPLAINTS FORM response tab (GID '+COMPLAINT_FORM_RESPONSE_GID+') was not found in the QAQC Monitoring Database.');
+  const source=findGoogleFormComplaintResponseSheet_(ss);
+  if(!source)throw new Error('CLIENT COMPLAINTS FORM response tab was not found. The response tab must contain the Timestamp, Company, Client/Project, Name of Complainant, and Complain Description headers.');
   let imported=0;
   for(let row=2;row<=source.getLastRow();row++){
     if(importGoogleFormComplaintRow_(source,row))imported++;
   }
-  return {ok:true,imported:imported};
+  return {ok:true,imported:imported,sourceSheet:source.getName(),sourceGid:source.getSheetId(),sourceRows:Math.max(0,source.getLastRow()-1)};
+}
+function syncGoogleFormComplaintsNow(){
+  ensureGoogleFormComplaintTrigger_();
+  return importGoogleFormComplaints_();
 }
 function importGoogleFormComplaintRow_(source,rowNumber){
   const lock=LockService.getScriptLock();
