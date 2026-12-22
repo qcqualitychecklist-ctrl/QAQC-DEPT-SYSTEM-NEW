@@ -3367,7 +3367,6 @@ body:has(#recordFilters.rework-filterbar) #dashboardCards.rework-dashboard .dash
  </div>
 </section>
 
-<section id="publicComplaintPage" class="public-complaint-page" style="display:none"><div class="public-complaint-card"><header class="public-complaint-head"><h1>Complaint Form</h1><p>Please provide the details of your complaint. The information submitted will be forwarded to the QA/QC Department for review.</p></header><form id="publicComplaintForm" class="public-complaint-body" onsubmit="submitPublicComplaintForm(event)"><div id="publicComplaintMessage" class="public-complaint-message"></div><section class="public-complaint-section"><h2>Complainant Information</h2><div class="public-complaint-grid"><div class="public-complaint-field"><label for="pubDate">Date *</label><input id="pubDate" type="date" required></div><div class="public-complaint-field"><label for="pubName">Name of Complainant *</label><input id="pubName" placeholder="Enter your full name"></div><div class="public-complaint-field"><label for="pubCompany">Company *</label><select id="pubCompany" required><option value="">Select Company</option><option value="GEMCOR">Gemcor</option><option value="GPI">Gpi</option></select></div><div class="public-complaint-field"><label for="pubJO">J.O Number</label><input id="pubJO" placeholder="Enter J.O number"></div><div class="public-complaint-field"><label for="pubSO">S.O Number</label><input id="pubSO" required placeholder="Enter S.O number"></div><div class="public-complaint-field"><label for="pubClient">Client *</label><input id="pubClient" required placeholder="Enter client / company name"></div></div></section><section class="public-complaint-section"><h2>Items Concerned</h2><div id="publicComplaintItems"></div><button type="button" onclick="addPublicComplaintItem()">＋ Add Item</button><p class="public-complaint-note">Each item can have its own complaint description. You may add multiple items under the same J.O. Number.</p></section><section class="public-complaint-section"><h2>Photo / Video Attachment (Optional)</h2><div class="public-complaint-grid"><div class="public-complaint-field full"><input id="pubAttachment" type="file" multiple accept="image/*,video/mp4,video/quicktime,video/webm"><span class="public-complaint-note">You may attach multiple photos and videos. Maximum combined attachment size: 200 MB per complaint.</span></div></div></section><div class="public-complaint-actions"><span class="public-complaint-note">Fields marked with * are required. Your complaint will be recorded as Open for QA/QC review.</span><button id="publicComplaintSubmit" class="public-complaint-submit" type="submit">Submit Complaint</button></div></form></div></section>
 <section class="login-landing" id="loginLanding">
  <div class="access-card" id="accessCard">
   <div class="access-brand"><div class="access-logo">QC</div><div><h1>QAQC Department System</h1><p>Quality Assurance &amp; Quality Control</p></div></div>
@@ -3467,7 +3466,7 @@ body:has(#recordFilters.rework-filterbar) #dashboardCards.rework-dashboard .dash
 <button data-page="NCR Monitoring" onclick="switchPage('NCR Monitoring')" title="NCR Monitoring"><span aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m12 3 10 18H2zM12 9v5M12 17h.01"/></svg></span>NCR Monitoring</button>
 <button data-page="Complaint Monitoring" onclick="switchPage('Complaint Monitoring')" title="Complaint Monitoring"><span aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 4h16v13H9l-5 4zM8 9h8M8 13h5"/></svg></span>Complaint Monitoring</button>
 <button data-page="PDI Monitoring" onclick="switchPage('PDI Monitoring')" title="PDI Monitoring"><span aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 5h16v15H4zM8 9h8M8 13h8M8 17h4"/></svg></span>PDI Monitoring</button>
-<button data-page="Complain" onclick="openGuestComplaintForm()" title="Complain"><span aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 4h16v13H9l-5 4zM8 9h8"/></svg></span>Complain</button>
+<button data-page="Complain" type="button" onclick="window.open('https://docs.google.com/forms/d/e/1FAIpQLSd5qZqIZsfwnv_Vpaj3cr6a43Cb0TQ-cLm8273elTUpQ6iblg/viewform?usp=publish-editor','_blank','noopener')" title="CLIENT COMPLAINTS FORM"><span aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 4h16v13H9l-5 4zM8 9h8"/></svg></span>CLIENT COMPLAINTS FORM</button>
 <button data-page="PDI Request" onclick="openGuestPdiRequest()" title="PDI Request"><span aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 3h14v18H5zM8 8h8M8 12h8M8 16h5"/></svg></span>PDI Request</button>
 <button data-page="Reports" onclick="switchPage('Reports')" title="Reports"><span aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 20V4M4 20h17M8 16v-5h3v5M14 16V7h3v9"/></svg></span>Reports</button></nav>
 <button id="menuToggle" class="menu-toggle" type="button" aria-label="Hide main menu" aria-expanded="true" title="Hide main menu" onclick="toggleMainMenu()"><span></span><span></span><span></span></button></aside>
@@ -3612,7 +3611,7 @@ function openAddPunchlist(){
  bindPunchlistAutoFill();addPunchlistItem();el('punchlistSave').disabled=false;el('punchlistSave').querySelector('span').textContent='Save Punchlist';openModal('punchlistModal');
 }
 let editingPunchlistIds=[];
-let complaintHistoryEdit=null,pdiHistoryEdit=null;
+let pdiHistoryEdit=null;
 function submitPunchlist(ev){
  ev.preventDefault();const main={};el('punchlistMainFields').querySelectorAll('[data-punch-main]').forEach(x=>main[x.dataset.punchMain]=x.value.trim());
  const itemCards=[...el('punchlistItemsList').children],groups=[...el('punchlistDescriptionsList').children];
@@ -5605,31 +5604,20 @@ function scheduleQaqcIdleCheck(){
  qaqcIdleTimer=setTimeout(()=>{if(Date.now()-qaqcLastActivity>=QAQC_IDLE_LIMIT)logoutUser(true);else scheduleQaqcIdleCheck();},Math.min(remaining,15000));
 }
 
-const PUBLIC_COMPLAINT_MODE=new URLSearchParams(window.location.search).get('page')==='complaint';
 const PUBLIC_PDI_MODE=new URLSearchParams(window.location.search).get('page')==='pdi';
-function addPublicComplaintItem(item){
- const host=el('publicComplaintItems'),row=document.createElement('div');row.className='public-complaint-item';
- [['Item *','Item','Enter item'],['Panel Name','Panel Name','Enter panel name'],['Qty','Qty','0'],['Complaint Description *','Complaint Description','Describe the issue for this item...']].forEach(([label,key,placeholder])=>{const wrap=document.createElement('div');wrap.className='public-complaint-field';const l=document.createElement('label');l.textContent=label;const input=key==='Complaint Description'?document.createElement('textarea'):document.createElement('input');input.placeholder=placeholder;input.dataset.key=key;if(key==='Qty'){input.type='number';input.min='0.01';input.step='any'}input.value=item&&item[key]||'';wrap.append(l,input);row.append(wrap)});
- const remove=document.createElement('button');remove.type='button';remove.className='public-complaint-remove';remove.textContent='Remove';remove.onclick=()=>{if(host.children.length===1){row.querySelectorAll('input,textarea').forEach(x=>x.value='')}else row.remove()};row.append(remove);host.append(row);
-}
-function showPublicComplaintMessage(message,success){showStatus(!!success,success?'Submitted successfully':'Please check the form',message)}
-function showGuestComplaintToast(message){showStatus(true,'Complaint submitted successfully',message)}
-const QAQC_GUEST_COMPLAINT_HISTORY_KEY='qaqc_guest_complaint_history_v1';
+const QAQC_GUEST_PDI_HISTORY_KEY='qaqc_guest_pdi_history_v1';
 const QAQC_GUEST_PDI_HISTORY_KEY='qaqc_guest_pdi_history_v1';
 function readGuestHistory(key){
  try{const value=JSON.parse(localStorage.getItem(key)||'[]');return Array.isArray(value)?value:[]}catch(e){return []}
 }
 function persistGuestHistory(){
- try{
-  localStorage.setItem(QAQC_GUEST_COMPLAINT_HISTORY_KEY,JSON.stringify(guestComplaintHistory));
-  localStorage.setItem(QAQC_GUEST_PDI_HISTORY_KEY,JSON.stringify(guestPdiHistory));
- }catch(e){console.warn('Unable to persist guest history in this browser.',e)}
+ try{localStorage.setItem(QAQC_GUEST_PDI_HISTORY_KEY,JSON.stringify(guestPdiHistory));}
+ catch(e){console.warn('Unable to persist guest PDI history in this browser.',e)}
 }
 function clearGuestHistory(){
- try{localStorage.removeItem(QAQC_GUEST_COMPLAINT_HISTORY_KEY);localStorage.removeItem(QAQC_GUEST_PDI_HISTORY_KEY)}catch(e){}
- guestComplaintHistory=[];guestPdiHistory=[];
+ try{localStorage.removeItem(QAQC_GUEST_PDI_HISTORY_KEY)}catch(e){}
+ guestPdiHistory=[];
 }
-let guestComplaintHistory=readGuestHistory(QAQC_GUEST_COMPLAINT_HISTORY_KEY);
 let guestPdiHistory=readGuestHistory(QAQC_GUEST_PDI_HISTORY_KEY);
 
 function showPublicPdiMessage(message,success){showStatus(!!success,success?'Submitted successfully':'Please check the form',message)}
@@ -5675,100 +5663,7 @@ function runComplaintServer(method,args){
 function readComplaintBlobBase64(blob){
  return new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result||'').split(',').pop());reader.onerror=()=>reject(new Error('Unable to read an attachment.'));reader.readAsDataURL(blob)});
 }
-async function uploadComplaintAttachments(files,onProgress){
- const uploaded=[],chunkSize=8*1024*1024,total=files.reduce((n,f)=>n+f.size,0);let completed=0;
- for(const file of files){
-  const started=await runComplaintServer('startComplaintAttachmentUpload',[file.name,file.type,file.size]);
-  if(!started||!started.ok||!started.uploadToken)throw new Error(started&&started.message||'Unable to prepare attachment upload.');
-  let result=null;
-  for(let start=0;start<file.size;start+=chunkSize){
-   const end=Math.min(start+chunkSize,file.size),encoded=await readComplaintBlobBase64(file.slice(start,end));
-   result=await runComplaintServer('uploadComplaintAttachmentChunk',[started.uploadToken,encoded,start,end,file.size,file.type]);
-   if(!result||!result.ok)throw new Error(result&&result.message||'An attachment chunk could not be uploaded.');
-   completed+=end-start;if(onProgress)onProgress(Math.min(100,Math.round(completed/total*100)));
-  }
-  if(!result||!result.done||!result.file)throw new Error('The upload did not finish for '+file.name+'.');
-  uploaded.push({fileId:result.file.id,fileName:file.name,mimeType:file.type,size:file.size,url:result.file.webViewLink||''});
- }
- return uploaded;
-}
-async function submitPublicComplaintForm(event){
- event.preventDefault();const btn=el('publicComplaintSubmit'),files=[...el('pubAttachment').files],totalBytes=files.reduce((n,f)=>n+f.size,0),maxBytes=200*1024*1024,editing=complaintHistoryEdit;
- if(totalBytes>maxBytes){showPublicComplaintMessage('The combined size of all attachments must not exceed 200 MB.',false);return}
- const allowed=/^(image\/(jpeg|png|gif|webp)|video\/(mp4|quicktime|webm))$/;
- const invalid=files.find(f=>!allowed.test(f.type));if(invalid){showPublicComplaintMessage('Only JPG, PNG, GIF, WEBP, MP4, MOV, and WEBM files are allowed.',false);return}
- const items=[...el('publicComplaintItems').children].map(row=>{const x={};row.querySelectorAll('input,textarea').forEach(i=>x[i.dataset.key]=i.value.trim());return x});
- if(!items.length||items.some(x=>!x.Item||!x['Complaint Description'])){showPublicComplaintMessage('Please enter an Item and its Complaint Description for every item row.',false);return}
- const header={Date:el('pubDate').value,Company:el('pubCompany').value,Client:el('pubClient').value,'Name of Complainant':el('pubName').value,'J.O':el('pubJO').value,'S.O':el('pubSO').value},payload={header,items,recordId:editing?editing.id:''};
- const user=window.qaqcCurrentUser,accountUser=!!(user&&user.username&&user.role!=='Guest Access'),token=accountUser?qaqcAuthToken:'';
- btn.disabled=true;
- try{
-  let attachments=[];
-  if(files.length){btn.textContent='Uploading attachments 0%';attachments=await uploadComplaintAttachments(files,p=>btn.textContent='Uploading attachments '+p+'%');}
-  payload.attachments=attachments;btn.textContent=editing?'Saving Changes...':'Submitting complaint...';
-  const r=editing?await runComplaintServer('updatePublicComplaint',[payload,token,editing.editToken||'']):await runComplaintServer('submitPublicComplaint',[payload,token]);
-  btn.disabled=false;btn.textContent=editing?'Save Changes':'Submit Complaint';
-  if(!r||!r.ok){showPublicComplaintMessage(r&&r.message||'Unable to save complaint. Please try again.',false);return}
-  const previous=editing&&editing.record||{};
-  const localRecord={'Complaint ID':r.recordId||payload.recordId,'Complaint Ref. No.':r.referenceNo||previous['Complaint Ref. No.']||'',...header,Item:items.map(x=>x.Item).join(', '),'Panel Name':items.map(x=>x['Panel Name']).filter(Boolean).join(', '),Qty:items.map(x=>x.Qty).filter(Boolean).join(', '),'Complaint Description':items.map(x=>x.Item+': '+x['Complaint Description']).join(' | '),'Items JSON':JSON.stringify(items),'Attachment URL':previous['Attachment URL']||r.attachmentUrl||'','Attachments JSON':previous['Attachments JSON']||JSON.stringify(attachments),editToken:editing?editing.editToken:r.editToken};
-  el('publicComplaintForm').reset();btn.textContent='Submit Complaint';el('publicComplaintItems').innerHTML='';addPublicComplaintItem();const today=new Date(),localDate=new Date(today.getTime()-today.getTimezoneOffset()*60000).toISOString().slice(0,10);el('pubDate').value=localDate;
-  const workspace=el('guestComplainWorkspace'),formArea=el('guestComplainFormArea'),create=el('createGuestComplainButton'),notice=el('guestComplaintNotice');
-  if(editing){
-   complaintHistoryEdit=null;
-   if(accountUser)loadComplaintHistory();else{const index=guestComplaintHistory.findIndex(x=>String(x['Complaint ID'])===String(localRecord['Complaint ID']));if(index>=0)guestComplaintHistory[index]=localRecord;persistGuestHistory();renderComplaintHistory(guestComplaintHistory);}
-   if(formArea)formArea.style.display='none';if(el('complaintHistorySection'))el('complaintHistorySection').style.display='flex';if(create)create.style.display='';const exit=workspace?.querySelector('.guest-workspace-exit');if(exit)exit.style.display='none';
-   showGuestComplaintToast('Complaint updated: '+localRecord['Complaint ID']);return;
-  }
-  if(workspace){if(!accountUser){guestComplaintHistory.unshift(localRecord);persistGuestHistory();renderComplaintHistory(guestComplaintHistory)}if(formArea)formArea.style.display='none';if(create)create.style.display='';if(notice)notice.style.display='none';showGuestComplaintToast('Reference No.: '+r.recordId);if(accountUser)loadComplaintHistory();}
-  else showPublicComplaintMessage('Your complaint has been successfully submitted! Reference No.: '+r.recordId,true);
- }catch(err){btn.disabled=false;btn.textContent=editing?'Save Changes':'Submit Complaint';showPublicComplaintMessage(err&&err.message||String(err),false)}
-}
-function renderComplaintHistory(records){
- const host=el('complaintHistoryBody');if(!host)return;host.innerHTML='';
- if(!records||!records.length){const p=document.createElement('p');p.className='muted';p.textContent='No complaint history yet.';host.append(p);return}
- const table=document.createElement('table');table.className='complaint-history-table';
- const thead=document.createElement('thead'),hr=document.createElement('tr');
- ['Ref. No.','Date','Client','Action'].forEach(label=>{const th=document.createElement('th');th.textContent=label==='Ref. No.'?'Reference No.':label;hr.append(th)});thead.append(hr);table.append(thead);
- const body=document.createElement('tbody');
- records.forEach(rec=>{
-  const tr=document.createElement('tr');
-  [rec['Complaint Ref. No.']||'—',rec.Date||'—',rec.Client||'—'].forEach(value=>{const td=document.createElement('td');td.textContent=String(value);tr.append(td)});
-  const action=document.createElement('td'),view=button('Full View','small',()=>showComplaintHistoryDetails(rec)),edit=button('Edit','small',()=>editComplaintFromHistory(rec));edit.classList.add('complaint-history-edit-btn');
-  view.title='View full complaint';edit.title='Edit this complaint';action.append(view,document.createTextNode(' '),edit);tr.append(action);body.append(tr);
- });
- table.append(body);host.append(table);
-}
-function loadComplaintHistory(){
- const user=window.qaqcCurrentUser;if(!user||user.role==='Guest Access'){renderComplaintHistory(guestComplaintHistory);return}
- if(!qaqcAuthToken){const host=el('complaintHistoryBody');if(host)host.textContent='Please log out and log in again to securely access your complaint history.';return}
- callServer('getMyComplaintHistory',[qaqcAuthToken],r=>renderComplaintHistory(r&&r.records||[]),()=>{const host=el('complaintHistoryBody');if(host)host.textContent='Unable to load your complaint history. Please log in again.'});
-}
-function showComplaintHistoryDetails(rec){
- const old=el('complaintHistoryDetailsModal');if(old)old.remove();
- const modal=document.createElement('div');modal.id='complaintHistoryDetailsModal';modal.className='modal open';
- const dialog=document.createElement('div');dialog.className='dialog complaint-history-dialog';
- const head=document.createElement('div');head.className='dialoghead';
- const titleWrap=document.createElement('div');const h=document.createElement('h3');h.textContent='Complaint Details';const sub=document.createElement('div');sub.className='muted';sub.textContent='Complete saved information for complaint '+String(rec['Complaint Ref. No.']||rec['Complaint ID']||'');titleWrap.append(h,sub);head.append(titleWrap);
- const body=document.createElement('div');body.className='complaint-history-details-body';
- const addDetail=(label,value,full)=>{const row=document.createElement('div');row.className='complaint-detail-row'+(full?' full':'');const name=document.createElement('strong'),val=document.createElement('span');name.textContent=label;val.textContent=String(value||'—');row.append(name,val);body.append(row)};
- [['Ref. No.',rec['Complaint Ref. No.']||'—'],['Date',rec.Date],['Company',rec.Company],['Client',rec.Client],['Name of Complainant',rec['Name of Complainant']],['J.O',rec['J.O']],['S.O',rec['S.O']]].forEach(x=>addDetail(x[0],x[1],x[2]));
- let items=[];try{items=JSON.parse(rec['Items JSON']||'[]')}catch(e){}
- if(!items.length&&rec.Item)items=[{Item:rec.Item,'Panel Name':rec['Panel Name'],Qty:rec.Qty,'Complaint Description':rec['Complaint Description']}];
- const itemTitle=document.createElement('h4');itemTitle.className='complaint-items-title';itemTitle.textContent='Items Concerned';body.append(itemTitle);
- if(items.length){
-  const table=document.createElement('table');table.className='complaint-items-table';
-  const thead=document.createElement('thead'),hr=document.createElement('tr');
-  ['Item','Panel Name','Qty','Complaint Description','Person In Charge','Investigation'].forEach(label=>{const th=document.createElement('th');th.textContent=label==='Ref. No.'?'Reference No.':label;hr.append(th)});thead.append(hr);table.append(thead);
-  const tbody=document.createElement('tbody');
-  items.forEach(item=>{const tr=document.createElement('tr');[item.Item,item['Panel Name'],item.Qty,item['Complaint Description'],rec['Person Responsible']||rec['QC In-Charge'],rec.Investigation||rec.Cause].forEach(value=>{const td=document.createElement('td');td.textContent=String(value||'—');tr.append(td)});tbody.append(tr)});
-  table.append(tbody);body.append(table);
- }else addDetail('Items','No item details available.',true);
- if(rec['Attachment URL'])addDetail('Attachment','',true);
- if(rec['Attachment URL']){const last=body.lastElementChild,link=document.createElement('a');link.href=rec['Attachment URL'];link.target='_blank';link.rel='noopener';link.textContent='View Attachment';last.lastElementChild.replaceWith(link)}
- const actions=document.createElement('div');actions.className='complaint-details-actions';const close=document.createElement('button');close.type='button';close.className='primary';close.textContent='Close';close.onclick=()=>modal.remove();actions.append(close);
- dialog.append(head,body,actions);modal.append(dialog);modal.addEventListener('click',e=>{if(e.target===modal)modal.remove()});document.body.append(modal);
-}
-function restoreGuestSession(){
+async async function restoreGuestSession(){
  let active=false;try{active=localStorage.getItem(QAQC_GUEST_KEY)==='1';}catch(e){}
  if(!active)return false;
  window.qaqcCurrentUser={fullName:'Guest User',role:'Guest Access'};
@@ -6264,7 +6159,7 @@ function submitLogin(){
   startQaqcSession();
   updateSystemAccountHeader();
   // Clear any guest-only workspace left mounted before showing the authenticated monitoring view.
-  ['guestComplainWorkspace','guestPdiWorkspace'].forEach(id=>{const workspace=document.getElementById(id);if(workspace)workspace.style.display='none';});
+  ['guestPdiWorkspace'].forEach(id=>{const workspace=document.getElementById(id);if(workspace)workspace.style.display='none';});
   const monitoringPanel=document.getElementById('monitoringPanel'),statusPanel=document.getElementById('status');
   if(monitoringPanel)monitoringPanel.style.display='';
   if(statusPanel)statusPanel.style.display='';
@@ -6317,41 +6212,7 @@ function exitGuestMode(){
  const notice=document.getElementById('loginNotice');if(notice){notice.textContent='You have exited guest access.';notice.style.display='block';}
  applyLoginButtonEmphasis();
 }
-function editComplaintFromHistory(rec){
- const id=String(rec['Complaint ID']||'');if(!id){showPublicComplaintMessage('Complaint reference is missing.',false);return}
- const user=window.qaqcCurrentUser,accountUser=!!(user&&user.username&&user.role!=='Guest Access');
- if(!accountUser&&!rec.editToken){showPublicComplaintMessage('This complaint can no longer be edited after the guest session expires.',false);return}
- complaintHistoryEdit={id:id,editToken:rec.editToken||'',record:rec};
- if(!el('guestComplainWorkspace')||el('guestComplainWorkspace').style.display==='none')openGuestComplaintForm();
- const workspace=el('guestComplainWorkspace'),formArea=el('guestComplainFormArea'),history=el('complaintHistorySection'),create=el('createGuestComplainButton'),exit=workspace?.querySelector('.guest-workspace-exit');
- if(formArea)formArea.style.display='block';if(history)history.style.display='none';if(create)create.style.display='none';if(exit)exit.style.display='';
- el('publicComplaintForm').reset();el('pubDate').value=rec.Date||'';el('pubCompany').value=rec.Company||'';el('pubClient').value=rec.Client||'';el('pubName').value=rec['Name of Complainant']||'';el('pubJO').value=rec['J.O']||'';el('pubSO').value=rec['S.O']||'';
- const host=el('publicComplaintItems');host.innerHTML='';let items=[];try{items=JSON.parse(rec['Items JSON']||'[]')}catch(e){}
- if(!items.length)items=[{Item:rec.Item||'','Panel Name':rec['Panel Name']||'',Qty:rec.Qty||'','Complaint Description':rec['Complaint Description']||''}];
- items.forEach(item=>addPublicComplaintItem(item));el('pubAttachment').value='';el('publicComplaintSubmit').textContent='Save Changes';
- formArea?.scrollIntoView({behavior:'smooth',block:'start'});
-}
 
-function openGuestComplaintForm(){
- const app=el('qaqcApp'),page=el('publicComplaintPage'),main=document.querySelector('#qaqcApp main');if(!app||!page||!main)return;
- const pdiWorkspace=el('guestPdiWorkspace');if(pdiWorkspace)pdiWorkspace.style.display='none';
- app.style.display='grid';document.querySelectorAll('.nav button[data-page]').forEach(btn=>btn.classList.toggle('active',btn.dataset.page==='Complain'));
- currentPage='Complain';el('pageHeading').textContent='Complain Monitoring';el('pageDescription').textContent='Submit a complaint and review your complaint history.';
- el('status').style.display='none';el('monitoringPanel').style.display='none';el('loadingOverlay')?.classList.remove('show');let workspace=el('guestComplainWorkspace');
- if(!workspace){
-  workspace=document.createElement('section');workspace.id='guestComplainWorkspace';workspace.className='panel';workspace.style.cssText='display:flex;flex-direction:column;gap:16px;min-height:180px';
-  const action=document.createElement('div');action.style.cssText='display:flex;justify-content:flex-start;align-items:center';
-  const create=document.createElement('button');create.id='createGuestComplainButton';create.type='button';create.className='primary';create.textContent='＋ Create Complain';create.onclick=()=>{const form=el('guestComplainFormArea');if(form)form.style.display='block';const history=el('complaintHistorySection');if(history)history.style.display='none';create.style.display='none';const exit=workspace.querySelector('.guest-workspace-exit');if(exit)exit.style.display='';const today=new Date(),localDate=new Date(today.getTime()-today.getTimezoneOffset()*60000).toISOString().slice(0,10);const dateInput=el('pubDate');if(dateInput&&!dateInput.value)dateInput.value=localDate;if(!el('publicComplaintItems').children.length)addPublicComplaintItem();form?.scrollIntoView({behavior:'smooth',block:'start'})};
-  action.append(create);workspace.append(action);
-  const notice=document.createElement('div');notice.id='guestComplaintNotice';notice.className='public-complaint-message success';notice.style.display='none';workspace.append(notice);
-  const formArea=document.createElement('div');formArea.id='guestComplainFormArea';formArea.style.display='none';formArea.append(page.querySelector('.public-complaint-card'));workspace.append(formArea);
-  const history=document.createElement('section');history.id='complaintHistorySection';history.style.cssText='display:flex;flex-direction:column;gap:10px';const historyTitle=document.createElement('h3');historyTitle.textContent='Complaint History';historyTitle.style.cssText='margin:0;color:#18365d';const historyWrap=document.createElement('div');historyWrap.id='complaintHistoryBody';historyWrap.style.cssText='width:100%;overflow-x:auto';history.append(historyTitle,historyWrap);workspace.append(history);
-  const back=document.createElement('button');back.type='button';back.className='guest-workspace-exit';back.textContent='Exit';back.onclick=()=>returnGuestToWorkspace('complaint');back.style.cssText='align-self:flex-start;display:none';workspace.append(back);
-  const intro=main.querySelector('.intro');intro?.insertAdjacentElement('afterend',workspace);
- }
- workspace.style.display='flex';if(el('guestComplainFormArea'))el('guestComplainFormArea').style.display='none';if(el('complaintHistorySection'))el('complaintHistorySection').style.display='flex';if(el('createGuestComplainButton'))el('createGuestComplainButton').style.display='';
- loadComplaintHistory();window.scrollTo(0,0);
-}
 function renderGuestPdiHistory(){
  const host=el('pdiRequestHistoryBody');if(!host)return;host.innerHTML='';
  if(!guestPdiHistory.length){const p=document.createElement('p');p.className='muted';p.textContent='No PDI requests submitted in this guest session yet.';host.append(p);return}
@@ -6385,32 +6246,16 @@ function openGuestPdiRequest(){
  renderGuestPdiHistory();window.scrollTo(0,0);
 }
 function returnGuestToWorkspace(type){
- const isPdi=type==='pdi',workspace=el(isPdi?'guestPdiWorkspace':'guestComplainWorkspace');
- if(isPdi){pdiHistoryEdit=null;el('publicPdiForm')?.reset();if(el('publicPdiSubmit'))el('publicPdiSubmit').textContent='Submit PDI Request';}
- else{complaintHistoryEdit=null;el('publicComplaintForm')?.reset();if(el('publicComplaintItems')){el('publicComplaintItems').innerHTML='';addPublicComplaintItem();}if(el('publicComplaintSubmit'))el('publicComplaintSubmit').textContent='Submit Complaint';}
- const form=el(isPdi?'guestPdiFormArea':'guestComplainFormArea');
- const create=el(isPdi?'createGuestPdiButton':'createGuestComplainButton');
- if(workspace)workspace.style.display='flex';
- if(form)form.style.display='none';
- if(create)create.style.display='';
- const history=el(isPdi?'pdiRequestHistorySection':'complaintHistorySection');if(history)history.style.display='flex';
+ pdiHistoryEdit=null;el('publicPdiForm')?.reset();if(el('publicPdiSubmit'))el('publicPdiSubmit').textContent='Submit PDI Request';
+ const workspace=el('guestPdiWorkspace'),form=el('guestPdiFormArea'),create=el('createGuestPdiButton'),history=el('pdiRequestHistorySection');
+ if(workspace)workspace.style.display='flex';if(form)form.style.display='none';if(create)create.style.display='';if(history)history.style.display='flex';
  const exit=workspace?.querySelector('.guest-workspace-exit');if(exit)exit.style.display='none';
- if(isPdi)renderGuestPdiHistory();else loadComplaintHistory();
- el('monitoringPanel').style.display='none';el('status').style.display='none';
- window.scrollTo(0,0);
+ renderGuestPdiHistory();el('monitoringPanel').style.display='none';el('status').style.display='none';window.scrollTo(0,0);
 }
-function closeGuestComplaintForm(){returnGuestToWorkspace('complaint');}
 if(PUBLIC_PDI_MODE){
  document.getElementById('loginLanding')?.style.setProperty('display','none');
  document.getElementById('qaqcApp')?.style.setProperty('display','none');
  document.getElementById('publicPdiPage')?.style.setProperty('display','block');
-}else if(PUBLIC_COMPLAINT_MODE){
- document.getElementById('loginLanding')?.style.setProperty('display','none');
- document.getElementById('qaqcApp')?.style.setProperty('display','none');
- document.getElementById('publicComplaintPage')?.style.setProperty('display','block');
- const today=new Date(),localDate=new Date(today.getTime()-today.getTimezoneOffset()*60000).toISOString().slice(0,10);
- const dateInput=el('pubDate');if(dateInput)dateInput.value=localDate;
- if(!el('publicComplaintItems').children.length)addPublicComplaintItem();
 }else{
  restoreQaqcSession();
 }
