@@ -5594,7 +5594,7 @@ function scheduleQaqcIdleCheck(){
 
 const PUBLIC_PDI_MODE=new URLSearchParams(window.location.search).get('page')==='pdi';
 const QAQC_GUEST_PDI_HISTORY_KEY='qaqc_guest_pdi_history_v1';
-const QAQC_GUEST_PDI_HISTORY_KEY='qaqc_guest_pdi_history_v1';
+
 function readGuestHistory(key){
  try{const value=JSON.parse(localStorage.getItem(key)||'[]');return Array.isArray(value)?value:[]}catch(e){return []}
 }
