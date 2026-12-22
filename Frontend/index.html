@@ -846,17 +846,26 @@ table.ncr-table td.ncr-description{min-width:260px;}
 #complaintModal .complaint-monitoring-items .public-complaint-note{display:block;margin-top:8px}
 @media(max-width:760px){#complaintModal #complaintItems .public-complaint-item{grid-template-columns:1fr 1fr}}
 @media(max-width:520px){#complaintModal #complaintItems .public-complaint-item{grid-template-columns:1fr}}
-/* Complaint Monitoring: preserve the standard monitoring table typography and spacing. */
-table.complaint-table{table-layout:fixed;width:100%;min-width:1600px;max-width:none}
-table.complaint-table th,table.complaint-table td{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* Complaint Monitoring: align dashboard cards, filters, table typography and spacing with the standard monitoring modules. */
+table.complaint-table{table-layout:fixed;width:100%;min-width:1600px;max-width:none;font-family:Arial,Helvetica,sans-serif;font-size:11px}
+table.complaint-table th,table.complaint-table td{font-family:Arial,Helvetica,sans-serif!important;font-size:11px!important;line-height:1.25;padding:7px 8px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;vertical-align:middle}
+table.complaint-table th{font-weight:700!important}
+table.complaint-table td{font-weight:400!important}
 table.complaint-table th:nth-child(1),table.complaint-table td:nth-child(1){width:112px;min-width:112px;max-width:112px}
 table.complaint-table th:nth-child(8),table.complaint-table td:nth-child(8){width:92px;min-width:92px;max-width:92px}
 table.complaint-table th:nth-child(9),table.complaint-table td:nth-child(9){width:125px;min-width:125px;max-width:125px}
 table.complaint-table th:nth-child(10),table.complaint-table td:nth-child(10){width:62px;min-width:62px;max-width:62px}
 table.complaint-table th:nth-child(11),table.complaint-table td:nth-child(11){width:260px;min-width:260px;max-width:260px}
-table.complaint-table td.actioncell{white-space:nowrap;min-width:210px}
-#dashboardCards.complaint-dashboard{grid-template-columns:repeat(4,minmax(0,1fr))!important;width:100%;gap:6px!important}
-#dashboardCards.complaint-dashboard .dash-card{min-width:0!important;padding:8px 9px!important}
+table.complaint-table th:nth-child(13),table.complaint-table td:nth-child(13){width:220px;min-width:220px;max-width:220px}
+table.complaint-table th:nth-child(14),table.complaint-table td:nth-child(14){width:76px;min-width:76px;max-width:76px}
+table.complaint-table td.actioncell{white-space:nowrap;min-width:300px;overflow:visible;text-overflow:clip}
+table.complaint-table td.actioncell button{font-family:Arial,Helvetica,sans-serif!important;font-size:10px!important;padding:5px 7px!important;line-height:1.2!important}
+#dashboardCards.complaint-dashboard{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;width:100%;gap:6px!important;margin-bottom:9px!important;align-items:stretch}
+#dashboardCards.complaint-dashboard .dash-card{min-width:0!important;min-height:0!important;height:auto!important;box-sizing:border-box!important;padding:8px 9px!important;border-radius:8px!important;display:flex!important;flex-direction:column!important;justify-content:center!important;gap:4px!important}
+#dashboardCards.complaint-dashboard .dash-label{font-size:9px!important;line-height:1.2!important}
+#dashboardCards.complaint-dashboard .dash-value{font-size:18px!important;line-height:1.15!important;margin-top:4px!important}
+@media(max-width:1100px){#dashboardCards.complaint-dashboard{grid-template-columns:repeat(3,minmax(0,1fr))!important}}
+@media(max-width:600px){#dashboardCards.complaint-dashboard{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
  
 /* NCR table: keep the three long-text columns on one line with ellipsis.
    The cell() renderer sets title to the full cell text for the hover tooltip. */
