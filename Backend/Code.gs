@@ -20,6 +20,7 @@ const REWORK_SHEET = 'Rework Monitoring';
 const PUNCHLIST_SHEET = 'Punchlist Monitoring';
 const NCR_SHEET = 'NCR Monitoring';
 const COMPLAINT_SHEET = 'Complaint Monitoring';
+const COMPLAINT_FORM_RESPONSE_GID = 1008711048;
 const PDI_SHEET = 'PDI Monitoring';
 const COMPLAINT_HEADERS = ['Complaint ID','Complaint Ref. No.','Date','Company','Client','Name of Complainant','J.O','S.O','Item','Panel Name','Qty','Complaint Description','Person Responsible','Investigation','Status','Created At','Updated At','Items JSON','Attachment URL','Submitted By Username'];
 const PDI_HEADERS = ["Requestor's Email","Requestor's Name",'Company','J.O','S.O','Client','Date of PDI','Time','Representative Name','Contact Number','Scope of Inspection','Comments or Special Request','QC in Charge','Status','Remarks','PDI Reference No','Date of Request','Request Type'];
@@ -452,7 +453,16 @@ function setupDatabase() {
       pair[1].forEach(header=>{if(existing.indexOf(header)<0){const expectedCol=pair[1].indexOf(header)+1;const col=!String(existing[expectedCol-1]||'').trim()?expectedCol:sh.getLastColumn()+1;sh.getRange(1,col).setValue(header).setFontWeight('bold').setBackground('#142b4a').setFontColor('#ffffff');existing[col-1]=header;}});
     }
   });
-  return {ok:true,created:created,message:created.length?'Database tabs are ready.':'Database tabs already exist; existing records were preserved.'};
+  let formSyncMessage='Google Form sync trigger is not yet installed.';
+  try{
+    ensureGoogleFormComplaintTrigger_();
+    const imported=importGoogleFormComplaints_();
+    formSyncMessage='Google Form sync is active; '+imported.imported+' existing response(s) imported.';
+  }catch(formSyncError){
+    console.error('Google Form complaint sync setup failed: '+String(formSyncError&&formSyncError.message||formSyncError));
+    formSyncMessage='Google Form sync setup needs authorization: '+String(formSyncError&&formSyncError.message||formSyncError);
+  }
+  return {ok:true,created:created,message:(created.length?'Database tabs are ready.':'Database tabs already exist; existing records were preserved.')+' '+formSyncMessage};
 }
 
 
@@ -985,7 +995,7 @@ function ensureComplaintSchema_(sh){
  if(!sh||!sh.getLastColumn())throw new Error('Complaint Monitoring database is not prepared yet.');
  const headers=sh.getRange(1,1,1,sh.getLastColumn()).getDisplayValues()[0].map(v=>String(v||'').trim());
  [['QC In-Charge','Person Responsible'],['Cause','Investigation']].forEach(([oldName,newName])=>{const oldIndex=headers.indexOf(oldName),newIndex=headers.indexOf(newName);if(oldIndex>=0&&newIndex<0){sh.getRange(1,oldIndex+1).setValue(newName);headers[oldIndex]=newName;}});
- ['Complaint Ref. No.','Person Responsible','Investigation','Submitted By Username','Attachments JSON'].forEach(name=>{if(!headers.includes(name)){const col=sh.getLastColumn()+1;sh.getRange(1,col).setValue(name).setFontWeight('bold').setBackground('#142b4a').setFontColor('#ffffff');headers.push(name);}});
+ ['Complaint Ref. No.','Person Responsible','Investigation','Submitted By Username','Attachments JSON','Google Form Response Key'].forEach(name=>{if(!headers.includes(name)){const col=sh.getLastColumn()+1;sh.getRange(1,col).setValue(name).setFontWeight('bold').setBackground('#142b4a').setFontColor('#ffffff');headers.push(name);}});
  const refCol=headers.indexOf('Complaint Ref. No.')+1,lastRow=sh.getLastRow();
  if(lastRow>1){
   const refs=sh.getRange(2,refCol,lastRow-1,1).getDisplayValues();
@@ -1017,6 +1027,80 @@ function saveComplaint_(input){
  if(row>0)sh.getRange(row,1,1,out.length).setValues([out]);else sh.appendRow(out);
  invalidateComplaintCache_();
  return {ok:true,recordId:id,message:row>0?'Complaint updated.':'Complaint saved.'};
+}
+
+
+/**
+ * Imports Google Form responses from the linked response tab into Complaint Monitoring.
+ * The response-row key makes imports idempotent: a row is imported only once.
+ */
+function ensureGoogleFormComplaintTrigger_(){
+  const triggers=ScriptApp.getProjectTriggers();
+  const matching=triggers.filter(t=>t.getHandlerFunction()==='handleGoogleFormComplaintSubmit_');
+  if(!matching.length)ScriptApp.newTrigger('handleGoogleFormComplaintSubmit_').forSpreadsheet(DATABASE_ID).onFormSubmit().create();
+  matching.slice(1).forEach(t=>ScriptApp.deleteTrigger(t));
+}
+function handleGoogleFormComplaintSubmit_(event){
+  if(!event||!event.range)return;
+  const source=event.range.getSheet();
+  if(!source||source.getSheetId()!==COMPLAINT_FORM_RESPONSE_GID)return;
+  importGoogleFormComplaintRow_(source,event.range.getRow());
+}
+function importGoogleFormComplaints_(){
+  const ss=SpreadsheetApp.openById(DATABASE_ID);
+  const source=ss.getSheets().find(sh=>sh.getSheetId()===COMPLAINT_FORM_RESPONSE_GID);
+  if(!source)throw new Error('The CLIENT COMPLAINTS FORM response tab (GID '+COMPLAINT_FORM_RESPONSE_GID+') was not found in the QAQC Monitoring Database.');
+  let imported=0;
+  for(let row=2;row<=source.getLastRow();row++){
+    if(importGoogleFormComplaintRow_(source,row))imported++;
+  }
+  return {ok:true,imported:imported};
+}
+function importGoogleFormComplaintRow_(source,rowNumber){
+  const lock=LockService.getScriptLock();
+  lock.waitLock(20000);
+  try{
+    const responseHeaders=source.getRange(1,1,1,source.getLastColumn()).getDisplayValues()[0].map(v=>String(v||'').trim());
+    const values=source.getRange(rowNumber,1,1,source.getLastColumn()).getValues()[0];
+    const pick=(...names)=>{for(const name of names){const i=responseHeaders.indexOf(name);if(i>=0)return values[i];}return '';};
+    const timestamp=pick('Timestamp');
+    if(!timestamp)return false;
+    const ss=SpreadsheetApp.openById(DATABASE_ID),target=ss.getSheetByName(COMPLAINT_SHEET);
+    if(!target)throw new Error('Complaint Monitoring sheet is missing. Run Prepare Database first.');
+    const headers=ensureComplaintSchema_(target),key='GID-'+source.getSheetId()+'-ROW-'+rowNumber,keyCol=headers.indexOf('Google Form Response Key')+1;
+    if(keyCol<1)throw new Error('Google Form Response Key column is missing.');
+    if(target.getLastRow()>1){
+      const existing=target.getRange(2,keyCol,target.getLastRow()-1,1).getDisplayValues().flat();
+      if(existing.includes(key))return false;
+    }
+    const company=String(pick('Company')||'').trim().toUpperCase();
+    const client=String(pick('Client/Project','Client')||'').trim();
+    const complainant=String(pick('Name of Complainant')||'').trim();
+    const jo=String(pick('J.O Number','J.O')||'').trim();
+    const so=String(pick('S.O Number','S.O')||'').trim();
+    const item=String(pick('Item no.','Item No.','Item')||'').trim();
+    const qty=String(pick('Quantity','Qty')||'').trim();
+    const panel=String(pick('Panel Name')||'').trim();
+    const description=String(pick('Complain Description','Complaint Description','Description')||'').trim();
+    if(!['GEMCOR','GPI'].includes(company))throw new Error('Invalid Company in Google Form response row '+rowNumber+'.');
+    if(!client||!complainant||!jo||!so||!description)throw new Error('Required complaint information is missing in Google Form response row '+rowNumber+'.');
+    if(qty&&(!isFinite(Number(qty))||Number(qty)<=0))throw new Error('Invalid Quantity in Google Form response row '+rowNumber+'.');
+    const rawAttachment=String(pick('Attachment (Optional)','Attachment')||'').trim();
+    const urls=rawAttachment.match(/https?:\/\/[^,\s]+/g)||[];
+    const attachments=urls.map((url,index)=>({fileName:'Google Form attachment '+(index+1),url:url}));
+    const now=new Date(),id='CMP-'+Utilities.getUuid().slice(0,8).toUpperCase(),referenceNo=nextComplaintReference_(target,headers);
+    const record={
+      'Complaint ID':id,'Complaint Ref. No.':referenceNo,'Date':timestamp,'Company':company,'Client':client,
+      'Name of Complainant':complainant,'J.O':jo,'S.O':so,'Item':item,'Panel Name':panel,'Qty':qty,
+      'Complaint Description':description,'Person Responsible':'','Investigation':'','Status':'Open',
+      'Created At':now,'Updated At':now,'Items JSON':JSON.stringify([{Item:item,'Panel Name':panel,Qty:qty,'Complaint Description':description}]),
+      'Attachment URL':urls[0]||'','Attachments JSON':JSON.stringify(attachments),'Submitted By Username':'Google Form',
+      'Google Form Response Key':key
+    };
+    target.appendRow(headers.map(h=>record[h]===undefined?'':record[h]));
+    invalidateComplaintCache_();
+    return true;
+  }finally{lock.releaseLock();}
 }
 
 function startReworkAttachmentUpload(fileName,mimeType,fileSize,joNumber,soNumber){
