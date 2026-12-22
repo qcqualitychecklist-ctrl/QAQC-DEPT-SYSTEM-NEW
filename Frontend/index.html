@@ -14139,12 +14139,23 @@ body.complaint-monitoring-active #monitoringPanel>.tablewrap{
   max-height:68vh!important;margin:0!important;border:1px solid #e1e7ef!important;border-radius:8px!important;overflow:auto!important;
 }
 body.complaint-monitoring-active #monitoringPanel .tablewrap table.complaint-table{
-  width:1960px!important;min-width:1960px!important;table-layout:fixed!important;
-  border-collapse:separate!important;border-spacing:0!important;white-space:nowrap!important;
-  font-family:Arial,Helvetica,sans-serif!important;font-size:11px!important;
-}
-/* J.O, S.O, Item and Qty remain content-sized; no fixed width on Qty. */
-body.complaint-monitoring-active #monitoringPanel .tablewrap table.complaint-table thead th{
+   width:max-content!important;min-width:0!important;max-width:none!important;table-layout:auto!important;
+   border-collapse:separate!important;border-spacing:0!important;white-space:nowrap!important;
+   font-family:Arial,Helvetica,sans-serif!important;font-size:11px!important;
+ }
+ /* Short-input columns stay compact and size to their actual values, not the page width. */
+body.complaint-monitoring-active #monitoringPanel .tablewrap table.complaint-table th:nth-child(6),
+body.complaint-monitoring-active #monitoringPanel .tablewrap table.complaint-table td:nth-child(6),
+body.complaint-monitoring-active #monitoringPanel .tablewrap table.complaint-table th:nth-child(7),
+body.complaint-monitoring-active #monitoringPanel .tablewrap table.complaint-table td:nth-child(7),
+body.complaint-monitoring-active #monitoringPanel .tablewrap table.complaint-table th:nth-child(8),
+body.complaint-monitoring-active #monitoringPanel .tablewrap table.complaint-table td:nth-child(8),
+body.complaint-monitoring-active #monitoringPanel .tablewrap table.complaint-table th:nth-child(10),
+body.complaint-monitoring-active #monitoringPanel .tablewrap table.complaint-table td:nth-child(10){
+   width:1px!important;min-width:0!important;max-width:none!important;
+   padding-left:6px!important;padding-right:6px!important;white-space:nowrap!important;
+ }
+ body.complaint-monitoring-active #monitoringPanel .tablewrap table.complaint-table thead th{
   position:sticky!important;top:0!important;z-index:2!important;padding:13px 7px!important;
   background:#082d5b!important;color:#fff!important;border-right:1px solid #49617e!important;border-bottom:0!important;
   font-family:Arial,Helvetica,sans-serif!important;font-size:12px!important;font-weight:700!important;
@@ -14209,11 +14220,12 @@ body.complaint-monitoring-active #monitoringPanel>.toolbar .actions{
 }
 </style>
 <style id="complaint-ncr-table-geometry-20261222">
-body.complaint-monitoring-active #monitoringPanel table.complaint-table{table-layout:fixed;width:100%;min-width:1565px}
+/* Keep Complaint columns content-sized; do not force a wide fixed table. */
+body.complaint-monitoring-active #monitoringPanel table.complaint-table{table-layout:auto!important;width:max-content!important;min-width:0!important;max-width:none!important}
 body.complaint-monitoring-active #monitoringPanel table.complaint-table th,
 body.complaint-monitoring-active #monitoringPanel table.complaint-table td{white-space:nowrap}
-body.complaint-monitoring-active #monitoringPanel table.complaint-table tbody td{padding:12px 10px!important;vertical-align:middle!important}
-body.complaint-monitoring-active #monitoringPanel table.complaint-table thead th{padding:11px 10px!important}
+body.complaint-monitoring-active #monitoringPanel table.complaint-table tbody td{padding:9px 7px!important;vertical-align:middle!important}
+body.complaint-monitoring-active #monitoringPanel table.complaint-table thead th{padding:11px 7px!important}
 body.complaint-monitoring-active #monitoringPanel table.complaint-table td.actioncell{overflow:visible!important;text-overflow:clip!important}
 </style>
 
