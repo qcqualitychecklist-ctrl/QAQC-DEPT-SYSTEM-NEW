@@ -75,18 +75,12 @@ function createAccount(fullName,department,position,username,password) {
     return {ok:true,message:'Account created successfully. You can now log in.'};
   } finally {lock.releaseLock();}
 }
-function issueComplaintSessionToken_(username){
-  const token=Utilities.getUuid().replace(/-/g,'')+Utilities.getUuid().replace(/-/g,'');
-  CacheService.getScriptCache().put('qaqc_complaint_session_'+token,String(username||'').trim(),21600);return token;
-}
-function getComplaintSessionUsername_(token){const key=String(token||'').trim();return key?String(CacheService.getScriptCache().get('qaqc_complaint_session_'+key)||'').trim():'';}
-function revokeComplaintSession(token){const key=String(token||'').trim();if(key)CacheService.getScriptCache().remove('qaqc_complaint_session_'+key);return {ok:true};}
 function loginAccount(username,password) {
   username=String(username||'').trim();password=String(password||'');
   const sh=SpreadsheetApp.openById(DATABASE_ID).getSheetByName(ACCOUNT_SHEET);
   if(!sh||sh.getLastRow()<2)return {ok:false,message:'Invalid username or password.'};
   const rows=sh.getDataRange().getValues(),hash=accountHash_(password);
-  for(let i=1;i<rows.length;i++)if(String(rows[i][3]||'').toLowerCase()===username.toLowerCase()&&String(rows[i][4]||'')===hash){const accountUsername=String(rows[i][3]||'');return {ok:true,fullName:String(rows[i][0]||''),department:String(rows[i][1]||''),position:String(rows[i][2]||''),username:accountUsername,role:String(rows[i][5]||'User'),authToken:issueComplaintSessionToken_(accountUsername)};}
+  for(let i=1;i<rows.length;i++)if(String(rows[i][3]||'').toLowerCase()===username.toLowerCase()&&String(rows[i][4]||'')===hash){const accountUsername=String(rows[i][3]||'');return {ok:true,fullName:String(rows[i][0]||''),department:String(rows[i][1]||''),position:String(rows[i][2]||''),username:accountUsername,role:String(rows[i][5]||'User')};}
   return {ok:false,message:'Invalid username or password.'};
 }
 function updateAccountCredentials(currentUsername,currentPassword,newUsername,newPassword) {
@@ -1135,115 +1129,7 @@ function uploadReworkAttachmentChunk(uploadToken,base64Chunk,start,end,total,mim
  throw new Error('Google Drive Rework picture upload failed. HTTP '+code+': '+response.getContentText().slice(0,300));
 }
 
-function startComplaintAttachmentUpload(fileName,mimeType,fileSize){
- const name=String(fileName||'attachment').trim(),mime=String(mimeType||''),size=Number(fileSize||0);
- if(!name||!size||size>200*1024*1024)throw new Error('Invalid attachment name or size.');
- if(!/^(image\/(jpeg|png|gif|webp)|video\/(mp4|quicktime|webm))$/.test(mime))throw new Error('Only image or video attachments are allowed.');
- const folders=DriveApp.getFoldersByName('QAQC Complaint Attachments'),folder=folders.hasNext()?folders.next():DriveApp.createFolder('QAQC Complaint Attachments');
- const metadata={name:name,mimeType:mime,parents:[folder.getId()]};
- const response=UrlFetchApp.fetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=resumable&fields=id,name,mimeType,webViewLink',{
-  method:'post',contentType:'application/json; charset=UTF-8',payload:JSON.stringify(metadata),
-  headers:{Authorization:'Bearer '+ScriptApp.getOAuthToken(),'X-Upload-Content-Type':mime,'X-Upload-Content-Length':String(size)},
-  muteHttpExceptions:true,followRedirects:false
- });
- const code=response.getResponseCode(),headers=response.getHeaders(),sessionUrl=headers.Location||headers.location||'';
- if(code!==200||!sessionUrl)throw new Error('Google Drive could not start the attachment upload. HTTP '+code+'.');
- const token=Utilities.getUuid().replace(/-/g,'');
- CacheService.getScriptCache().put('complaint_upload_'+token,sessionUrl,3600);
- return {ok:true,uploadToken:token};
-}
-function uploadComplaintAttachmentChunk(uploadToken,base64Chunk,start,end,total,mimeType){
- const token=String(uploadToken||''),sessionUrl=CacheService.getScriptCache().get('complaint_upload_'+token);
- if(!sessionUrl)throw new Error('Attachment upload session expired. Please select the files again.');
- const from=Number(start),to=Number(end),size=Number(total),mime=String(mimeType||'');
- if(!isFinite(from)||!isFinite(to)||!isFinite(size)||from<0||to<=from||to>size||to-from>8*1024*1024)throw new Error('Invalid attachment chunk range.');
- const bytes=Utilities.base64Decode(String(base64Chunk||''));
- if(bytes.length!==to-from)throw new Error('Attachment chunk size did not match the requested range.');
- const response=UrlFetchApp.fetch(sessionUrl,{method:'put',contentType:mime,payload:bytes,headers:{'Content-Range':'bytes '+from+'-'+(to-1)+'/'+size},muteHttpExceptions:true,followRedirects:false});
- const code=response.getResponseCode();
- if(code===308)return {ok:true,done:false};
- if(code===200||code===201){
-  const file=JSON.parse(response.getContentText()||'{}');
-  CacheService.getScriptCache().remove('complaint_upload_'+token);
-  if(!file.id)throw new Error('Google Drive completed the upload but did not return a file ID.');
-  const uploadedFile=DriveApp.getFileById(file.id);
-  uploadedFile.setSharing(DriveApp.Access.ANYONE_WITH_LINK,DriveApp.Permission.VIEW);
-  file.webViewLink=uploadedFile.getUrl();
-  return {ok:true,done:true,file:file};
- }
- throw new Error('Google Drive attachment upload failed. HTTP '+code+': '+response.getContentText().slice(0,300));
-}
-function submitPublicComplaint(payload,sessionToken){
-  if(!payload||!payload.header||!Array.isArray(payload.items)||!payload.items.length)throw new Error('Complete the complaint details and add at least one item.');
-  const accountUsername=sessionToken?getComplaintSessionUsername_(sessionToken):'';
-  if(sessionToken&&!accountUsername)throw new Error('Your account session expired. Please log in again before submitting.');
-  const h=payload.header,required=['Date','Company','Client','S.O'];
-  required.forEach(k=>{if(!String(h[k]||'').trim())throw new Error(k+' is required.')});
-  const company=String(h.Company||'').trim().toUpperCase();
-  if(!['GEMCOR','GPI'].includes(company))throw new Error('Please select GEMCOR or GPI.');
-  if(payload.items.length>30)throw new Error('A maximum of 30 items can be included in one submission.');
-  payload.items.forEach((item,i)=>{
-    if(!String(item.Item||'').trim())throw new Error('Item is required for item row '+(i+1)+'.');
-    if(!String(item['Complaint Description']||'').trim())throw new Error('Complaint Description is required for item row '+(i+1)+'.');
-    if(item.Qty!==''&&item.Qty!=null&&(!isFinite(Number(item.Qty))||Number(item.Qty)<=0))throw new Error('Qty must be greater than zero for item row '+(i+1)+'.');
-  });
-  const attachments=Array.isArray(payload.attachments)?payload.attachments:[];
-  const folders=DriveApp.getFoldersByName('QAQC Complaint Attachments');
-  if(attachments.length&&!folders.hasNext())throw new Error('The complaint attachment folder is missing.');
-  const folder=folders.hasNext()?folders.next():null;
-  let attachmentBytes=0;
-  const safeAttachments=attachments.map(a=>{
-    const fileId=String(a.fileId||'').trim(),mime=String(a.mimeType||'');
-    if(!fileId||!(/^(image\/(jpeg|png|gif|webp)|video\/(mp4|quicktime|webm))$/.test(mime)))throw new Error('An attachment record is invalid.');
-    const file=DriveApp.getFileById(fileId),actualMime=String(file.getMimeType()||''),actualSize=file.getSize();
-    let belongsToFolder=false;const parents=file.getParents();while(parents.hasNext())if(parents.next().getId()===folder.getId()){belongsToFolder=true;break}
-    if(!belongsToFolder||actualMime!==mime)throw new Error('An uploaded attachment could not be verified.');
-    attachmentBytes+=actualSize;
-    return {fileId:fileId,fileName:String(a.fileName||file.getName()),mimeType:actualMime,size:actualSize,url:file.getUrl()};
-  });
-  if(attachmentBytes>200*1024*1024)throw new Error('The combined size of all attachments must not exceed 200 MB.');
-  const lock=LockService.getScriptLock();lock.waitLock(20000);
-  try{
-    const ss=SpreadsheetApp.openById(DATABASE_ID),sh=ss.getSheetByName(COMPLAINT_SHEET);
-    if(!sh)throw new Error('Complaint Monitoring database is not prepared yet. Please contact QA/QC.');
-    const id='CMP-'+Utilities.getUuid().slice(0,8).toUpperCase(),now=new Date(),headers=ensureComplaintSchema_(sh),referenceNo=nextComplaintReference_(sh,headers),editToken=Utilities.getUuid();
-    const items=payload.items.map(x=>({Item:String(x.Item||'').trim(), 'Panel Name':String(x['Panel Name']||'').trim(),Qty:String(x.Qty||'').trim(),'Complaint Description':String(x['Complaint Description']||'').trim()}));
-    const attachmentUrl=safeAttachments.length?safeAttachments[0].url:'';
-    const rec={'Complaint ID':id,'Complaint Ref. No.':referenceNo,Date:String(h.Date),Company:company,Client:String(h.Client).trim(),'Name of Complainant':String(h['Name of Complainant']).trim(),'J.O':String(h['J.O']||'').trim(),'S.O':String(h['S.O']||'').trim(),Item:items.map(x=>x.Item).join(', '),'Panel Name':items.map(x=>x['Panel Name']).filter(Boolean).join(', '),Qty:items.map(x=>x.Qty).filter(Boolean).join(', '),'Complaint Description':items.map(x=>x.Item+': '+x['Complaint Description']).join(' | '),'Person Responsible':'',Investigation:'',Status:'Open','Created At':now,'Updated At':now,'Items JSON':JSON.stringify(items),'Attachment URL':attachmentUrl,'Attachments JSON':JSON.stringify(safeAttachments),'Submitted By Username':accountUsername};
-    sh.appendRow(headers.map(k=>rec[k]===undefined?'':rec[k]));
-    CacheService.getScriptCache().put('qaqc_complaint_edit_'+id,editToken,21600);
-    invalidateComplaintCache_();
-    return {ok:true,recordId:id,referenceNo:referenceNo,editToken:editToken,attachmentUrl:attachmentUrl,attachments:safeAttachments,message:'Your complaint has been submitted successfully.'};
-  }finally{lock.releaseLock();}
-}
-function updatePublicComplaint(payload,sessionToken,editToken){
- if(!payload||!payload.header||!Array.isArray(payload.items)||!payload.items.length)throw new Error('Complete the complaint details and add at least one item.');
- const h=payload.header,id=String(payload.recordId||'').trim(),accountUsername=sessionToken?getComplaintSessionUsername_(sessionToken):'';
- if(sessionToken&&!accountUsername)throw new Error('Your account session expired. Please log in again before editing.');
- if(!id)throw new Error('Complaint reference is missing.');
- const lock=LockService.getScriptLock();lock.waitLock(20000);
- try{
-  const ss=SpreadsheetApp.openById(DATABASE_ID),sh=ss.getSheetByName(COMPLAINT_SHEET);if(!sh)throw new Error('Complaint Monitoring database is not prepared.');
-  const headers=ensureComplaintSchema_(sh),data=sh.getDataRange().getValues(),idCol=headers.indexOf('Complaint ID'),ownerCol=headers.indexOf('Submitted By Username');let row=-1,old=null;
-  for(let i=1;i<data.length;i++)if(String(data[i][idCol]||'').trim()===id){row=i+1;old=data[i];break;}
-  if(row<0)throw new Error('Complaint record not found. Refresh the history and try again.');
-  const owner=ownerCol>=0?String(old[ownerCol]||'').trim():'';
-  if(accountUsername){if(owner.toLowerCase()!==accountUsername.toLowerCase())throw new Error('You can only edit complaints submitted by your account.');}
-  else if(!editToken||CacheService.getScriptCache().get('qaqc_complaint_edit_'+id)!==String(editToken))throw new Error('This complaint can no longer be edited from this session.');
-  ['Date','Company','Client','S.O'].forEach(k=>{if(!String(h[k]||'').trim())throw new Error(k+' is required.');});
-  const company=String(h.Company||'').trim().toUpperCase();if(!['GEMCOR','GPI'].includes(company))throw new Error('Please select GEMCOR or GPI.');
-  if(payload.items.length>30)throw new Error('A maximum of 30 items can be included in one submission.');
-  const items=payload.items.map((x,i)=>{if(!String(x.Item||'').trim()||!String(x['Complaint Description']||'').trim())throw new Error('Item and Complaint Description are required for item row '+(i+1)+'.');if(x.Qty!==''&&x.Qty!=null&&(!isFinite(Number(x.Qty))||Number(x.Qty)<=0))throw new Error('Qty must be greater than zero for item row '+(i+1)+'.');return {Item:String(x.Item||'').trim(),'Panel Name':String(x['Panel Name']||'').trim(),Qty:String(x.Qty||'').trim(),'Complaint Description':String(x['Complaint Description']||'').trim()};});
-  const record={'Date':String(h.Date),Company:company,Client:String(h.Client).trim(),'Name of Complainant':String(h['Name of Complainant']||'').trim(),'J.O':String(h['J.O']||'').trim(),'S.O':String(h['S.O']||'').trim(),Item:items.map(x=>x.Item).join(', '),'Panel Name':items.map(x=>x['Panel Name']).filter(Boolean).join(', '),Qty:items.map(x=>x.Qty).filter(Boolean).join(', '),'Complaint Description':items.map(x=>x.Item+': '+x['Complaint Description']).join(' | '),'Items JSON':JSON.stringify(items),'Updated At':new Date()};
-  Object.keys(record).forEach(name=>{const col=headers.indexOf(name);if(col>=0)sh.getRange(row,col+1).setValue(record[name]);});
-  invalidateComplaintCache_();return {ok:true,recordId:id,message:'Complaint updated successfully.'};
- }finally{lock.releaseLock();}
-}
 
-function getMyComplaintHistory(sessionToken){
-  const username=getComplaintSessionUsername_(sessionToken);if(!username)throw new Error('Your account session expired. Please log in again to view complaint history.');
-  const result=getComplaintRecords_('');return {ok:true,records:(result.records||[]).filter(r=>String(r['Submitted By Username']||'').toLowerCase()===username.toLowerCase())};
-}
 
 
 function ensurePdiTrackingColumns_(sh){
