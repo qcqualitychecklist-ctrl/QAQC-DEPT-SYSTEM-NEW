@@ -4922,7 +4922,7 @@ function renderComplaintTable(){
 }
 function renderNcrTable(){
  el('dashboardCards')?.classList.remove('punchlist-dashboard','rework-dashboard','complaint-dashboard','pdi-dashboard');el('dashboardCards')?.classList.add('ncr-dashboard');
- const table=el('thead').closest('table');table.classList.remove('punchlist-table','rework-table','rework-merged-table','jo-table','fgts-table');table.classList.add('ncr-table');
+ const table=el('thead').closest('table');table.classList.remove('complaint-table','punchlist-table','rework-table','rework-merged-table','jo-table','fgts-table','pdi-table');table.classList.add('ncr-table');
  const fill=(id,label,values)=>{const sel=el(id);if(!sel)return;const prev=sel.value,opts=[...new Set(values.map(v=>String(v||'').trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b));sel.innerHTML='<option value="">'+label+'</option>'+opts.map(v=>'<option value="'+v.replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;')+'">'+v.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')+'</option>').join('');if(opts.includes(prev))sel.value=prev};
  const statusOf=r=>String(r.Status||'').trim()||(String(r['Date Closed']||'').trim()?'Closed':'Open');
  fill('ncrStatusFilter','All Statuses',records.map(statusOf));fill('ncrSectionFilter','All Sections',records.map(r=>r.Section));fill('ncrPicFilter','All Persons In Charge',records.map(r=>r['Person In Charge']));
