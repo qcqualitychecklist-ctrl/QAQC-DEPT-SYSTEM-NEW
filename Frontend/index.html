@@ -2086,11 +2086,12 @@ body:has(#recordFilters.punchlist-filterbar) #dashboardCards .dash-icon svg{
 #dashboardCards.complaint-dashboard .complaint-beyond{background:#fff7ed!important;border-color:#fed7aa!important}
 #dashboardCards.complaint-dashboard .complaint-beyond .dash-icon,#dashboardCards.complaint-dashboard .complaint-beyond .dash-value{color:#c2410c!important}
 #complaintHistoryDetailsModal .complaint-full-view-dialog{width:min(980px,96vw)!important;max-height:88vh!important;display:flex!important;flex-direction:column!important;overflow:hidden!important;padding:0!important}
-#complaintHistoryDetailsModal .complaint-full-view-dialog>.complaint-full-view-head{flex:0 0 auto!important;padding:14px 18px!important}
+#complaintHistoryDetailsModal .complaint-full-view-dialog>.complaint-full-view-head{flex:0 0 auto!important;min-height:76px!important;box-sizing:border-box!important;padding:17px 22px!important;align-items:center!important}
+#complaintHistoryDetailsModal .complaint-full-view-head h3{font-size:23px!important;line-height:1.2!important;align-self:stretch!important;display:flex!important;align-items:center!important}
 #complaintHistoryDetailsModal .complaint-full-view-content{flex:1 1 auto!important;min-height:0!important;overflow:auto!important;padding:14px 18px!important}
 #complaintHistoryDetailsModal .complaint-details-actions{flex:0 0 auto!important;padding:10px 18px!important;margin:0!important;background:#fff!important}
-#complaintHistoryDetailsModal .complaint-full-view-actions button{min-width:86px!important;height:36px!important;padding:0 15px!important;font-family:Arial,Helvetica,sans-serif!important;font-size:12px!important;font-weight:800!important;line-height:1.2!important;border-radius:8px!important}
-#complaintHistoryDetailsModal .complaint-full-view-actions .rework-print-button{min-width:100px!important;height:36px!important;padding:0 15px!important;font-size:12px!important;font-weight:800!important}
+#complaintHistoryDetailsModal .complaint-full-view-actions button{min-width:94px!important;width:auto!important;min-height:36px!important;height:36px!important;padding:5px 12px!important;font-family:Arial,Helvetica,sans-serif!important;font-size:13px!important;font-weight:800!important;line-height:1.2!important;border-radius:8px!important}
+#complaintHistoryDetailsModal .complaint-full-view-actions button.primary,#complaintHistoryDetailsModal .complaint-full-view-actions .rework-print-button{min-width:118px!important;height:36px!important;padding:5px 12px!important;font-size:13px!important;font-weight:800!important}
 #complaintHistoryDetailsModal .complaint-full-view-actions .rework-print-button svg{width:16px!important;height:16px!important;flex:0 0 16px!important}
 #complaintHistoryDetailsModal .complaint-info-grid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;width:100%!important;border:1px solid #aeb8c4!important;border-top:0!important;background:#fff!important}
 #complaintHistoryDetailsModal .complaint-info-field{display:grid!important;grid-template-columns:145px minmax(0,1fr)!important;align-items:stretch!important;min-width:0!important;min-height:42px!important;border-bottom:1px solid #aeb8c4!important;border-right:1px solid #aeb8c4!important;background:#fff!important}
@@ -4958,7 +4959,7 @@ function renderComplaintTable(){
  const totalQty=shown.reduce((sum,r)=>sum+getItems(r).reduce((n,item)=>n+(Number(item.Qty)||0),0),0);
  const gpiCount=shown.filter(r=>String(r.Company||'').trim().toUpperCase()==='GPI').length;
  const gemcorCount=shown.filter(r=>String(r.Company||'').trim().toUpperCase()==='GEMCOR').length;
- el('dashboardCards').classList.add('complaint-dashboard');el('dashboardCards').innerHTML='';[['Total Complaint',shown.length,'complaint-total','M4 3h16v18H4z','M8 8h8M8 12h8M8 16h5'],['Qty',totalQty,'complaint-qty','M3 5h18v14H3z','M7 9h10M7 13h6'],['GPI',gpiCount,'ncr-open','M3 21h18M5 21V7l7-4 7 4v14','M9 10h2m2 0h2m-6 4h2m2 0h2'],['GEMCOR',gemcorCount,'ncr-closed','M2 21h20V9l-5 3V6l-5 3V3H6v18','M9 7h1m-1 4h1m4-1h1m-1 4h1m-5 1h1'],['Within Control',shown.filter(r=>String(r.Control||'')==='Within Control').length,'complaint-within','M5 12l4 4L19 6','M12 2v20'],['Beyond Control',shown.filter(r=>String(r.Control||'')==='Beyond Control').length,'complaint-beyond','M6 6l12 12M18 6 6 18','M12 2v20']].forEach(v=>{const card=document.createElement('div');card.className='dash-card '+v[2];const info=document.createElement('div');info.className='dash-card-info';const l=document.createElement('div');l.className='dash-label';l.textContent=v[0];const n=document.createElement('div');n.className='dash-value';n.textContent=v[1];info.append(l,n);const icon=document.createElement('span');icon.className='dash-icon';icon.setAttribute('aria-hidden','true');icon.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="'+v[3]+'"/><path d="'+v[4]+'"/></svg>';card.append(info,icon);el('dashboardCards').append(card)});
+ el('dashboardCards').classList.add('complaint-dashboard');el('dashboardCards').innerHTML='';[['Total Complaint',shown.length,'complaint-total','M4 3h16v18H4z','M8 8h8M8 12h8M8 16h5'],['Qty',totalQty,'complaint-qty','M3 5h18v14H3z','M7 9h10M7 13h6'],['GPI',gpiCount,'complaint-gpi','M3 21h18M5 21V7l7-4 7 4v14','M9 10h2m2 0h2m-6 4h2m2 0h2'],['GEMCOR',gemcorCount,'complaint-gemcor','M2 21h20V9l-5 3V6l-5 3V3H6v18','M9 7h1m-1 4h1m4-1h1m-1 4h1m-5 1h1'],['Within Control',shown.filter(r=>String(r.Control||'')==='Within Control').length,'complaint-within','M12 22a10 10 0 1 0 0-20a10 10 0 0 0 0 20','M7 12l3 3 7-7'],['Beyond Control',shown.filter(r=>String(r.Control||'')==='Beyond Control').length,'complaint-beyond','M12 22a10 10 0 1 0 0-20a10 10 0 0 0 0 20','M12 7v6m0 4h.01']].forEach(v=>{const card=document.createElement('div');card.className='dash-card '+v[2];const info=document.createElement('div');info.className='dash-card-info';const l=document.createElement('div');l.className='dash-label';l.textContent=v[0];const n=document.createElement('div');n.className='dash-value';n.textContent=v[1];info.append(l,n);const icon=document.createElement('span');icon.className='dash-icon';icon.setAttribute('aria-hidden','true');icon.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="'+v[3]+'"/><path d="'+v[4]+'"/></svg>';card.append(info,icon);el('dashboardCards').append(card)});
  const heads=['Ref. No.','Date','Company','Client','Name of Complainant','J.O','S.O','Item','Panel Name','Qty','Complaint Description','Person Resp.','Control','Investigation','Attachment','Action'];const pages=Math.max(1,Math.ceil(shown.length/PAGE_SIZE));if(tablePage>pages)tablePage=pages;const start=(tablePage-1)*PAGE_SIZE,rows=shown.slice(start,start+PAGE_SIZE);
  el('thead').innerHTML='';el('tbody').innerHTML='';const hr=document.createElement('tr');heads.forEach(h=>{const th=document.createElement('th');th.textContent=h==='Ref. No.'?'Reference No.':h;hr.append(th)});el('thead').append(hr);applyMonitoringStatusColumnWidth();
  if(!rows.length){const tr=document.createElement('tr'),td=document.createElement('td');td.colSpan=heads.length;if(recordsLoadedFully){td.className='empty';td.textContent='No complaints found.'}else{td.innerHTML='<div class="loading-state"><span class="loading-spinner" aria-hidden="true"></span><span>Loading complaints, please wait…</span></div>'}tr.append(td);el('tbody').append(tr);return}
@@ -12594,13 +12595,13 @@ body.complaint-monitoring-active #monitoringPanel .tablewrap table.complaint-tab
 }
 body.complaint-monitoring-active #monitoringPanel .tablewrap table.complaint-table td.actioncell button{margin:1px 2px!important}
 @media(max-width:1100px){
- body.complaint-monitoring-active #dashboardCards.complaint-dashboard{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+ body.complaint-monitoring-active #dashboardCards.complaint-dashboard{grid-template-columns:repeat(6,minmax(0,1fr))!important}
  body.complaint-monitoring-active #monitoringPanel #recordFilters.ncr-filterbar{grid-template-columns:repeat(3,minmax(0,1fr)) auto!important}
 }
 @media(max-width:700px){
  body.complaint-monitoring-active main{padding:5px 8px 14px!important}
  body.complaint-monitoring-active main>.intro{height:58px!important;min-height:58px!important;max-height:58px!important;margin:10px 0 10px!important}
- body.complaint-monitoring-active #dashboardCards.complaint-dashboard{grid-template-columns:repeat(2,minmax(0,1fr))!important;grid-auto-rows:78px!important;gap:8px!important}
+ body.complaint-monitoring-active #dashboardCards.complaint-dashboard{grid-template-columns:repeat(6,minmax(0,1fr))!important;grid-auto-rows:70px!important;gap:4px!important}
  body.complaint-monitoring-active #monitoringPanel #recordFilters.ncr-filterbar{grid-template-columns:repeat(2,minmax(0,1fr))!important}
  body.complaint-monitoring-active #monitoringPanel #recordFilters.ncr-filterbar>button{justify-self:start!important}
 }
@@ -13804,7 +13805,7 @@ body.ncr-monitoring-active #dashboardCards.ncr-dashboard .dash-label{
 }
 body.ncr-monitoring-active #dashboardCards.ncr-dashboard .dash-value{
  display:block!important;min-width:0!important;overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important;
- font-size:29px!important;line-height:1.1!important;margin:7px 0 0!important;font-weight:800!important;
+ font-size:23px!important;line-height:1.1!important;margin:5px 0 0!important;font-weight:800!important;
 }
 body.ncr-monitoring-active #dashboardCards.ncr-dashboard .dash-icon{
  display:flex!important;flex:0 0 36px!important;width:36px!important;height:36px!important;align-items:center!important;justify-content:center!important;border-radius:10px!important;
@@ -13855,21 +13856,21 @@ body.ncr-monitoring-active #monitoringPanel{
 }
 body.ncr-monitoring-active #dashboardCards.ncr-dashboard{
   display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;
-  grid-auto-flow:row!important;grid-auto-rows:78px!important;gap:8px!important;
+  grid-auto-flow:row!important;grid-auto-rows:70px!important;gap:7px!important;
   align-items:stretch!important;width:100%!important;max-width:100%!important;
   margin:0 0 12px!important;padding:0!important;transform:none!important;
 }
 body.ncr-monitoring-active #dashboardCards.ncr-dashboard>.dash-card{
   display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:space-between!important;
-  box-sizing:border-box!important;width:100%!important;height:78px!important;min-height:78px!important;max-height:78px!important;
-  margin:0!important;padding:9px 13px!important;gap:8px!important;border-radius:9px!important;overflow:hidden!important;
+  box-sizing:border-box!important;width:100%!important;height:70px!important;min-width:0!important;min-height:70px!important;max-height:70px!important;
+  margin:0!important;padding:7px 8px!important;gap:5px!important;border-radius:9px!important;overflow:hidden!important;
 }
 body.ncr-monitoring-active #dashboardCards.ncr-dashboard .dash-card-info{
   display:flex!important;flex:1 1 auto!important;flex-direction:column!important;align-items:flex-start!important;
   justify-content:center!important;min-width:0!important;gap:0!important;margin:0!important;padding:0!important;transform:none!important;
 }
 body.ncr-monitoring-active #dashboardCards.ncr-dashboard .dash-label{
-  display:block!important;font-size:13px!important;line-height:1.15!important;color:#102d59!important;
+  display:block!important;font-size:11px!important;line-height:1.15!important;color:#102d59!important;
   font-weight:700!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;
 }
 body.ncr-monitoring-active #dashboardCards.ncr-dashboard .dash-value{
@@ -13877,8 +13878,8 @@ body.ncr-monitoring-active #dashboardCards.ncr-dashboard .dash-value{
   font-weight:800!important;white-space:nowrap!important;
 }
 body.ncr-monitoring-active #dashboardCards.ncr-dashboard .dash-icon{
-  display:grid!important;place-items:center!important;flex:0 0 34px!important;width:34px!important;height:34px!important;
-  margin-left:8px!important;opacity:1!important;
+  display:grid!important;place-items:center!important;flex:0 0 25px!important;width:25px!important;height:25px!important;
+  margin-left:3px!important;opacity:1!important;
 }
 body.ncr-monitoring-active #dashboardCards.ncr-dashboard .dash-icon svg{
   display:block!important;width:32px!important;height:32px!important;
@@ -14031,7 +14032,7 @@ body.complaint-monitoring-active #monitoringPanel{
   background:#fff!important;border:0!important;border-radius:0!important;box-shadow:none!important;
 }
 body.complaint-monitoring-active #dashboardCards.complaint-dashboard{
-  display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;
+  display:grid!important;grid-template-columns:repeat(6,minmax(0,1fr))!important;
   grid-auto-flow:row!important;grid-auto-rows:78px!important;gap:8px!important;
   align-items:stretch!important;width:100%!important;max-width:100%!important;
   margin:0 0 12px!important;padding:0!important;transform:none!important;
@@ -14058,21 +14059,33 @@ body.complaint-monitoring-active #dashboardCards.complaint-dashboard .dash-icon{
   margin-left:8px!important;opacity:1!important;
 }
 body.complaint-monitoring-active #dashboardCards.complaint-dashboard .dash-icon svg{
-  display:block!important;width:32px!important;height:32px!important;
+  display:block!important;width:24px!important;height:24px!important;
 }
 /* Restore the distinct dashboard icon colors to match each card's number. */
 body.complaint-monitoring-active #dashboardCards.complaint-dashboard>.complaint-total .dash-icon,
 body.complaint-monitoring-active #dashboardCards.complaint-dashboard>.complaint-total .dash-icon svg,
-body.complaint-monitoring-active #dashboardCards.complaint-dashboard>.complaint-total .dash-icon svg *{color:#2563eb!important;stroke:#2563eb!important}
+body.complaint-monitoring-active #dashboardCards.complaint-dashboard>.complaint-total .dash-icon svg *,
+body.complaint-monitoring-active #dashboardCards.complaint-dashboard>.complaint-total .dash-value{color:#2563eb!important;stroke:#2563eb!important}
 body.complaint-monitoring-active #dashboardCards.complaint-dashboard>.complaint-qty .dash-icon,
 body.complaint-monitoring-active #dashboardCards.complaint-dashboard>.complaint-qty .dash-icon svg,
-body.complaint-monitoring-active #dashboardCards.complaint-dashboard>.complaint-qty .dash-icon svg *{color:#7c3aed!important;stroke:#7c3aed!important}
-body.complaint-monitoring-active #dashboardCards.complaint-dashboard>.ncr-open .dash-icon,
-body.complaint-monitoring-active #dashboardCards.complaint-dashboard>.ncr-open .dash-icon svg,
-body.complaint-monitoring-active #dashboardCards.complaint-dashboard>.ncr-open .dash-icon svg *{color:#d97706!important;stroke:#d97706!important}
-body.complaint-monitoring-active #dashboardCards.complaint-dashboard>.ncr-closed .dash-icon,
-body.complaint-monitoring-active #dashboardCards.complaint-dashboard>.ncr-closed .dash-icon svg,
-body.complaint-monitoring-active #dashboardCards.complaint-dashboard>.ncr-closed .dash-icon svg *{color:#16a34a!important;stroke:#16a34a!important}
+body.complaint-monitoring-active #dashboardCards.complaint-dashboard>.complaint-qty .dash-icon svg *,
+body.complaint-monitoring-active #dashboardCards.complaint-dashboard>.complaint-qty .dash-value{color:#7c3aed!important;stroke:#7c3aed!important}
+body.complaint-monitoring-active #dashboardCards.complaint-dashboard>.complaint-gpi .dash-icon,
+body.complaint-monitoring-active #dashboardCards.complaint-dashboard>.complaint-gpi .dash-icon svg,
+body.complaint-monitoring-active #dashboardCards.complaint-dashboard>.complaint-gpi .dash-icon svg *,
+body.complaint-monitoring-active #dashboardCards.complaint-dashboard>.complaint-gpi .dash-value{color:#d97706!important;stroke:#d97706!important}
+body.complaint-monitoring-active #dashboardCards.complaint-dashboard>.complaint-gemcor .dash-icon,
+body.complaint-monitoring-active #dashboardCards.complaint-dashboard>.complaint-gemcor .dash-icon svg,
+body.complaint-monitoring-active #dashboardCards.complaint-dashboard>.complaint-gemcor .dash-icon svg *,
+body.complaint-monitoring-active #dashboardCards.complaint-dashboard>.complaint-gemcor .dash-value{color:#16a34a!important;stroke:#16a34a!important}
+body.complaint-monitoring-active #dashboardCards.complaint-dashboard>.complaint-within .dash-icon,
+body.complaint-monitoring-active #dashboardCards.complaint-dashboard>.complaint-within .dash-icon svg,
+body.complaint-monitoring-active #dashboardCards.complaint-dashboard>.complaint-within .dash-icon svg *,
+body.complaint-monitoring-active #dashboardCards.complaint-dashboard>.complaint-within .dash-value{color:#16834a!important;stroke:#16834a!important}
+body.complaint-monitoring-active #dashboardCards.complaint-dashboard>.complaint-beyond .dash-icon,
+body.complaint-monitoring-active #dashboardCards.complaint-dashboard>.complaint-beyond .dash-icon svg,
+body.complaint-monitoring-active #dashboardCards.complaint-dashboard>.complaint-beyond .dash-icon svg *,
+body.complaint-monitoring-active #dashboardCards.complaint-dashboard>.complaint-beyond .dash-value{color:#c2410c!important;stroke:#c2410c!important}
 
 /* Complaint has five filters: preserve all five Complaint controls and Clear Filters,
    but use the same filter-panel treatment, control height and alignment as Punchlist. */
