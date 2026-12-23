@@ -819,8 +819,9 @@ table.ncr-table td.ncr-description{min-width:260px;}
 #complaintAssignmentModal .complaint-assignment-fields input,#complaintAssignmentModal .complaint-assignment-fields select{height:40px!important}
 #complaintAssignmentModal .complaint-assignment-fields textarea{min-height:82px!important;resize:vertical!important}
 #complaintAssignmentModal .complaint-assignment-actions{display:flex!important;justify-content:flex-end!important;gap:10px!important;padding:10px 22px 18px!important;margin:0!important;background:#f8fafc!important;border:0!important}
-#complaintAssignmentModal .complaint-assignment-cancel{min-width:100px!important;height:38px!important;padding:7px 14px!important;background:#fff!important;color:#245ca7!important;border:1px solid #b8cbe2!important;border-radius:8px!important;font-size:12px!important;font-weight:700!important}
-#complaintAssignmentModal #complaintAssignmentSave{min-width:145px!important;height:38px!important;padding:7px 14px!important;background:#17b66b!important;color:#fff!important;border:1px solid #17b66b!important;border-radius:8px!important;font-size:12px!important;font-weight:700!important}
+#complaintAssignmentModal .complaint-assignment-cancel{min-width:100px!important;height:38px!important;padding:7px 14px!important;background:#fff!important;color:#245ca7!important;border:1px solid #b8cbe2!important;border-radius:8px!important;font-size:12px!important;font-weight:800!important}
+#complaintAssignmentModal #complaintAssignmentSave{min-width:145px!important;height:38px!important;padding:7px 14px!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:7px!important;background:#17b66b!important;color:#fff!important;border:1px solid #17b66b!important;border-radius:8px!important;font-size:12px!important;font-weight:800!important}
+#complaintAssignmentModal #complaintAssignmentSave svg{width:15px!important;height:15px!important;flex:0 0 15px!important;stroke:currentColor!important;stroke-width:2.2!important}
 @media(max-width:560px){#complaintAssignmentModal .complaint-assignment-fields{grid-template-columns:1fr!important;padding:15px 16px 10px!important}#complaintAssignmentModal .complaint-assignment-fields .field.full{grid-column:1!important}#complaintAssignmentModal .complaint-assignment-head{padding:14px 16px!important}#complaintAssignmentModal .complaint-assignment-head h3{font-size:16px!important}#complaintAssignmentModal .complaint-assignment-actions{padding:10px 16px 15px!important}}
 #complaintAssignmentModal button,#complaintModal button,#complaintHistoryDetailsModal button,#complaintAttachmentsModal button,#pdiRequestViewModal button{font-family:Arial,Helvetica,sans-serif!important;font-weight:700!important;line-height:1.2!important}
 #complaintAssignmentModal button,#complaintHistoryDetailsModal button,#complaintAttachmentsModal button,#pdiRequestViewModal button{font-size:11px!important}
@@ -4566,17 +4567,18 @@ function openComplaintAssignment(rec){
  const close=button('Cancel','small',()=>modal.remove());close.className+=' complaint-assignment-cancel';
  const save=button('Save Assignment','small primary',()=>{
   const person=el('complaintAssignPerson').value.trim(),controlValue=el('complaintAssignControl').value,investigation=el('complaintAssignInvestigation').value.trim();
-  save.disabled=true;save.textContent='Saving...';
+  save.disabled=true;save.querySelector('span').textContent='Saving...';
   callServer('updateComplaintAssignment',[rec['Complaint ID'],person,controlValue,investigation],r=>{
-   save.disabled=false;save.textContent='Save Assignment';
+   save.disabled=false;save.querySelector('span').textContent='Save Assignment';
    if(!r||r.ok===false){showStatus(false,'Save failed',r&&r.message||'Unable to save complaint assignment.');return}
    modal.remove();const patch={'Person Responsible':person,Control:controlValue,Investigation:investigation,'Updated At':new Date().toISOString()};
    const updateList=list=>{if(Array.isArray(list))list.forEach(item=>{if(String(item['Complaint ID']||'')===String(rec['Complaint ID']||''))Object.assign(item,patch)})};
    updateList(records);updateList(recordCache['Complaint Monitoring::']);updateList(modulePartialCache['Complaint Monitoring::']);
    if(currentPage==='Complaint Monitoring')renderComplaintTable();
    showStatus(true,'Complaint updated',r.message||'Person Responsible, Control, and Investigation saved.');
-  },err=>{save.disabled=false;save.textContent='Save Assignment';showStatus(false,'Save failed',err&&err.message||String(err))});
+  },err=>{save.disabled=false;save.querySelector('span').textContent='Save Assignment';showStatus(false,'Save failed',err&&err.message||String(err))});
  });save.id='complaintAssignmentSave';
+ save.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h12l4 4v14H3V3h2z"/><path d="M7 3v6h10V3M7 21v-7h10v7"/></svg><span>Save Assignment</span>';
  actions.append(close,save);dialog.append(head,body,actions);modal.append(dialog);document.body.append(modal);
 }
 
