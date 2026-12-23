@@ -1019,13 +1019,13 @@ function ensureComplaintSchema_(sh){
  [['QC In-Charge','Person Responsible'],['Cause','Investigation']].forEach(([oldName,newName])=>{const oldIndex=headers.indexOf(oldName),newIndex=headers.indexOf(newName);if(oldIndex>=0&&newIndex<0){sh.getRange(1,oldIndex+1).setValue(newName);headers[oldIndex]=newName;}});
  ['Complaint Ref. No.','Person Responsible','Control','Investigation','Submitted By Username','Attachments JSON','Google Form Response Key'].forEach(name=>{if(!headers.includes(name)){const col=sh.getLastColumn()+1;sh.getRange(1,col).setValue(name).setFontWeight('bold').setBackground('#142b4a').setFontColor('#ffffff');headers.push(name);}});
  const responseKeyCol=headers.indexOf('Google Form Response Key')+1;if(responseKeyCol>0)try{sh.hideColumns(responseKeyCol);}catch(e){}
- const refCol=headers.indexOf('Complaint Ref. No.')+1,dateCol=headers.indexOf('Date'),lastRow=sh.getLastRow();
+ const refCol=headers.indexOf('Complaint Ref. No.')+1,dateCol=headers.indexOf('Date')+1,lastRow=sh.getLastRow();
  if(lastRow>1&&refCol>0){
-  const refs=sh.getRange(2,refCol,lastRow-1,1).getDisplayValues(),dates=dateCol>=0?sh.getRange(2,dateCol,lastRow-1,1).getValues():[];
+  const refs=sh.getRange(2,refCol,lastRow-1,1).getDisplayValues(),dates=dateCol>0?sh.getRange(2,dateCol,lastRow-1,1).getValues():[];
   const counters={};
-  refs.forEach(row=>{const m=String(row[0]||'').trim().match(/^(?:CC-)?(\d{8})-(\d{3})$/);if(m)counters[m[1]]=Math.max(counters[m[1]]||0,Number(m[2])||0);});
+  refs.forEach(row=>{const m=String(row[0]||'').trim().match(/^CC-(\\d{8})-(\\d{3})$/);if(m)counters[m[1]]=Math.max(counters[m[1]]||0,Number(m[2])||0);});
   let changed=false;
-  refs.forEach((row,index)=>{const current=String(row[0]||'').trim();if(!current){const key=complaintDateKey_(dates[index]&&dates[index][0]);counters[key]=(counters[key]||0)+1;row[0]='CC-'+key+'-'+String(counters[key]).padStart(3,'0');changed=true;}else if(/^\d{8}-\d{3}$/.test(current)){row[0]='CC-'+current;changed=true;}});
+  refs.forEach((row,index)=>{const current=String(row[0]||'').trim();if(!current||/^CC-\\d{2}-\\d{3}$/.test(current)||/^\\d{8}-\\d{3}$/.test(current)){const key=complaintDateKey_(dates[index]&&dates[index][0]);counters[key]=(counters[key]||0)+1;row[0]='CC-'+key+'-'+String(counters[key]).padStart(3,'0');changed=true;}});
   if(changed)sh.getRange(2,refCol,refs.length,1).setValues(refs);
  }
  return headers;
