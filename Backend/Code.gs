@@ -22,7 +22,7 @@ const NCR_SHEET = 'NCR Monitoring';
 const COMPLAINT_SHEET = 'Complaint Monitoring';
 const COMPLAINT_FORM_RESPONSE_GID = 1008711048;
 const PDI_SHEET = 'PDI Monitoring';
-const COMPLAINT_HEADERS = ['Complaint ID','Complaint Ref. No.','Date','Company','Client','Name of Complainant','J.O','S.O','Item','Panel Name','Qty','Complaint Description','Person Responsible','Investigation','Status','Created At','Updated At','Items JSON','Attachment URL','Submitted By Username'];
+const COMPLAINT_HEADERS = ['Complaint ID','Complaint Ref. No.','Date','Company','Client','Name of Complainant','J.O','S.O','Item','Panel Name','Qty','Complaint Description','Person Responsible','Control','Investigation','Status','Created At','Updated At','Items JSON','Attachment URL','Submitted By Username'];
 const PDI_HEADERS = ["Requestor's Email","Requestor's Name",'Company','J.O','S.O','Client','Date of PDI','Time','Representative Name','Contact Number','Scope of Inspection','Comments or Special Request','QC in Charge','Status','Remarks','PDI Reference No','Date of Request','Request Type'];
 const NCR_HEADERS = ['Reference','Date','Prepared by','Section','Person In Charge','Description of Issue','Corrective Action','Status','Date Closed'];
 const PUNCHLIST_HEADERS = ['Punchlist ID','Created At','Updated At','Date Issue','J.O','S.O','Client','Item','Panel Name','Qty','Category','Classification','Description of Punchlist','Concern Section','Target Date','Received By','Received Date','Closed By','Closed Date','Status','Ref. No.'];
@@ -989,7 +989,7 @@ function ensureComplaintSchema_(sh){
  if(!sh||!sh.getLastColumn())throw new Error('Complaint Monitoring database is not prepared yet.');
  const headers=sh.getRange(1,1,1,sh.getLastColumn()).getDisplayValues()[0].map(v=>String(v||'').trim());
  [['QC In-Charge','Person Responsible'],['Cause','Investigation']].forEach(([oldName,newName])=>{const oldIndex=headers.indexOf(oldName),newIndex=headers.indexOf(newName);if(oldIndex>=0&&newIndex<0){sh.getRange(1,oldIndex+1).setValue(newName);headers[oldIndex]=newName;}});
- ['Complaint Ref. No.','Person Responsible','Investigation','Submitted By Username','Attachments JSON','Google Form Response Key'].forEach(name=>{if(!headers.includes(name)){const col=sh.getLastColumn()+1;sh.getRange(1,col).setValue(name).setFontWeight('bold').setBackground('#142b4a').setFontColor('#ffffff');headers.push(name);}});
+ ['Complaint Ref. No.','Person Responsible','Control','Investigation','Submitted By Username','Attachments JSON','Google Form Response Key'].forEach(name=>{if(!headers.includes(name)){const col=sh.getLastColumn()+1;sh.getRange(1,col).setValue(name).setFontWeight('bold').setBackground('#142b4a').setFontColor('#ffffff');headers.push(name);}});
  const responseKeyCol=headers.indexOf('Google Form Response Key')+1;if(responseKeyCol>0)try{sh.hideColumns(responseKeyCol);}catch(e){}
  const refCol=headers.indexOf('Complaint Ref. No.')+1,lastRow=sh.getLastRow();
  if(lastRow>1){
