@@ -4951,7 +4951,7 @@ function renderComplaintTable(){
     const responsible=makeCell(rec['Person Responsible']||rec['QC In-Charge']||'',span);tr.append(responsible);
     const control=makeCell(rec.Control||'',span);tr.append(control);
     const investigation=makeCell(rec.Investigation||rec.Cause||'',span);tr.append(investigation);
-    const attachment=makeCell('',span),files=getComplaintAttachments(rec),viewAttachments=button('','small',()=>{if(files.length||rec['Attachment URL'])openComplaintAttachments(rec)});viewAttachments.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6.5a1.5 1.5 0 0 1 1.5-1.5H10l2 2h7.5A1.5 1.5 0 0 1 21 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5z"/><path d="M3 9h18"/></svg>';viewAttachments.classList.add('complaint-attachment-icon');viewAttachments.title=files.length?'View Attachments ('+files.length+')':'No attachment available';viewAttachments.setAttribute('aria-label',files.length?'View Attachments ('+files.length+')':'No attachment available');viewAttachments.disabled=!(files.length||rec['Attachment URL']);attachment.append(viewAttachments);tr.append(attachment);
+    const files=getComplaintAttachments(rec),attachment=makeCell(files.length?'':'-',span);if(files.length){const viewAttachments=button('','small',()=>openComplaintAttachments(rec));viewAttachments.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6.5a1.5 1.5 0 0 1 1.5-1.5H10l2 2h7.5A1.5 1.5 0 0 1 21 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5z"/><path d="M3 9h18"/></svg>';viewAttachments.classList.add('complaint-attachment-icon');viewAttachments.title='View Attachments ('+files.length+')';viewAttachments.setAttribute('aria-label',viewAttachments.title);attachment.append(viewAttachments)}tr.append(attachment);
     const action=makeCell('',span);action.className='actioncell ncr-action-cell';action.append(button('Full View','small',()=>showComplaintHistoryDetails(rec)),document.createTextNode(' '),button('Edit','small primary',()=>openComplaintForm(rec)),document.createTextNode(' '),button('Person In Charge','small primary',()=>openComplaintAssignment(rec)),document.createTextNode(' '),button('Delete','small danger',()=>{if(!confirm('Delete complaint '+(rec['Complaint ID']||'')+'?'))return;callServer('deleteComplaint',[rec['Complaint ID']],r=>{if(!r||r.ok===false){showStatus(false,'Delete failed',r&&r.message||'Unable to delete complaint.');return}const id=String(rec['Complaint ID']||'');const removeFromList=list=>{if(Array.isArray(list)){for(let i=list.length-1;i>=0;i--)if(String(list[i]['Complaint ID']||'')===id)list.splice(i,1)}};removeFromList(records);removeFromList(recordCache['Complaint Monitoring::']);removeFromList(modulePartialCache['Complaint Monitoring::']);if(currentPage==='Complaint Monitoring')renderComplaintTable();showStatus(true,'Complaint deleted',r.message||'Complaint deleted.')},e=>showStatus(false,'Delete failed',e&&e.message||String(e)))}));tr.append(action);
    }
    el('tbody').append(tr);
@@ -4990,25 +4990,25 @@ function showComplaintHistoryDetails(rec){
   rows.forEach(row=>{const tr=document.createElement('tr');row.forEach(([key,value])=>{const th=document.createElement('th'),td=document.createElement('td');th.textContent=key+':';td.textContent=value==null||String(value)===''?'—':String(value);if(row.length===1)td.colSpan=3;tr.append(th,td)});table.append(tr)});
   return table;
  };
- const complainant=makeSection('COMPLAINANT INFORMATION','<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2.5"/><path d="M5.5 17c.8-2.2 2-3.2 3.5-3.2s2.7 1 3.5 3.2M15 9h3M15 13h3M15 17h3"/>');
+ const complainant=makeSection('Complainant Information','<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2.5"/><path d="M5.5 17c.8-2.2 2-3.2 3.5-3.2s2.7 1 3.5 3.2M15 9h3M15 13h3M15 17h3"/>');
  complainant.append(makePairTable([
   [['Date',rec.Date],['Company',rec.Company]],
   [['Client / Project',rec.Client||rec['Client / Project']],['Name of Complainant',rec['Name of Complainant']]]
  ]));sheet.append(complainant);
- const complaint=makeSection('COMPLAINT INFORMATION','<path d="M4 4h16v16H4z"/><path d="M8 8h8M8 12h8M8 16h5"/>');
+ const complaint=makeSection('Complaint Information','<path d="M4 4h16v16H4z"/><path d="M8 8h8M8 12h8M8 16h5"/>');
  const infoTable=makePairTable([
   [['J.O Number',rec['J.O Number']||rec['J.O']]],
   [['S.O Number',rec['S.O Number']||rec['S.O']]],
   [['Item Number',rec['Item Number']||rec['Item No.']||rec['Item no.']||rec.Item]],
   [['Panel Name',rec['Panel Name']]],
-  [['Quantity',rec.Quantity||rec.Qty]]
- ]);infoTable.classList.add('complaint-print-fields-stack');complaint.append(infoTable);
- const desc=document.createElement('div');desc.className='complaint-print-description';const descLabel=document.createElement('strong');descLabel.textContent='Complaint Description:';const descText=document.createElement('p');descText.textContent=rec['Complaint Description']||'—';desc.append(descLabel,descText);complaint.append(desc);sheet.append(complaint);
- const investigation=makeSection('COMPLAINT INVESTIGATION','<circle cx="12" cy="8" r="3"/><path d="M5 20c.8-3.6 3.1-5.5 7-5.5s6.2 1.9 7 5.5M19 4l2 2-4 4"/>');
+  [['Quantity',rec.Quantity||rec.Qty]],
+  [['Complaint Description',rec['Complaint Description']]]
+ ]);infoTable.classList.add('complaint-print-fields-stack');complaint.append(infoTable);sheet.append(complaint);
+ const investigation=makeSection('Complaint Investigation','<circle cx="12" cy="8" r="3"/><path d="M5 20c.8-3.6 3.1-5.5 7-5.5s6.2 1.9 7 5.5M19 4l2 2-4 4"/>');
  const investigationTable=makePairTable([
   [['Person Responsible',rec['Person Responsible']||rec['QC-In-Charge']],['Control',rec.Control]],
   [['Investigation',rec.Investigation||rec.Cause]]
- ]);investigationTable.classList.add('complaint-print-investigation-table');investigation.querySelector('tr:last-child td:last-child')?.classList.add('complaint-print-full-value');sheet.append(investigation);
+ ]);investigationTable.classList.add('complaint-print-investigation-table');investigationTable.querySelector('tr:last-child td:last-child')?.classList.add('complaint-print-full-value');investigation.append(investigationTable);sheet.append(investigation);
  const files=getComplaintAttachments(rec),imageFiles=files.filter(f=>String(f.mimeType||'').toLowerCase().startsWith('image/')),att=makeSection('ATTACHMENT','<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9" r="1.5"/><path d="m21 15-5-5L5 20"/>');
  const attList=document.createElement('div');attList.className='complaint-print-attachments complaint-print-image-gallery';
  if(imageFiles.length){imageFiles.forEach((f,i)=>{const card=document.createElement('figure');card.className='complaint-print-image-card';const img=document.createElement('img');img.className='complaint-print-image';img.alt=String(f.fileName||f.name||('Complaint image '+(i+1)));const fileId=String(f.fileId||'');const url=String(f.url||'');img.src=fileId?'https://drive.google.com/thumbnail?id='+encodeURIComponent(fileId)+'&sz=w1600':url;img.onerror=()=>{img.style.display='none';const fallback=document.createElement('div');fallback.className='complaint-print-image-fallback';fallback.textContent='Image preview unavailable';card.insertBefore(fallback,caption)};card.append(img);const caption=document.createElement('figcaption');caption.textContent=String(f.fileName||f.name||('Image '+(i+1)));card.append(caption);const openUrl=url||(fileId?'https://drive.google.com/file/d/'+encodeURIComponent(fileId)+'/view':'');if(openUrl){const link=document.createElement('a');link.href=openUrl;link.target='_blank';link.rel='noopener';link.textContent='Open image';card.append(link)}attList.append(card)})}
@@ -15196,7 +15196,7 @@ html body #monitoringPanel#monitoringPanel#monitoringPanel table:not(.transfer-m
 }
 
 /* Complaint Full Details: use the same branded masthead, navy section bars, and icon treatment as Rework. */
-#complaintHistoryDetailsModal .complaint-full-view-dialog{width:min(980px,96vw)!important;max-width:980px!important;max-height:90vh!important;display:flex!important;flex-direction:column!important;overflow:hidden!important;padding:0!important;border:1px solid #d9e4f2!important;border-radius:16px!important;background:#f8fafc!important;box-shadow:0 24px 80px #0f274733!important}
+#complaintHistoryDetailsModal .complaint-full-view-dialog{width:min(1080px,92vw)!important;max-width:1080px!important;max-height:90vh!important;display:flex!important;flex-direction:column!important;overflow:hidden!important;padding:0!important;border:1px solid #d9e4f2!important;border-radius:16px!important;background:#f8fafc!important;box-shadow:0 24px 80px #0f274733!important}
 #complaintHistoryDetailsModal .complaint-full-view-head{flex:0 0 auto!important;display:flex!important;align-items:center!important;justify-content:flex-start!important;gap:12px!important;margin:0!important;padding:14px 18px!important;background:#092e66!important;color:#fff!important;border-bottom:3px solid #16834a!important}
 #complaintHistoryDetailsModal .complaint-full-view-title-wrap{display:flex!important;align-items:center!important;gap:9px!important}
 #complaintHistoryDetailsModal .complaint-full-view-mark{width:36px!important;height:36px!important;flex:0 0 36px!important;display:flex!important;align-items:center!important;justify-content:center!important;border-radius:50%!important;background:#08a83e!important;color:#fff!important;box-shadow:0 2px 5px #08a83e45!important}
@@ -15220,9 +15220,7 @@ html body #monitoringPanel#monitoringPanel#monitoringPanel table:not(.transfer-m
 #complaintHistoryDetailsModal .complaint-print-table th{width:20%!important;background:#e8eef7!important;color:#12294e!important;font-weight:800!important}
 #complaintHistoryDetailsModal .complaint-print-table td{width:30%!important;background:#fff!important;font-weight:500!important}
 #complaintHistoryDetailsModal .complaint-print-items-table th{width:auto!important;background:#e8eef7!important}
-#complaintHistoryDetailsModal .complaint-print-description{border:1px solid #aeb9c8!important;border-top:0!important;margin:0!important;padding:10px 12px!important;background:#fff!important}
-#complaintHistoryDetailsModal .complaint-print-description strong{display:block!important;margin-bottom:6px!important;color:#12294e!important;font-size:11px!important;font-weight:800!important}
-#complaintHistoryDetailsModal .complaint-print-description p{margin:0!important;min-height:35px!important;white-space:pre-wrap!important;overflow-wrap:anywhere!important;font-size:11px!important;line-height:1.45!important}
+#complaintHistoryDetailsModal .complaint-print-fields-stack tr:last-child th{width:24%!important}#complaintHistoryDetailsModal .complaint-print-fields-stack tr:last-child td{width:auto!important}
 #complaintHistoryDetailsModal .complaint-print-attachments{min-height:74px!important;display:flex!important;flex-direction:column!important;justify-content:center!important;padding:9px 12px!important;border:1px solid #d7e0eb!important;background:#fff!important;font-size:11px!important}
 #complaintHistoryDetailsModal .complaint-print-attachment{display:flex!important;justify-content:space-between!important;gap:12px!important;padding:7px 0!important;border-bottom:1px solid #e5ebf3!important}
 #complaintHistoryDetailsModal .complaint-print-attachment:last-child{border-bottom:0!important}
