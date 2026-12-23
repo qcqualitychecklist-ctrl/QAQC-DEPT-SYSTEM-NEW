@@ -976,52 +976,91 @@ function deleteNcr(reference){
 }
 
 function invalidateComplaintCache_(){try{CacheService.getScriptCache().remove('qaqc_module_v3_Complaint_Monitoring');}catch(e){}}
-function nextComplaintReference_(sh,headers){
- const refCol=headers.indexOf('Complaint Ref. No.')+1;
+function complaintDateKey_(value){
+ const tz=Session.getScriptTimeZone()||'Asia/Manila';
+ if(value instanceof Date&&!isNaN(value.getTime()))return Utilities.formatDate(value,tz,'yyyyMMdd');
+ const raw=String(value||'').trim();
+ const iso=raw.match(/^(\d{4})[-/]?(\d{2})[-/]?(\d{2})/);
+ if(iso)return iso[1]+iso[2]+iso[3];
+ const parsed=new Date(raw);
+ return !isNaN(parsed.getTime())?Utilities.formatDate(parsed,tz,'yyyyMMdd'):Utilities.formatDate(new Date(),tz,'yyyyMMdd');
+}
+function nextComplaintReference_(sh,headers,dateValue){
+ const key=complaintDateKey_(dateValue),refCol=headers.indexOf('Complaint Ref. No.')+1;
  let max=0;
  if(sh.getLastRow()>1&&refCol>0){
   const refs=sh.getRange(2,refCol,sh.getLastRow()-1,1).getDisplayValues();
-  refs.forEach(row=>{const m=String(row[0]||'').trim().match(/^CC-27-(\d+)$/);if(m)max=Math.max(max,Number(m[1])||0);});
+  refs.forEach(row=>{const m=String(row[0]||'').trim().match(/^(\d{8})-(\d{3})$/);if(m&&m[1]===key)max=Math.max(max,Number(m[2])||0);});
  }
- return 'CC-27-'+String(max+1).padStart(3,'0');
+ return key+'-'+String(max+1).padStart(3,'0');
 }
+function ensureComplaintAttachmentFolder_(referenceNo){
+ const name=String(referenceNo||'').trim();if(!name)throw new Error('Missing Complaint Reference Number for attachment folder.');
+ const rootName='QAQC Complaint Attachments',roots=DriveApp.getFoldersByName(rootName),root=roots.hasNext()?roots.next():DriveApp.createFolder(rootName);
+ const matches=root.getFoldersByName(name);return matches.hasNext()?matches.next():root.createFolder(name);
+}
+function storeComplaintAttachmentsInFolder_(urls,referenceNo){
+ const folder=ensureComplaintAttachmentFolder_(referenceNo);
+ return (urls||[]).map((url,index)=>{
+  const sourceUrl=String(url||'').trim(),match=sourceUrl.match(/(?:[?&]id=|\/d\/)([A-Za-z0-9_-]{10,})/);
+  if(!match)return {fileName:'Google Form attachment '+(index+1),mimeType:'',url:sourceUrl,folderName:String(referenceNo)};
+  try{
+   const original=DriveApp.getFileById(match[1]),copy=original.makeCopy(original.getName(),folder);
+   return {fileName:copy.getName(),mimeType:copy.getMimeType(),fileId:copy.getId(),url:copy.getUrl(),folderName:String(referenceNo),folderUrl:folder.getUrl()};
+  }catch(error){
+   return {fileName:'Google Form attachment '+(index+1),mimeType:'',url:sourceUrl,sourceFileId:match[1],folderName:String(referenceNo),folderUrl:folder.getUrl(),copyError:String(error&&error.message||error)};
+  }
+ });
+}
+
 function ensureComplaintSchema_(sh){
  if(!sh||!sh.getLastColumn())throw new Error('Complaint Monitoring database is not prepared yet.');
  const headers=sh.getRange(1,1,1,sh.getLastColumn()).getDisplayValues()[0].map(v=>String(v||'').trim());
  [['QC In-Charge','Person Responsible'],['Cause','Investigation']].forEach(([oldName,newName])=>{const oldIndex=headers.indexOf(oldName),newIndex=headers.indexOf(newName);if(oldIndex>=0&&newIndex<0){sh.getRange(1,oldIndex+1).setValue(newName);headers[oldIndex]=newName;}});
  ['Complaint Ref. No.','Person Responsible','Control','Investigation','Submitted By Username','Attachments JSON','Google Form Response Key'].forEach(name=>{if(!headers.includes(name)){const col=sh.getLastColumn()+1;sh.getRange(1,col).setValue(name).setFontWeight('bold').setBackground('#142b4a').setFontColor('#ffffff');headers.push(name);}});
  const responseKeyCol=headers.indexOf('Google Form Response Key')+1;if(responseKeyCol>0)try{sh.hideColumns(responseKeyCol);}catch(e){}
- const refCol=headers.indexOf('Complaint Ref. No.')+1,lastRow=sh.getLastRow();
- if(lastRow>1){
-  const refs=sh.getRange(2,refCol,lastRow-1,1).getDisplayValues();
-  let max=0;refs.forEach(row=>{const m=String(row[0]||'').trim().match(/^CC-27-(\d+)$/);if(m)max=Math.max(max,Number(m[1])||0);});
+ const refCol=headers.indexOf('Complaint Ref. No.')+1,dateCol=headers.indexOf('Date'),lastRow=sh.getLastRow();
+ if(lastRow>1&&refCol>0){
+  const refs=sh.getRange(2,refCol,lastRow-1,1).getDisplayValues(),dates=dateCol>=0?sh.getRange(2,dateCol,lastRow-1,1).getValues():[];
+  const counters={};
+  refs.forEach(row=>{const m=String(row[0]||'').trim().match(/^(\d{8})-(\d{3})$/);if(m)counters[m[1]]=Math.max(counters[m[1]]||0,Number(m[2])||0);});
   let changed=false;
-  refs.forEach(row=>{if(!String(row[0]||'').trim()){max++;row[0]='CC-27-'+String(max).padStart(3,'0');changed=true;}});
+  refs.forEach((row,index)=>{if(!String(row[0]||'').trim()){const key=complaintDateKey_(dates[index]&&dates[index][0]);counters[key]=(counters[key]||0)+1;row[0]=key+'-'+String(counters[key]).padStart(3,'0');changed=true;}});
   if(changed)sh.getRange(2,refCol,refs.length,1).setValues(refs);
  }
  return headers;
 }
 function saveComplaint_(input){
  if(!input)throw new Error('No complaint data received.');
- const ss=SpreadsheetApp.openById(DATABASE_ID),sh=ss.getSheetByName(COMPLAINT_SHEET);
- if(!sh)throw new Error('Click Prepare Database first to create the Complaint Monitoring tab.');
- const headers=ensureComplaintSchema_(sh),data=sh.getDataRange().getValues(),now=new Date();
- const required=['Date','Company','Client','J.O','S.O','Complaint Description'];
- required.forEach(h=>{if(!String(input[h]||'').trim())throw new Error(h+' is required.')});
- if(!['GEMCOR','GPI'].includes(String(input.Company||'').trim().toUpperCase()))throw new Error('Company must be GEMCOR or GPI.');
- const qty=String(input.Qty||'').trim();
- if(qty&&(!isFinite(Number(qty))||Number(qty)<=0))throw new Error('Qty must be greater than zero.');
- const status=String(input.Status||'Open').trim();
- if(!['Open','In Progress','Closed'].includes(status))throw new Error('Invalid complaint status.');
- const id=String(input['Complaint ID']||'').trim()||('CMP-'+Utilities.getUuid().slice(0,8).toUpperCase());
- const rec=Object.assign({},input,{'Complaint ID':id,'Complaint Ref. No.':String(input['Complaint Ref. No.']||'').trim(),Status:status,'Created At':now,'Updated At':now});
- let row=-1;const idCol=headers.indexOf('Complaint ID'),refCol=headers.indexOf('Complaint Ref. No.');
- if(input['Complaint ID']&&idCol>=0)for(let i=1;i<data.length;i++)if(String(data[i][idCol]).trim()===id){row=i+1;rec['Created At']=data[i][headers.indexOf('Created At')]||now;rec['Complaint Ref. No.']=String(data[i][refCol]||'').trim()||nextComplaintReference_(sh,headers);break;}
- if(row<0)rec['Complaint Ref. No.']=nextComplaintReference_(sh,headers);
- const out=headers.map(h=>rec[h]===undefined?'':rec[h]);
- if(row>0)sh.getRange(row,1,1,out.length).setValues([out]);else sh.appendRow(out);
- invalidateComplaintCache_();
- return {ok:true,recordId:id,message:row>0?'Complaint updated.':'Complaint saved.'};
+ const lock=LockService.getScriptLock();lock.waitLock(20000);
+ try{
+  const ss=SpreadsheetApp.openById(DATABASE_ID),sh=ss.getSheetByName(COMPLAINT_SHEET);
+  if(!sh)throw new Error('Click Prepare Database first to create the Complaint Monitoring tab.');
+  const headers=ensureComplaintSchema_(sh),data=sh.getDataRange().getValues(),now=new Date();
+  const required=['Date','Company','Client','J.O','S.O','Complaint Description'];
+  required.forEach(h=>{if(!String(input[h]||'').trim())throw new Error(h+' is required.')});
+  if(!['GEMCOR','GPI'].includes(String(input.Company||'').trim().toUpperCase()))throw new Error('Company must be GEMCOR or GPI.');
+  const qty=String(input.Qty||'').trim();
+  if(qty&&(!isFinite(Number(qty))||Number(qty)<=0))throw new Error('Qty must be greater than zero.');
+  const status=String(input.Status||'Open').trim();
+  if(!['Open','In Progress','Closed'].includes(status))throw new Error('Invalid complaint status.');
+  const id=String(input['Complaint ID']||'').trim()||('CMP-'+Utilities.getUuid().slice(0,8).toUpperCase());
+  const rec=Object.assign({},input,{'Complaint ID':id,Status:status,'Updated At':now});
+  let row=-1;const idCol=headers.indexOf('Complaint ID'),refCol=headers.indexOf('Complaint Ref. No.'),createdCol=headers.indexOf('Created At');
+  if(input['Complaint ID']&&idCol>=0)for(let i=1;i<data.length;i++)if(String(data[i][idCol]).trim()===id){
+   row=i+1;if(createdCol>=0)rec['Created At']=data[i][createdCol]||now;
+   rec['Complaint Ref. No.']=String(data[i][refCol]||'').trim()||nextComplaintReference_(sh,headers,input.Date);
+   ['Attachments JSON','Attachment URL'].forEach(name=>{const col=headers.indexOf(name);if(col>=0&&rec[name]===undefined)rec[name]=data[i][col]||'';});
+   break;
+  }
+  if(row<0)rec['Complaint Ref. No.']=nextComplaintReference_(sh,headers,input.Date);
+  ensureComplaintAttachmentFolder_(rec['Complaint Ref. No.']);
+  rec['Created At']=rec['Created At']||now;
+  const out=headers.map(h=>rec[h]===undefined?'':rec[h]);
+  if(row>0)sh.getRange(row,1,1,out.length).setValues([out]);else sh.appendRow(out);
+  invalidateComplaintCache_();
+  return {ok:true,recordId:id,referenceNo:rec['Complaint Ref. No.'],message:row>0?'Complaint updated.':'Complaint saved.'};
+ }finally{lock.releaseLock();}
 }
 
 
@@ -1098,14 +1137,14 @@ function importGoogleFormComplaintRow_(source,rowNumber){
     if(qty&&(!isFinite(Number(qty))||Number(qty)<=0))throw new Error('Invalid Quantity in Google Form response row '+rowNumber+'.');
     const rawAttachment=String(pick('Attachment (Optional)','Attachment')||'').trim();
     const urls=rawAttachment.match(/https?:\/\/[^,\s]+/g)||[];
-    const attachments=urls.map((url,index)=>({fileName:'Google Form attachment '+(index+1),url:url}));
-    const now=new Date(),id='CMP-'+Utilities.getUuid().slice(0,8).toUpperCase(),referenceNo=nextComplaintReference_(target,headers);
+    const now=new Date(),id='CMP-'+Utilities.getUuid().slice(0,8).toUpperCase(),referenceNo=nextComplaintReference_(target,headers,timestamp);
+    const attachments=storeComplaintAttachmentsInFolder_(urls,referenceNo);
     const record={
       'Complaint ID':id,'Complaint Ref. No.':referenceNo,'Date':timestamp,'Company':company,'Client':client,
       'Name of Complainant':complainant,'J.O':jo,'S.O':so,'Item':item,'Panel Name':panel,'Qty':qty,
       'Complaint Description':description,'Person Responsible':'','Investigation':'','Status':'Open',
       'Created At':now,'Updated At':now,'Items JSON':JSON.stringify([{Item:item,'Panel Name':panel,Qty:qty,'Complaint Description':description}]),
-      'Attachment URL':urls[0]||'','Attachments JSON':JSON.stringify(attachments),'Submitted By Username':'Google Form',
+      'Attachment URL':attachments[0]&&attachments[0].url||urls[0]||'','Attachments JSON':JSON.stringify(attachments),'Submitted By Username':'Google Form',
       'Google Form Response Key':key
     };
     target.appendRow(headers.map(h=>record[h]===undefined?'':record[h]));
