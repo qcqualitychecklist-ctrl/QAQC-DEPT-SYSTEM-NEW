@@ -990,9 +990,9 @@ function nextComplaintReference_(sh,headers,dateValue){
  let max=0;
  if(sh.getLastRow()>1&&refCol>0){
   const refs=sh.getRange(2,refCol,sh.getLastRow()-1,1).getDisplayValues();
-  refs.forEach(row=>{const m=String(row[0]||'').trim().match(/^(\d{8})-(\d{3})$/);if(m&&m[1]===key)max=Math.max(max,Number(m[2])||0);});
+  refs.forEach(row=>{const m=String(row[0]||'').trim().match(/^CC-(\d{8})-(\d{3})$/);if(m&&m[1]===key)max=Math.max(max,Number(m[2])||0);});
  }
- return key+'-'+String(max+1).padStart(3,'0');
+ return 'CC-'+key+'-'+String(max+1).padStart(3,'0');
 }
 function ensureComplaintAttachmentFolder_(referenceNo){
  const name=String(referenceNo||'').trim();if(!name)throw new Error('Missing Complaint Reference Number for attachment folder.');
@@ -1023,9 +1023,9 @@ function ensureComplaintSchema_(sh){
  if(lastRow>1&&refCol>0){
   const refs=sh.getRange(2,refCol,lastRow-1,1).getDisplayValues(),dates=dateCol>=0?sh.getRange(2,dateCol,lastRow-1,1).getValues():[];
   const counters={};
-  refs.forEach(row=>{const m=String(row[0]||'').trim().match(/^(\d{8})-(\d{3})$/);if(m)counters[m[1]]=Math.max(counters[m[1]]||0,Number(m[2])||0);});
+  refs.forEach(row=>{const m=String(row[0]||'').trim().match(/^CC-(\d{8})-(\d{3})$/);if(m)counters[m[1]]=Math.max(counters[m[1]]||0,Number(m[2])||0);});
   let changed=false;
-  refs.forEach((row,index)=>{if(!String(row[0]||'').trim()){const key=complaintDateKey_(dates[index]&&dates[index][0]);counters[key]=(counters[key]||0)+1;row[0]=key+'-'+String(counters[key]).padStart(3,'0');changed=true;}});
+  refs.forEach((row,index)=>{if(!String(row[0]||'').trim()){const key=complaintDateKey_(dates[index]&&dates[index][0]);counters[key]=(counters[key]||0)+1;row[0]='CC-'+key+'-'+String(counters[key]).padStart(3,'0');changed=true;}});
   if(changed)sh.getRange(2,refCol,refs.length,1).setValues(refs);
  }
  return headers;
