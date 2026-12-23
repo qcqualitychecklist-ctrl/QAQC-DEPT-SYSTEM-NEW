@@ -4967,41 +4967,49 @@ function showComplaintHistoryDetails(rec){
  const head=document.createElement('div');head.className='dialoghead complaint-full-view-head';
  const titleWrap=document.createElement('div');titleWrap.className='complaint-full-view-title-wrap';
  const mark=document.createElement('span');mark.className='complaint-full-view-mark';mark.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h8"/></svg>';
- const title=document.createElement('h3');title.id='complaintFullViewTitle';title.textContent='Complaint Full Details - '+String(rec['Complaint Ref. No.']||rec['Ref. No.']||'—');
- titleWrap.append(mark,title);head.append(titleWrap);
+ const title=document.createElement('h3');title.id='complaintFullViewTitle';title.textContent='Complaint Full Details - '+String(rec['Complaint Ref. No.']||rec['Ref. No.']||'—');titleWrap.append(mark,title);head.append(titleWrap);
  const body=document.createElement('div');body.id='complaintFullViewContent';body.className='rework-view-content complaint-full-view-content';
  const sheet=document.createElement('div');sheet.className='rework-print-sheet complaint-print-sheet';
- const makeSection=(label,rows,fullKeys)=>{
+ const makeSection=(number,label,rows,fullKeys)=>{
   const section=document.createElement('section');section.className='rework-print-section complaint-print-section';
-  const bar=document.createElement('div');bar.className='rework-print-section-bar';bar.textContent=label;section.append(bar);
+  const bar=document.createElement('div');bar.className='rework-print-section-bar complaint-section-bar';
+  const badge=document.createElement('span');badge.className='complaint-section-number';badge.textContent=number;
+  const title=document.createElement('strong');title.textContent=label;bar.append(badge,title);section.append(bar);
   const table=document.createElement('table');table.className='rework-print-table complaint-print-table';
-  rows.forEach(([key,value])=>{const tr=document.createElement('tr'),th=document.createElement('th'),td=document.createElement('td');th.textContent=key;td.textContent=(value===undefined||value===null||String(value)==='')?'—':String(value);if((fullKeys||[]).includes(key)){tr.className='complaint-print-full-row';td.className='complaint-print-full-value'}tr.append(th,td);table.append(tr)});
+  rows.forEach(([key,value])=>{const tr=document.createElement('tr'),th=document.createElement('th'),td=document.createElement('td');th.textContent=key+':';td.textContent=(value===undefined||value===null||String(value)==='')?'—':String(value);if((fullKeys||[]).includes(key)){tr.className='complaint-print-full-row';td.className='complaint-print-full-value'}tr.append(th,td);table.append(tr)});
   section.append(table);return section;
  };
- sheet.append(makeSection('Complainant Information',[
+ sheet.append(makeSection('1','COMPLAINANT INFORMATION',[
   ['Date',rec.Date],['Company',rec.Company],['Client / Project',rec.Client],['Name of Complainant',rec['Name of Complainant']]
  ]));
- sheet.append(makeSection('Complaint Information',[
-  ['J.O Number',rec['J.O']],['S.O Number',rec['S.O']]
- ]));
- const items=typeof getItems==='function'?getItems(rec):[];
  const itemSection=document.createElement('section');itemSection.className='rework-print-section complaint-print-section';
- const itemBar=document.createElement('div');itemBar.className='rework-print-section-bar';itemBar.textContent='Item Information';itemSection.append(itemBar);
- const itemTable=document.createElement('table');itemTable.className='rework-print-table complaint-print-items-table';
- const ih=document.createElement('thead'),ihr=document.createElement('tr');['Item No.','Panel Name','Qty','Complaint Description'].forEach(v=>{const th=document.createElement('th');th.textContent=v;ihr.append(th)});ih.append(ihr);itemTable.append(ih);
- const ib=document.createElement('tbody');(items.length?items:[{Item:rec.Item,'Panel Name':rec['Panel Name'],Qty:rec.Qty,'Complaint Description':rec['Complaint Description']}]).forEach(item=>{const tr=document.createElement('tr');[item.Item||item['Item no.'],item['Panel Name'],item.Qty,item['Complaint Description']].forEach(v=>{const td=document.createElement('td');td.textContent=v==null||v===''?'—':String(v);tr.append(td)});ib.append(tr)});itemTable.append(ib);itemSection.append(itemTable);sheet.append(itemSection);
- sheet.append(makeSection('Investigation Information',[
-  ['Person Responsible',rec['Person Responsible']||rec['QC In-Charge']],['Control',rec.Control],['Investigation',rec.Investigation||rec.Cause]
+ const itemBar=document.createElement('div');itemBar.className='rework-print-section-bar complaint-section-bar';
+ const itemNumber=document.createElement('span');itemNumber.className='complaint-section-number';itemNumber.textContent='2';
+ const itemTitle=document.createElement('strong');itemTitle.textContent='COMPLAINT INFORMATION';itemBar.append(itemNumber,itemTitle);itemSection.append(itemBar);
+ const itemTable=document.createElement('table');itemTable.className='rework-print-table complaint-print-table complaint-print-items-table';
+ const itemBody=document.createElement('tbody');
+ const infoRows=[['J.O Number',rec['J.O']],['S.O Number',rec['S.O']]];
+ infoRows.forEach(([k,v])=>{const tr=document.createElement('tr'),th=document.createElement('th'),td=document.createElement('td');th.textContent=k+':';td.textContent=v==null||v===''?'—':String(v);tr.append(th,td);itemBody.append(tr)});
+ const items=typeof getItems==='function'?getItems(rec):[];
+ const itemHead=document.createElement('tr');['Item No.','Panel Name','Qty'].forEach(v=>{const th=document.createElement('th');th.textContent=v;itemHead.append(th)});const thead=document.createElement('thead');thead.append(itemHead);itemTable.append(thead);
+ (items.length?items:[{Item:rec.Item||rec['Item no.'], 'Panel Name':rec['Panel Name'],Qty:rec.Qty}]).forEach(item=>{const tr=document.createElement('tr');[item.Item||item['Item no.']||item['Item No.'],item['Panel Name'],item.Qty].forEach(v=>{const td=document.createElement('td');td.textContent=v==null||v===''?'—':String(v);tr.append(td)});itemBody.append(tr)});
+ itemTable.append(itemBody);
+ const desc=document.createElement('div');desc.className='complaint-print-description';const descLabel=document.createElement('strong');descLabel.textContent='Complaint Description:';const descText=document.createElement('p');descText.textContent=rec['Complaint Description']||'—';desc.append(descLabel,descText);
+ itemSection.append(itemTable,desc);sheet.append(itemSection);
+ sheet.append(makeSection('3','COMPLAINT INVESTIGATION',[
+  ['Person Responsible',rec['Person Responsible']||rec['QC-In-Charge']],['Control',rec.Control],['Investigation',rec.Investigation||rec.Cause]
  ],['Investigation']));
  const files=getComplaintAttachments(rec),att=document.createElement('section');att.className='rework-print-section complaint-print-section';
- const attBar=document.createElement('div');attBar.className='rework-print-section-bar';attBar.textContent='Attachments';att.append(attBar);
+ const attBar=document.createElement('div');attBar.className='rework-print-section-bar complaint-section-bar';
+ const attNumber=document.createElement('span');attNumber.className='complaint-section-number';attNumber.textContent='4';
+ const attTitle=document.createElement('strong');attTitle.textContent='ATTACHMENT';attBar.append(attNumber,attTitle);att.append(attBar);
  const attList=document.createElement('div');attList.className='complaint-print-attachments';
  if(files.length){files.forEach((f,i)=>{const row=document.createElement('div');row.className='complaint-print-attachment';const name=document.createElement('span');name.textContent=String(f.fileName||f.name||('Attachment '+(i+1)));row.append(name);const url=f.url||(f.fileId?'https://drive.google.com/file/d/'+encodeURIComponent(f.fileId)+'/view':'');if(url){const a=document.createElement('a');a.href=url;a.target='_blank';a.rel='noopener';a.textContent='Open attachment';row.append(a)}attList.append(row)})}
- else{const empty=document.createElement('p');empty.className='rework-print-empty';empty.textContent='No attachments.';attList.append(empty)}
+ else{const empty=document.createElement('p');empty.className='complaint-no-attachment';empty.textContent='No attachments available.';attList.append(empty)}
  att.append(attList);sheet.append(att);body.append(sheet);
- const actions=document.createElement('div');actions.className='actions rework-entry-actions rework-view-actions complaint-full-view-actions';
+ const actions=document.createElement('div');actions.className='actions rework-view-actions complaint-full-view-actions';
  const close=button('Close','',()=>modal.remove());close.type='button';
- const print=button('','primary',()=>printComplaintFullDetails());print.type='button';print.innerHTML='<svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2 2v5h-2"/><path d="M6 14h12v7H6z"/></svg><span>Print</span>';
+ const print=button('','primary',()=>printComplaintFullDetails());print.type='button';print.classList.add('rework-print-button');print.innerHTML='<svg aria-hidden="true" viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 14h12v7H6z"/></svg><span>Print</span>';
  actions.append(close,print);dialog.append(head,body,actions);modal.append(dialog);modal.addEventListener('click',e=>{if(e.target===modal)modal.remove()});document.body.append(modal);
 }
 function printComplaintFullDetails(){
@@ -15178,27 +15186,35 @@ html body #monitoringPanel#monitoringPanel#monitoringPanel table:not(.transfer-m
   line-height:1.25!important;
 }
 
-/* Complaint Full Details: Rework-aligned modal and print presentation. */
-#complaintHistoryDetailsModal .complaint-full-view-dialog{width:min(980px,94vw)!important;max-width:980px!important;max-height:90vh!important;display:flex!important;flex-direction:column!important;overflow:hidden!important;padding:0!important;border:1px solid #d9e4f2!important;border-radius:16px!important;background:#f8fafc!important;box-shadow:0 24px 80px #0f274733!important}
-#complaintHistoryDetailsModal .complaint-full-view-head{flex:0 0 auto!important;display:flex!important;align-items:center!important;justify-content:flex-start!important;gap:12px!important;margin:0!important;padding:18px 22px!important;background:linear-gradient(120deg,#12325a,#245ca7)!important;color:#fff!important;border-bottom:1px solid #c6d8f0!important}
-#complaintHistoryDetailsModal .complaint-full-view-title-wrap{display:flex!important;align-items:center!important;gap:12px!important}
-#complaintHistoryDetailsModal .complaint-full-view-mark{width:42px!important;height:42px!important;flex:0 0 42px!important;display:flex!important;align-items:center!important;justify-content:center!important;border-radius:50%!important;background:#079b48!important;color:#fff!important}
-#complaintHistoryDetailsModal .complaint-full-view-mark svg{width:23px!important;height:23px!important;fill:none!important;stroke:currentColor!important;stroke-width:1.8!important;stroke-linecap:round!important;stroke-linejoin:round!important}
-#complaintHistoryDetailsModal .complaint-full-view-head h3{margin:0!important;color:#fff!important;font-size:19px!important;font-weight:700!important}
-#complaintHistoryDetailsModal .complaint-full-view-content{flex:1 1 auto!important;min-height:0!important;overflow:auto!important;padding:18px 22px!important;background:#f8fafc!important}
+/* Complaint Full Details: Rework-aligned sections and actions. */
+#complaintHistoryDetailsModal .complaint-full-view-dialog{width:min(980px,96vw)!important;max-width:980px!important;max-height:90vh!important;display:flex!important;flex-direction:column!important;overflow:hidden!important;padding:0!important;border:1px solid #d9e4f2!important;border-radius:16px!important;background:#f8fafc!important;box-shadow:0 24px 80px #0f274733!important}
+#complaintHistoryDetailsModal .complaint-full-view-head{flex:0 0 auto!important;display:flex!important;align-items:center!important;justify-content:flex-start!important;gap:12px!important;margin:0!important;padding:14px 18px!important;background:#092e66!important;color:#fff!important;border-bottom:3px solid #16834a!important}
+#complaintHistoryDetailsModal .complaint-full-view-title-wrap{display:flex!important;align-items:center!important;gap:9px!important}
+#complaintHistoryDetailsModal .complaint-full-view-mark{width:36px!important;height:36px!important;flex:0 0 36px!important;display:flex!important;align-items:center!important;justify-content:center!important;border-radius:50%!important;background:#08a83e!important;color:#fff!important;box-shadow:0 2px 5px #08a83e45!important}
+#complaintHistoryDetailsModal .complaint-full-view-mark svg{width:23px!important;height:23px!important;fill:none!important;stroke:currentColor!important;stroke-width:2.8!important;stroke-linecap:round!important;stroke-linejoin:round!important}
+#complaintHistoryDetailsModal .complaint-full-view-head h3{margin:0!important;color:#fff!important;font-size:23px!important;font-weight:800!important;line-height:1.2!important}
+#complaintHistoryDetailsModal .complaint-full-view-content{flex:1 1 auto!important;min-height:0!important;overflow:auto!important;padding:14px 18px!important;background:#f8fafc!important}
 #complaintHistoryDetailsModal .complaint-print-sheet{width:100%!important;max-width:100%!important;margin:0 auto!important;padding:0!important;background:#fff!important}
 #complaintHistoryDetailsModal .complaint-print-section{margin:0 0 14px!important}
-#complaintHistoryDetailsModal .complaint-print-section .rework-print-section-bar{padding:9px 12px!important;background:#12325a!important;color:#fff!important;border-left:4px solid #079b48!important;font-size:12px!important;font-weight:700!important}
+#complaintHistoryDetailsModal .complaint-section-bar{height:40px!important;box-sizing:border-box!important;display:flex!important;align-items:center!important;gap:12px!important;padding:0 14px!important;background:#e8f1fb!important;color:#092e66!important;border:1px solid #c5d5e8!important;border-radius:7px 7px 0 0!important}
+#complaintHistoryDetailsModal .complaint-section-bar>strong{font-size:14px!important;line-height:1!important;font-weight:850!important;color:#092e66!important}
+#complaintHistoryDetailsModal .complaint-section-number{width:25px!important;height:25px!important;flex:0 0 25px!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;border-radius:50%!important;background:#08a83e!important;color:#fff!important;font-size:13px!important;font-weight:900!important;line-height:1!important;box-shadow:0 1px 3px #082f4930!important}
 #complaintHistoryDetailsModal .complaint-print-table{width:100%!important;border-collapse:collapse!important;table-layout:fixed!important;background:#fff!important}
-#complaintHistoryDetailsModal .complaint-print-table th,#complaintHistoryDetailsModal .complaint-print-table td{border:1px solid #d7e0eb!important;padding:8px 10px!important;text-align:left!important;vertical-align:top!important;font-family:Arial,Helvetica,sans-serif!important;font-size:11px!important;line-height:1.4!important;white-space:pre-wrap!important;overflow-wrap:anywhere!important}
-#complaintHistoryDetailsModal .complaint-print-table th{width:28%!important;background:#eef3f8!important;color:#29415f!important;font-weight:700!important}
-#complaintHistoryDetailsModal .complaint-print-items-table th{width:auto!important;background:#e8eef6!important}
-#complaintHistoryDetailsModal .complaint-print-items-table th:nth-child(1){width:16%!important}#complaintHistoryDetailsModal .complaint-print-items-table th:nth-child(2){width:23%!important}#complaintHistoryDetailsModal .complaint-print-items-table th:nth-child(3){width:9%!important;text-align:center!important}#complaintHistoryDetailsModal .complaint-print-items-table th:nth-child(4){width:52%!important}
-#complaintHistoryDetailsModal .complaint-print-attachments{padding:9px 12px;border:1px solid #d7e0eb;background:#fff;font-size:11px}
-#complaintHistoryDetailsModal .complaint-print-attachment{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid #e5ebf3}
-#complaintHistoryDetailsModal .complaint-print-attachment:last-child{border-bottom:0}
-#complaintHistoryDetailsModal .complaint-full-view-actions{flex:0 0 auto!important;display:flex!important;justify-content:flex-end!important;gap:9px!important;margin:0!important;padding:12px 22px 16px!important;border-top:1px solid #dfe8f2!important;background:#f8fafc!important}
-#complaintHistoryDetailsModal .complaint-full-view-actions button{min-width:88px!important;height:36px!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:7px!important;font-family:Arial,Helvetica,sans-serif!important;font-size:11px!important;font-weight:700!important}
-#complaintHistoryDetailsModal .complaint-full-view-actions button.primary{background:#08a83e!important;border-color:#08a83e!important;color:#fff!important}
-@media(max-width:620px){#complaintHistoryDetailsModal .complaint-full-view-dialog{width:96vw!important;max-height:92vh!important}#complaintHistoryDetailsModal .complaint-full-view-head{padding:14px 16px!important}#complaintHistoryDetailsModal .complaint-full-view-content{padding:12px!important}#complaintHistoryDetailsModal .complaint-full-view-actions{padding:10px 16px 14px!important}}
+#complaintHistoryDetailsModal .complaint-print-table th,#complaintHistoryDetailsModal .complaint-print-table td{border:1px solid #aeb9c8!important;padding:7px 10px!important;text-align:left!important;vertical-align:top!important;font-family:Arial,Helvetica,sans-serif!important;font-size:11px!important;line-height:1.4!important;white-space:pre-wrap!important;overflow-wrap:anywhere!important}
+#complaintHistoryDetailsModal .complaint-print-table th{width:28%!important;background:#e8eef7!important;color:#12294e!important;font-weight:800!important}
+#complaintHistoryDetailsModal .complaint-print-items-table th{width:auto!important;background:#e8eef7!important}
+#complaintHistoryDetailsModal .complaint-print-items-table thead th{font-weight:800!important}
+#complaintHistoryDetailsModal .complaint-print-description{border:1px solid #aeb9c8!important;border-top:0!important;border-radius:0 0 7px 7px!important;margin:0!important;padding:10px 12px!important;background:#fff!important}
+#complaintHistoryDetailsModal .complaint-print-description strong{display:block!important;margin-bottom:6px!important;color:#12294e!important;font-size:11px!important;font-weight:800!important}
+#complaintHistoryDetailsModal .complaint-print-description p{margin:0!important;min-height:35px!important;white-space:pre-wrap!important;overflow-wrap:anywhere!important;font-size:11px!important;line-height:1.45!important}
+#complaintHistoryDetailsModal .complaint-print-attachments{min-height:74px!important;display:flex!important;flex-direction:column!important;justify-content:center!important;padding:9px 12px!important;border:1px solid #d7e0eb!important;background:#fff!important;font-size:11px!important}
+#complaintHistoryDetailsModal .complaint-print-attachment{display:flex!important;justify-content:space-between!important;gap:12px!important;padding:7px 0!important;border-bottom:1px solid #e5ebf3!important}
+#complaintHistoryDetailsModal .complaint-print-attachment:last-child{border-bottom:0!important}
+#complaintHistoryDetailsModal .complaint-no-attachment{margin:0!important;padding:16px 8px!important;text-align:center!important;color:#64748b!important;font-size:12px!important;font-style:italic!important;font-weight:600!important}
+#complaintHistoryDetailsModal .complaint-full-view-actions{flex:0 0 auto!important;display:flex!important;align-items:center!important;justify-content:flex-end!important;gap:12px!important;margin:0!important;padding:12px 18px!important;border-top:1px solid #dfe6ef!important;background:#fff!important}
+#complaintHistoryDetailsModal .complaint-full-view-actions button{display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:8px!important;min-width:125px!important;min-height:48px!important;height:48px!important;padding:7px 17px!important;border-radius:8px!important;font-size:15px!important;font-weight:850!important}
+#complaintHistoryDetailsModal .complaint-full-view-actions button:not(.primary){order:1!important;border:1.5px solid #1264ff!important;background:#fff!important;color:#0752e8!important}
+#complaintHistoryDetailsModal .complaint-full-view-actions button.primary{order:2!important;min-width:185px!important;background:#08a83e!important;border:1.5px solid #08a83e!important;color:#fff!important}
+#complaintHistoryDetailsModal .complaint-full-view-actions button.primary svg{width:21px!important;height:21px!important}
+@media(max-width:760px){#complaintHistoryDetailsModal .complaint-full-view-dialog{width:96vw!important;max-width:96vw!important}#complaintHistoryDetailsModal .complaint-full-view-head h3{font-size:17px!important}#complaintHistoryDetailsModal .complaint-full-view-content{padding:10px!important}#complaintHistoryDetailsModal .complaint-full-view-actions{gap:8px!important;padding:10px!important}#complaintHistoryDetailsModal .complaint-full-view-actions button{min-width:105px!important;min-height:40px!important;height:40px!important;padding:6px 13px!important;font-size:13px!important}#complaintHistoryDetailsModal .complaint-full-view-actions button.primary{min-width:130px!important}}
 </style>
