@@ -1611,7 +1611,11 @@ body:has(.modal.open){overflow:hidden}
 #complaintModal .rework-entry-dialog{width:min(1180px,96vw)!important;max-width:1180px!important;max-height:94vh!important;overflow:auto!important;padding:0!important;box-sizing:border-box!important;border-radius:14px!important}
 #complaintModal .rework-entry-head{padding:17px 24px!important}
 #complaintModal .rework-entry-form{gap:13px!important;padding:14px 18px 0!important}
-#complaintModal .rework-step-heading{min-height:39px!important;padding:5px 10px!important;margin:0 0 10px!important}
+#complaintModal .rework-step-heading{display:flex!important;align-items:center!important;gap:10px!important;min-height:39px!important;padding:5px 10px!important;margin:0 0 10px!important;user-select:none!important;-webkit-user-select:none!important}
+#complaintModal .rework-step-number{display:flex!important;align-items:center!important;justify-content:center!important;flex:0 0 25px!important;width:25px!important;min-width:25px!important;height:25px!important;border-radius:50%!important;background:#08a83e!important;color:#fff!important;font-family:Arial,Helvetica,sans-serif!important;font-size:13px!important;font-weight:800!important;line-height:1!important}
+#complaintModal .rework-step-heading>div{display:flex!important;flex-direction:column!important;justify-content:center!important;min-width:0!important}
+#complaintModal .rework-step-heading h4{margin:0!important;color:#0a2866!important;font-family:Arial,Helvetica,sans-serif!important;font-size:13px!important;font-weight:800!important;line-height:1.2!important}
+#complaintModal .rework-step-heading p{margin:3px 0 0!important;color:#68778c!important;font-size:10px!important;line-height:1.25!important}
 #complaintModal .complaint-fields-grid{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:9px!important;padding:0 2px!important;margin:0!important}
 #complaintModal .complaint-fields-grid .field,#complaintModal #complaintItems .public-complaint-field{min-width:0!important;margin:0!important}
 #complaintModal .complaint-fields-grid .field label,#complaintModal .public-complaint-field label{display:block!important;font-size:10px!important;font-weight:800!important;color:#152b58!important;margin:0 0 4px!important}
