@@ -1867,9 +1867,22 @@ body.pdi-monitoring-active #monitoringPanel .tablewrap table.pdi-table th:nth-ch
 body.pdi-monitoring-active #monitoringPanel .tablewrap table.pdi-table td:nth-child(5){
  min-width:160px!important;width:160px!important;
 }
+/* PDI table: compact, content-fit widths for the requested columns. */
+body.pdi-monitoring-active #monitoringPanel .tablewrap table.pdi-table th:nth-child(3),
+body.pdi-monitoring-active #monitoringPanel .tablewrap table.pdi-table td:nth-child(3){
+ width:105px!important;min-width:105px!important;max-width:105px!important;
+}
+body.pdi-monitoring-active #monitoringPanel .tablewrap table.pdi-table th:nth-child(10),
+body.pdi-monitoring-active #monitoringPanel .tablewrap table.pdi-table td:nth-child(10){
+ width:78px!important;min-width:78px!important;max-width:78px!important;
+}
 body.pdi-monitoring-active #monitoringPanel .tablewrap table.pdi-table th:nth-child(11),
 body.pdi-monitoring-active #monitoringPanel .tablewrap table.pdi-table td:nth-child(11){
- min-width:185px!important;width:185px!important;
+ width:155px!important;min-width:155px!important;max-width:155px!important;
+}
+body.pdi-monitoring-active #monitoringPanel .tablewrap table.pdi-table th:nth-child(12),
+body.pdi-monitoring-active #monitoringPanel .tablewrap table.pdi-table td:nth-child(12){
+ width:115px!important;min-width:115px!important;max-width:115px!important;
 }
 .report-shell{display:none;background:#f7f9fc;border:1px solid var(--line);border-radius:11px;padding:18px;min-width:0}
 .report-catalog{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}
