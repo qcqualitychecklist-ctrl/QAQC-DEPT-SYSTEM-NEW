@@ -1849,7 +1849,7 @@ body:has(.modal.open){overflow:hidden}
 #complaintModal .rework-entry-actions #complaintSave svg{flex:0 0 auto!important}
 @media(max-width:760px){#complaintModal .rework-entry-dialog{width:96vw!important;max-height:94vh!important}#complaintModal .rework-entry-form{padding:12px 14px 0!important}#complaintModal .complaint-fields-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}#complaintModal .complaint-part2-fields{grid-template-columns:repeat(2,minmax(0,1fr))!important}#complaintModal #complaintItems .complaint-description-field{grid-column:1/-1!important}#complaintModal .complaint-investigation-fields{grid-template-columns:repeat(2,minmax(0,1fr))!important}#complaintModal .complaint-investigation-wide{grid-column:1/-1!important}#complaintModal .rework-entry-actions{padding:10px 14px 12px!important}}
 
-/* PDI Monitoring: square table edges and keep every column heading fully readable. */
+/* PDI Monitoring: square table edges and single-line column headings. */
 body.pdi-monitoring-active #monitoringPanel .tablewrap table.pdi-table,
 body.pdi-monitoring-active #monitoringPanel .tablewrap table.pdi-table thead,
 body.pdi-monitoring-active #monitoringPanel .tablewrap table.pdi-table tbody,
@@ -1859,9 +1859,17 @@ body.pdi-monitoring-active #monitoringPanel .tablewrap table.pdi-table td{
  border-radius:0!important;
 }
 body.pdi-monitoring-active #monitoringPanel .tablewrap table.pdi-table thead th{
- white-space:normal!important;overflow:visible!important;text-overflow:clip!important;
- overflow-wrap:anywhere!important;word-break:normal!important;height:auto!important;
+ white-space:nowrap!important;overflow:visible!important;text-overflow:clip!important;
+ overflow-wrap:normal!important;word-break:keep-all!important;height:42px!important;
  min-height:42px!important;padding:9px 7px!important;vertical-align:middle!important;
+}
+body.pdi-monitoring-active #monitoringPanel .tablewrap table.pdi-table th:nth-child(5),
+body.pdi-monitoring-active #monitoringPanel .tablewrap table.pdi-table td:nth-child(5){
+ min-width:160px!important;width:160px!important;
+}
+body.pdi-monitoring-active #monitoringPanel .tablewrap table.pdi-table th:nth-child(11),
+body.pdi-monitoring-active #monitoringPanel .tablewrap table.pdi-table td:nth-child(11){
+ min-width:185px!important;width:185px!important;
 }
 .report-shell{display:none;background:#f7f9fc;border:1px solid var(--line);border-radius:11px;padding:18px;min-width:0}
 .report-catalog{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}
@@ -4901,7 +4909,7 @@ function renderPdiTable(){
   const icon=document.createElement('span');icon.className='dash-icon';icon.innerHTML=v[3];
   c.append(info,icon);dashboard.append(c);
  });
- const heads=['Date of Request','Ref. No.','Company','Requestor Email','Requestor Name','J.O','S.O','Client','Date of PDI','Time','Representative Name','Contact Number','Scope of Inspection','Comments or Special Requests','QC in Charge','Status','Remarks','Action'];
+ const heads=['Ref. No.','Date of Request','Company','Requestor Email','Requestor Name','J.O','S.O','Client','Date of PDI','Time','Representative Name','Contact Number','Scope of Inspection','Comments or Special Requests','QC in Charge','Status','Remarks','Action'];
  const pages=Math.max(1,Math.ceil(shown.length/PAGE_SIZE));
  if(tablePage>pages)tablePage=pages;
  const startRow=(tablePage-1)*PAGE_SIZE,rows=shown.slice(startRow,startRow+PAGE_SIZE);
