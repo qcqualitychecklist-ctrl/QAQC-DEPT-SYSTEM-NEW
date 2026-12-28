@@ -1263,7 +1263,7 @@ function importGoogleFormPdiRow_(source,rowNumber){
   const client=String(pick('Client')||'').trim();
   const pdiDate=pick('Date of PDI'),time=pick('Time');
   if(!['GEMCOR','GPI'].includes(company))throw new Error('Invalid Company in PDI Google Form response row '+rowNumber+'.');
-  if(!email||!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)||!name||!jo||!so||!client||!pdiDate||!time)
+  if(!email||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)||!name||!jo||!so||!client||!pdiDate||!time)
    throw new Error('Required PDI request information is missing or invalid in Google Form response row '+rowNumber+'.');
   const requestDate=timestamp instanceof Date?Utilities.formatDate(timestamp,'Asia/Manila','yyyy-MM-dd'):Utilities.formatDate(new Date(timestamp),'Asia/Manila','yyyy-MM-dd');
   const dateValue=pdiDate instanceof Date?Utilities.formatDate(pdiDate,'Asia/Manila','yyyy-MM-dd'):String(pdiDate).trim();
