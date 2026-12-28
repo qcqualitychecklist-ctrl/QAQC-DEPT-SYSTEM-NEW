@@ -117,7 +117,7 @@ body.pdi-monitoring-active #monitoringPanel{
  border-radius:0!important;box-shadow:none!important;
 }
 body.pdi-monitoring-active #dashboardCards.pdi-dashboard{
- display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;grid-auto-flow:row!important;
+ display:grid!important;grid-template-columns:repeat(6,minmax(0,1fr))!important;grid-auto-flow:row!important;
  grid-auto-rows:78px!important;gap:8px!important;align-items:stretch!important;width:100%!important;
  max-width:100%!important;margin:0 0 12px!important;padding:0!important;transform:none!important;
 }
@@ -143,6 +143,26 @@ body.pdi-monitoring-active #dashboardCards.pdi-dashboard .dash-icon{
  margin-left:8px!important;opacity:1!important;
 }
 body.pdi-monitoring-active #dashboardCards.pdi-dashboard .dash-icon svg{display:block!important;width:24px!important;height:24px!important}
+body.pdi-monitoring-active #dashboardCards.pdi-dashboard>.pdi-total .dash-icon,
+body.pdi-monitoring-active #dashboardCards.pdi-dashboard>.pdi-total .dash-icon svg,
+body.pdi-monitoring-active #dashboardCards.pdi-dashboard>.pdi-total .dash-icon svg *,
+body.pdi-monitoring-active #dashboardCards.pdi-dashboard>.pdi-total .dash-value{color:#2563eb!important;stroke:#2563eb!important}
+body.pdi-monitoring-active #dashboardCards.pdi-dashboard>.pdi-gemcor .dash-icon,
+body.pdi-monitoring-active #dashboardCards.pdi-dashboard>.pdi-gemcor .dash-icon svg,
+body.pdi-monitoring-active #dashboardCards.pdi-dashboard>.pdi-gemcor .dash-icon svg *,
+body.pdi-monitoring-active #dashboardCards.pdi-dashboard>.pdi-gemcor .dash-value{color:#16a34a!important;stroke:#16a34a!important}
+body.pdi-monitoring-active #dashboardCards.pdi-dashboard>.pdi-gpi .dash-icon,
+body.pdi-monitoring-active #dashboardCards.pdi-dashboard>.pdi-gpi .dash-icon svg,
+body.pdi-monitoring-active #dashboardCards.pdi-dashboard>.pdi-gpi .dash-icon svg *,
+body.pdi-monitoring-active #dashboardCards.pdi-dashboard>.pdi-gpi .dash-value{color:#d97706!important;stroke:#d97706!important}
+body.pdi-monitoring-active #dashboardCards.pdi-dashboard>.pdi-without-request .dash-icon,
+body.pdi-monitoring-active #dashboardCards.pdi-dashboard>.pdi-without-request .dash-icon svg,
+body.pdi-monitoring-active #dashboardCards.pdi-dashboard>.pdi-without-request .dash-icon svg *,
+body.pdi-monitoring-active #dashboardCards.pdi-dashboard>.pdi-without-request .dash-value{color:#c2410c!important;stroke:#c2410c!important}
+body.pdi-monitoring-active #dashboardCards.pdi-dashboard>.pdi-with-request .dash-icon,
+body.pdi-monitoring-active #dashboardCards.pdi-dashboard>.pdi-with-request .dash-icon svg,
+body.pdi-monitoring-active #dashboardCards.pdi-dashboard>.pdi-with-request .dash-icon svg *,
+body.pdi-monitoring-active #dashboardCards.pdi-dashboard>.pdi-with-request .dash-value{color:#7c3aed!important;stroke:#7c3aed!important}
 body.pdi-monitoring-active #monitoringPanel #recordFilters.ncr-filterbar{
  display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr)) auto!important;align-items:end!important;
  gap:7px!important;box-sizing:border-box!important;width:100%!important;margin:14px 0 8px!important;
@@ -4844,7 +4864,7 @@ function renderPdiTable(){
   ['Total Request',shown.length,'pdi-total','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h8l4 4v14H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z"/><path d="M15 3v5h5M9 13h7M9 17h7"/></svg>'],
   ['GEMCOR',shown.filter(r=>String(r.Company||'').trim().toUpperCase()==='GEMCOR').length,'pdi-gemcor','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21h18M5 21V8l7-5 7 5v13M9 21v-5h6v5M8 10h.01M16 10h.01"/></svg>'],
   ['GPI',shown.filter(r=>String(r.Company||'').trim().toUpperCase()==='GPI').length,'pdi-gpi','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 21V5l8-3 8 3v16M8 9h2M14 9h2M8 13h2M14 13h2M10 21v-4h4v4"/></svg>'],
-  ['Without Request',shown.filter(isWithout).length,'ncr-open','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 8l8 8M16 8l-8 8"/></svg>'],
+  ['Without Request',shown.filter(isWithout).length,'pdi-without-request','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 8l8 8M16 8l-8 8"/></svg>'],
   ['With Request',shown.filter(r=>!isWithout(r)).length,'pdi-with-request','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8 12 2.5 2.5L16 9"/></svg>']
  ];
  const dashboard=el('dashboardCards');
@@ -6638,8 +6658,7 @@ button.action-icon-btn svg{width:17px!important;height:17px!important;display:bl
 #guestPdiWorkspace .complaint-history-edit-btn,#monitoringPanel .pdi-monitoring-edit-btn{background:#edf4ff!important;color:#2459a9!important;border-color:#c9daf3!important;box-shadow:none!important}
 #monitoringPanel .pdi-monitoring-edit-btn:hover{background:#e2edfc!important}
 #guestPdiWorkspace .complaint-history-edit-btn:hover{background:#e2edfc!important}
-#dashboardCards.pdi-dashboard .dash-card.pdi-gpi .dash-value{color:#16a34a!important}
-#dashboardCards.pdi-dashboard .dash-card.pdi-with-request .dash-value{color:#7c3aed!important}
+/* PDI dashboard icon and number colors are defined in the PDI dashboard layout block. */
 #pdiRequestViewModal .pdi-request-view-dialog{width:min(980px,96vw)!important;max-width:980px!important;max-height:88vh!important;display:flex!important;flex-direction:column!important;padding:0!important;overflow:hidden!important;border-radius:16px!important}
 #pdiRequestViewModal .pdi-request-view-head{position:sticky!important;top:0!important;z-index:20!important;flex:0 0 auto!important;background:linear-gradient(120deg,#12325a,#245ca7)!important;color:#fff!important;padding:20px 24px!important;border-bottom:1px solid #c6d8f0!important}
 #pdiRequestViewModal .pdi-request-view-head h3{margin:0 0 4px!important;color:#fff!important;font-size:16px!important}
