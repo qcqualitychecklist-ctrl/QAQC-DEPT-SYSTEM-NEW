@@ -451,7 +451,9 @@ function setupDatabase() {
   try{
     ensureGoogleFormComplaintTrigger_();
     const imported=importGoogleFormComplaints_();
-    formSyncMessage='Google Form sync is active; '+imported.imported+' existing response(s) imported.';
+    ensureGoogleFormPdiTrigger_();
+    const pdiImported=importGoogleFormPdiRequests_();
+    formSyncMessage='Complaint sync is active ('+imported.imported+' imported); PDI sync is active ('+pdiImported.imported+' imported).';
   }catch(formSyncError){
     console.error('Google Form complaint sync setup failed: '+String(formSyncError&&formSyncError.message||formSyncError));
     formSyncMessage='Google Form sync setup needs authorization: '+String(formSyncError&&formSyncError.message||formSyncError);
