@@ -91,10 +91,13 @@ body.pdi-monitoring-active main>.intro #pageHeading{display:block!important;visi
 body.pdi-monitoring-active main>.intro #pageDescription{display:block!important;margin:3px 0 0!important;color:#68778c!important;font-size:12px!important;line-height:1.35!important}
 body.pdi-monitoring-active #status{display:none!important}
 body.pdi-monitoring-active #monitoringPanel{position:relative!important;display:block!important;clear:both!important;float:none!important;width:100%!important;margin:0!important;padding:0!important;transform:none!important;background:#fff!important;border:0!important;border-radius:0!important;box-shadow:none!important}
-body.pdi-monitoring-active #dashboardCards.pdi-dashboard{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;grid-auto-flow:row!important;grid-auto-rows:78px!important;gap:8px!important;align-items:stretch!important;width:100%!important;max-width:100%!important;margin:0 0 9px!important;padding:0!important}
-body.pdi-monitoring-active #dashboardCards.pdi-dashboard>.dash-card{display:flex!important;flex-direction:column!important;align-items:flex-start!important;justify-content:center!important;box-sizing:border-box!important;width:100%!important;min-width:0!important;height:78px!important;min-height:78px!important;max-height:78px!important;margin:0!important;padding:8px 10px!important;gap:4px!important;border:1px solid #e1e7ef!important;border-radius:8px!important;background:#fff!important;box-shadow:0 2px 7px #142b4a0a!important;overflow:hidden!important}
-body.pdi-monitoring-active #dashboardCards.pdi-dashboard .dash-label{display:block!important;color:#66758a!important;font-family:Arial,Helvetica,sans-serif!important;font-size:10px!important;font-weight:700!important;line-height:1.2!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
-body.pdi-monitoring-active #dashboardCards.pdi-dashboard .dash-value{display:block!important;font-family:Arial,Helvetica,sans-serif!important;font-size:20px!important;font-weight:800!important;line-height:1.15!important;margin:4px 0 0!important;white-space:nowrap!important}
+body.pdi-monitoring-active #dashboardCards.pdi-dashboard{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;grid-auto-flow:row!important;grid-auto-rows:88px!important;gap:6px!important;align-items:stretch!important;width:100%!important;max-width:100%!important;margin:0 0 9px!important;padding:0!important}
+body.pdi-monitoring-active #dashboardCards.pdi-dashboard>.dash-card{display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:space-between!important;box-sizing:border-box!important;width:100%!important;min-width:0!important;height:88px!important;min-height:88px!important;max-height:88px!important;margin:0!important;padding:10px 16px!important;gap:14px!important;border:1px solid #e1e7ef!important;border-radius:8px!important;background:#fff!important;box-shadow:0 2px 7px #142b4a0a!important;overflow:hidden!important}
+body.pdi-monitoring-active #dashboardCards.pdi-dashboard .dash-card-info{display:flex!important;flex:1 1 auto!important;flex-direction:column!important;justify-content:center!important;min-width:0!important}
+body.pdi-monitoring-active #dashboardCards.pdi-dashboard .dash-label{display:block!important;color:#102d59!important;font-family:Arial,Helvetica,sans-serif!important;font-size:14px!important;font-weight:700!important;line-height:1.15!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
+body.pdi-monitoring-active #dashboardCards.pdi-dashboard .dash-value{display:block!important;font-family:Arial,Helvetica,sans-serif!important;font-size:29px!important;font-weight:800!important;line-height:1.1!important;margin:4px 0 0!important;white-space:nowrap!important}
+body.pdi-monitoring-active #dashboardCards.pdi-dashboard .dash-icon{display:grid!important;place-items:center!important;flex:0 0 38px!important;width:38px!important;height:38px!important;margin-left:10px!important}
+body.pdi-monitoring-active #dashboardCards.pdi-dashboard .dash-icon svg{display:block!important;width:36px!important;height:36px!important}
 body.pdi-monitoring-active #monitoringPanel #recordFilters.ncr-filterbar{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr)) auto!important;gap:8px!important;align-items:end!important;box-sizing:border-box!important;width:100%!important;margin:0 0 8px!important;padding:7px 8px!important;border:1px solid #dce3eb!important;border-radius:7px!important;background:#f8fafc!important;overflow:visible!important}
 body.pdi-monitoring-active #monitoringPanel #recordFilters.ncr-filterbar>.field{display:block!important;min-width:0!important;max-width:none!important;width:100%!important;margin:0!important;padding:0!important}
 body.pdi-monitoring-active #monitoringPanel #recordFilters.ncr-filterbar .field label{display:block!important;margin:0 0 3px!important;font-size:9px!important;line-height:1.1!important;font-weight:600!important;color:#475569!important;white-space:nowrap!important}
@@ -4711,16 +4714,25 @@ function renderPdiTable(){
   return true;
  });
  const isWithout=r=>String(r['Request Type']||'With Request').trim().toLowerCase()==='without request';
- const cards=[['Total Request',shown.length,'ncr-total'],['GEMCOR',shown.filter(r=>String(r.Company||'').trim().toUpperCase()==='GEMCOR').length,''],['GPI',shown.filter(r=>String(r.Company||'').trim().toUpperCase()==='GPI').length,'pdi-gpi'],['Without Request',shown.filter(isWithout).length,'ncr-open'],['With Request',shown.filter(r=>!isWithout(r)).length,'pdi-with-request']];
+ const cards=[
+  ['Total Request',shown.length,'pdi-total','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h8l4 4v14H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z"/><path d="M15 3v5h5M9 13h7M9 17h7"/></svg>'],
+  ['GEMCOR',shown.filter(r=>String(r.Company||'').trim().toUpperCase()==='GEMCOR').length,'pdi-gemcor','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21h18M5 21V8l7-5 7 5v13M9 21v-5h6v5M8 10h.01M16 10h.01"/></svg>'],
+  ['GPI',shown.filter(r=>String(r.Company||'').trim().toUpperCase()==='GPI').length,'pdi-gpi','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 21V5l8-3 8 3v16M8 9h2M14 9h2M8 13h2M14 13h2M10 21v-4h4v4"/></svg>'],
+  ['Without Request',shown.filter(isWithout).length,'ncr-open','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 8l8 8M16 8l-8 8"/></svg>'],
+  ['With Request',shown.filter(r=>!isWithout(r)).length,'pdi-with-request','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8 12 2.5 2.5L16 9"/></svg>']
+ ];
  const dashboard=el('dashboardCards');
  dashboard.innerHTML='';
  dashboard.classList.remove('complaint-dashboard','ncr-dashboard','punchlist-dashboard','rework-dashboard');
  dashboard.classList.add('pdi-dashboard');
  cards.forEach(v=>{
   const c=document.createElement('div');c.className='dash-card '+v[2];
+  const info=document.createElement('div');info.className='dash-card-info';
   const l=document.createElement('div');l.className='dash-label';l.textContent=v[0];
   const n=document.createElement('div');n.className='dash-value';n.textContent=v[1];
-  c.append(l,n);dashboard.append(c);
+  info.append(l,n);
+  const icon=document.createElement('span');icon.className='dash-icon';icon.innerHTML=v[3];
+  c.append(info,icon);dashboard.append(c);
  });
  const heads=['Date of Request','Ref. No.','Company','Requestor Email','Requestor Name','J.O','S.O','Client','Date of PDI','Time','Representative Name','Contact Number','Scope of Inspection','Comments or Special Requests','QC in Charge','Status','Remarks','Action'];
  const pages=Math.max(1,Math.ceil(shown.length/PAGE_SIZE));
