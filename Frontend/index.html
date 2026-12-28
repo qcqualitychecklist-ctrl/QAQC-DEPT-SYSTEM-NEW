@@ -4959,10 +4959,12 @@ function renderPdiTable(){
    }else{
     const key=x==='Requestor Email'?"Requestor's Email":x==='Requestor Name'?"Requestor's Name":(x==='Comments or Special Requests'||x==='Comments or Special Request')?'Comments or Special Request':x==='Ref. No.'?'PDI Reference No':x;
     const value=rec[key]??(key==='Comments or Special Request'?(rec['Comments or Special Requests']??rec['Comments/Special Request']):undefined)??'';
-    td.textContent=value;td.title=String(td.textContent||'');
     if(x==='Request Type'){
      const type=String(rec['Request Type']||'With Request').trim().toLowerCase()==='without request'?'Without Request':'With Request';
+     td.textContent='';td.title=type;
      const badge=document.createElement('span');badge.className='pdi-request-type-badge '+(type==='Without Request'?'pdi-request-without':'pdi-request-with');badge.textContent=type;td.classList.add('pdi-request-type-cell');td.append(badge);
+    }else{
+     td.textContent=value;td.title=String(td.textContent||'');
     }
     if(x==='Status'){
      td.classList.add('pdi-status-cell');
