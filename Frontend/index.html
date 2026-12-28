@@ -683,8 +683,7 @@ table.ncr-table td.ncr-description{min-width:260px;}
   justify-content:center;
 }
 #dashboardCards.transfer-dashboard .dash-label,
-#dashboardCards.punchlist-dashboard .dash-label,
-#dashboardCards.ncr-dashboard .dash-label{
+#dashboardCards.punchlist-dashboard .dash-label{
   font-size:9px!important;
   line-height:1.2!important;
 }
@@ -767,8 +766,7 @@ table.ncr-table td.ncr-description{min-width:260px;}
 #dashboardCards.fgts-dashboard .dash-label,
 #dashboardCards.jo-dashboard .dash-label,
 #dashboardCards.rework-dashboard .dash-label,
-#dashboardCards.punchlist-dashboard .dash-label,
-#dashboardCards.ncr-dashboard .dash-label{
+#dashboardCards.punchlist-dashboard .dash-label{
   display:block!important;
   min-width:0!important;
   overflow:hidden!important;
@@ -776,6 +774,17 @@ table.ncr-table td.ncr-description{min-width:260px;}
   white-space:nowrap!important;
   font-size:9px!important;
   line-height:1.2!important;
+}
+body.ncr-monitoring-active #dashboardCards.ncr-dashboard .dash-label{
+  display:block!important;
+  min-width:0!important;
+  overflow:hidden!important;
+  text-overflow:ellipsis!important;
+  white-space:nowrap!important;
+  font-size:13px!important;
+  line-height:1.15!important;
+  color:#102d59!important;
+  font-weight:700!important;
 }
 #dashboardCards.transfer-dashboard .dash-value,
 #dashboardCards.fgts-dashboard .dash-value,
