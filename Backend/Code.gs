@@ -1197,10 +1197,94 @@ function uploadReworkAttachmentChunk(uploadToken,base64Chunk,start,end,total,mim
 
 
 
+
+/**
+ * Google Form -> PDI Monitoring integration.
+ * Response tab is discovered by its exact header set so no guessed GID is required.
+ */
+function isGoogleFormPdiResponseSheet_(sheet){
+ if(!sheet||sheet.getLastColumn()<1)return false;
+ const headers=sheet.getRange(1,1,1,sheet.getLastColumn()).getDisplayValues()[0].map(v=>String(v||'').trim());
+ const required=['Timestamp','Company','Requestor Email','Requestor Name','J.O Number','S.O Number','Client','Date of PDI','Time','Representative Name','Contact Number','Comments or Special Requests'];
+ return required.every(name=>headers.includes(name)) &&
+   (headers.includes('Scope of Inspection')||headers.includes('Comments or Special Requests'));
+}
+function findGoogleFormPdiResponseSheet_(ss){
+ const matches=ss.getSheets().filter(isGoogleFormPdiResponseSheet_);
+ if(matches.length>1)throw new Error('More than one PDI Google Form response tab was found. Keep only one tab with the PDI response headers.');
+ return matches[0]||null;
+}
+function ensureGoogleFormPdiTrigger_(){
+ const triggers=ScriptApp.getProjectTriggers();
+ const matching=triggers.filter(t=>t.getHandlerFunction()==='handleGoogleFormPdiSubmit_');
+ if(!matching.length)ScriptApp.newTrigger('handleGoogleFormPdiSubmit_').forSpreadsheet(DATABASE_ID).onFormSubmit().create();
+ matching.slice(1).forEach(t=>ScriptApp.deleteTrigger(t));
+}
+function handleGoogleFormPdiSubmit_(event){
+ if(!event||!event.range)return;
+ const source=event.range.getSheet();
+ if(!isGoogleFormPdiResponseSheet_(source))return;
+ importGoogleFormPdiRow_(source,event.range.getRow());
+}
+function importGoogleFormPdiRequests_(){
+ const ss=SpreadsheetApp.openById(DATABASE_ID),source=findGoogleFormPdiResponseSheet_(ss);
+ if(!source)throw new Error('PDI Google Form response tab was not found. Check that the linked response sheet contains the PDI form headers, including Scope of Inspection.');
+ let imported=0;
+ for(let row=2;row<=source.getLastRow();row++)if(importGoogleFormPdiRow_(source,row))imported++;
+ return {ok:true,imported:imported,sourceSheet:source.getName(),sourceGid:source.getSheetId(),sourceRows:Math.max(0,source.getLastRow()-1)};
+}
+function syncGoogleFormPdiRequestsNow(){
+ ensureGoogleFormPdiTrigger_();
+ return importGoogleFormPdiRequests_();
+}
+function importGoogleFormPdiRow_(source,rowNumber){
+ const lock=LockService.getScriptLock();lock.waitLock(20000);
+ try{
+  const responseHeaders=source.getRange(1,1,1,source.getLastColumn()).getDisplayValues()[0].map(v=>String(v||'').trim());
+  const values=source.getRange(rowNumber,1,1,source.getLastColumn()).getValues()[0];
+  const pick=(...names)=>{for(const name of names){const i=responseHeaders.indexOf(name);if(i>=0)return values[i];}return '';};
+  const timestamp=pick('Timestamp');if(!timestamp)return false;
+  const ss=SpreadsheetApp.openById(DATABASE_ID),target=ss.getSheetByName(PDI_SHEET);
+  if(!target)throw new Error('PDI Monitoring sheet is missing. Run Prepare Database first.');
+  const tracking=ensurePdiTrackingColumns_(target),headers=tracking.headers;
+  const key='GID-'+source.getSheetId()+'-ROW-'+rowNumber,keyCol=headers.indexOf('Google Form Response Key')+1;
+  if(keyCol<1)throw new Error('PDI Google Form Response Key column is missing.');
+  if(target.getLastRow()>1){
+   const existing=target.getRange(2,keyCol,target.getLastRow()-1,1).getDisplayValues().flat();
+   if(existing.includes(key))return false;
+  }
+  const company=String(pick('Company')||'').trim().toUpperCase();
+  const email=String(pick('Requestor Email')||'').trim();
+  const name=String(pick('Requestor Name')||'').trim();
+  const jo=String(pick('J.O Number','J.O')||'').trim();
+  const so=String(pick('S.O Number','S.O')||'').trim();
+  const client=String(pick('Client')||'').trim();
+  const pdiDate=pick('Date of PDI'),time=pick('Time');
+  if(!['GEMCOR','GPI'].includes(company))throw new Error('Invalid Company in PDI Google Form response row '+rowNumber+'.');
+  if(!email||!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)||!name||!jo||!so||!client||!pdiDate||!time)
+   throw new Error('Required PDI request information is missing or invalid in Google Form response row '+rowNumber+'.');
+  const requestDate=timestamp instanceof Date?Utilities.formatDate(timestamp,'Asia/Manila','yyyy-MM-dd'):Utilities.formatDate(new Date(timestamp),'Asia/Manila','yyyy-MM-dd');
+  const dateValue=pdiDate instanceof Date?Utilities.formatDate(pdiDate,'Asia/Manila','yyyy-MM-dd'):String(pdiDate).trim();
+  const timeValue=time instanceof Date?Utilities.formatDate(time,'Asia/Manila','HH:mm'):String(time).trim();
+  const referenceNo='PDI-27-'+String(tracking.lastSequence+1).padStart(3,'0');
+  const record={
+   "Requestor's Email":email,"Requestor's Name":name,Company:company,'J.O':jo,'S.O':so,Client:client,
+   'Date of PDI':dateValue,Time:timeValue,'Representative Name':String(pick('Representative Name')||'').trim(),
+   'Contact Number':String(pick('Contact Number')||'').trim(),'Scope of Inspection':String(pick('Scope of Inspection')||'').trim(),
+   'Comments or Special Request':String(pick('Comments or Special Requests','Comments or Special Request')||'').trim(),
+   'QC in Charge':'',Status:'Pending',Remarks:'','PDI Reference No':referenceNo,'Date of Request':requestDate,
+   'Request Type':'With Request','Google Form Response Key':key
+  };
+  target.appendRow(headers.map(h=>record[h]===undefined?'':record[h]));
+  try{CacheService.getScriptCache().remove('qaqc_module_v3_PDI_Monitoring');}catch(e){}
+  return true;
+ }finally{lock.releaseLock();}
+}
+
 function ensurePdiTrackingColumns_(sh){
  let headers=sh.getRange(1,1,1,Math.max(sh.getLastColumn(),1)).getDisplayValues()[0].map(v=>String(v||'').trim());
  let schemaChanged=false;
- ['Company','PDI Reference No','Date of Request','Request Type',"Requestor's Salutation",'Decision Reason','Rescheduled Date','Rescheduled Time'].forEach(name=>{
+ ['Company','PDI Reference No','Date of Request','Request Type',"Requestor's Salutation",'Decision Reason','Rescheduled Date','Rescheduled Time','Google Form Response Key'].forEach(name=>{
   if(!headers.includes(name)){
    const newCol=sh.getLastColumn()+1;
    sh.getRange(1,newCol).setValue(name).setFontWeight('bold').setBackground('#142b4a').setFontColor('#ffffff');
