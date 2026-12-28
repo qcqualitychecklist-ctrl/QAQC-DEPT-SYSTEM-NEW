@@ -6724,11 +6724,14 @@ button.action-icon-btn svg{width:17px!important;height:17px!important;display:bl
 #pdiRequestViewModal .pdi-request-view-head .muted{color:#dbeafe!important}
 #pdiRequestViewModal .pdi-request-preview-body{flex:1 1 auto!important;min-height:0!important;overflow:auto!important;padding:14px 18px!important}
 #pdiRequestViewModal .pdi-request-view-actions{flex:0 0 auto!important;margin:0!important;padding:10px 18px!important;background:#fff!important;border-top:1px solid #dfe6ef!important}
-#manualPdiModal .manual-pdi-dialog{width:min(980px,96vw)!important;max-width:980px!important;max-height:88vh!important;display:flex!important;flex-direction:column!important;padding:0!important;overflow:hidden!important}
-#manualPdiModal .manual-pdi-dialog>.dialoghead{position:sticky!important;top:0!important;z-index:8!important;flex:0 0 auto!important}
-#manualPdiModal .manual-pdi-dialog #manualPdiForm{flex:1 1 auto!important;min-height:0!important;overflow-y:auto!important;align-content:start!important}
-#manualPdiModal .manual-pdi-dialog #manualPdiForm .actions{position:sticky!important;bottom:-1px!important;z-index:9!important;background:#f8fafc!important;padding:12px 0 2px!important;margin:0!important;border-top:1px solid #dfe6ef!important}
-@media(max-width:700px){#pdiRequestViewModal .pdi-request-view-head,#pdiRequestViewModal .pdi-request-preview-body,#pdiRequestViewModal .pdi-request-view-actions{padding-left:12px!important;padding-right:12px!important}#manualPdiModal .manual-pdi-dialog #manualPdiForm{grid-template-columns:1fr;padding:14px}}
+/* Keep the live Manual Request modal on the same scroll and sizing model as Add Complaint. */
+#manualPdiModal .manual-pdi-dialog{width:min(980px,97vw)!important;max-width:980px!important;max-height:90vh!important;display:block!important;padding:0!important;overflow:auto!important;overscroll-behavior:contain!important;border:1px solid #d9e4f2!important;border-radius:18px!important;background:#f8fafc!important;box-shadow:0 24px 80px #0f274733!important}
+#manualPdiModal .manual-pdi-dialog>.dialoghead{position:sticky!important;top:0!important;z-index:5!important;display:block!important;flex:none!important;margin:0!important;padding:20px 24px!important;background:linear-gradient(120deg,#12325a,#245ca7)!important;color:#fff!important;border-bottom:1px solid #c6d8f0!important}
+#manualPdiModal .manual-pdi-dialog>.dialoghead h3{font-size:21px!important;letter-spacing:-.3px!important;margin:0 0 5px!important;color:#fff!important}
+#manualPdiModal .manual-pdi-dialog>.dialoghead .muted{color:#dbeafe!important;line-height:1.45!important;max-width:720px!important}
+#manualPdiModal .manual-pdi-dialog #manualPdiForm{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;flex:none!important;min-height:0!important;overflow:visible!important;align-content:start!important;gap:12px 16px!important;padding:20px 24px 24px!important;margin:0!important}
+#manualPdiModal .manual-pdi-dialog #manualPdiForm .actions{position:static!important;z-index:auto!important;background:transparent!important;padding:14px 0 0!important;margin:0!important;border-top:1px solid #dfe6ef!important}
+@media(max-width:760px){#pdiRequestViewModal .pdi-request-view-head,#pdiRequestViewModal .pdi-request-preview-body,#pdiRequestViewModal .pdi-request-view-actions{padding-left:12px!important;padding-right:12px!important}#manualPdiModal .manual-pdi-dialog>.dialoghead{padding:16px!important}#manualPdiModal .manual-pdi-dialog #manualPdiForm{grid-template-columns:1fr!important;padding:16px!important}}
 
 /* Punchlist Full View: show the official snag-list sheet at full modal width. */
 #punchlistDetailsModal .transfer-details-dialog{width:min(980px,96vw)!important;max-width:980px!important;max-height:90vh!important;display:flex!important;flex-direction:column!important;overflow:hidden!important}
