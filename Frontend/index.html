@@ -4943,10 +4943,9 @@ function renderPdiTable(){
     td.className='actioncell pdi-action-cell';
     const view=button('View / Print','small primary',()=>openPdiRequestView(rec));
     view.title='View or print this PDI request';view.setAttribute('aria-label','View or print this PDI request');
-    const edit=button('Edit','small',()=>openEditPdiMonitoring(rec));edit.classList.add('pdi-monitoring-edit-btn');edit.title='Edit this PDI request';edit.setAttribute('aria-label','Edit this PDI request');
     const del=button('Delete','small danger',()=>deletePdiRecord(rec));del.classList.add('action-icon-btn');del.title='Delete this PDI request';del.setAttribute('aria-label','Delete this PDI request');
     del.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2m-11 0 1 14h12l1-14M10 11v5m4-5v5"/></svg>';
-    td.append(view,edit,del);
+    td.append(view,del);
    }else{
     const key=x==='Requestor Email'?"Requestor's Email":x==='Requestor Name'?"Requestor's Name":(x==='Comments or Special Requests'||x==='Comments or Special Request')?'Comments or Special Request':x==='Ref. No.'?'PDI Reference No':x;
     const value=rec[key]??(key==='Comments or Special Request'?(rec['Comments or Special Requests']??rec['Comments/Special Request']):undefined)??'';
