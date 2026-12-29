@@ -5099,7 +5099,7 @@ function pdiRequestPrintStyles(){
  '.pdi-request-sheet .rework-print-logo{display:block;width:100%!important;max-width:200px!important;height:58px!important;object-fit:contain!important;object-position:center!important}'+
  '.pdi-request-sheet .rework-print-brand-divider{height:60px!important;width:3px!important;background:#079b48!important;display:block!important}'+
  '.pdi-request-sheet .rework-print-heading{min-width:0!important;text-align:center!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:2px!important;color:#092c60!important}'+
- '.pdi-request-sheet .rework-print-heading strong{font-size:28px!important;line-height:1.08!important;font-weight:900!important;letter-spacing:.1px}'+
+ '.pdi-request-sheet .rework-print-heading strong{font-size:26px!important;line-height:1.08!important;font-weight:900!important;letter-spacing:.1px}'+
  '.pdi-request-sheet .rework-qc-brand{justify-self:stretch!important;width:200px!important;height:62px!important;min-height:62px!important;display:flex!important;align-items:center!important;justify-content:center!important;gap:7px!important;min-width:0!important;color:#102e62!important;text-align:center!important;font-size:16px!important;line-height:1.2!important;font-weight:900!important}'+
  '.pdi-request-sheet .rework-print-green-rule{height:3px!important;background:#079b48!important;margin:5px 0 17px!important}'+
  '.pdi-request-sheet .rework-print-section{margin:0 0 17px!important;break-inside:auto}'+
@@ -5138,7 +5138,7 @@ function buildPdiRequestMarkup(rec,logoSrc,decisionStatus){
  const commentIcon='<path d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5H6l-3 2v-6.5A7.5 7.5 0 1 1 20 11.5Z"/><path d="M8 10h8M8 14h5"/>';
  const statusIcon='<path d="m5 12 4 4L19 6"/><circle cx="12" cy="12" r="10"/>';
  return '<div class="pdi-request-sheet">'+
-  '<header class="rework-print-masthead"><div class="rework-print-brand">'+logo+'</div><span class="rework-print-brand-divider"></span><div class="rework-print-heading"><strong>PRE-DELIVERY INSPECTION REQUEST</strong></div><span class="rework-print-brand-divider rework-print-qc-divider"></span><div class="rework-qc-brand"><strong>QAQC Department</strong></div></header>'+
+  '<header class="rework-print-masthead"><div class="rework-print-brand">'+logo+'</div><span class="rework-print-brand-divider"></span><div class="rework-print-heading"><strong>PRE-DELIVERY INSPECTION REQUEST</strong></div><span class="rework-print-brand-divider rework-print-qc-divider"></span><div class="rework-qc-brand"><span class="rework-qc-brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Zm3 9 2.5 2.5L16.5 8"/></svg></span><span class="rework-qc-brand-copy"><strong>QAQC Department</strong><small>Quality Assurance &amp; Quality Control</small></span></div></header>'+
   '<div class="rework-print-green-rule"></div>'+
   section('Job Information',jobIcon)+
   '<table class="rework-print-table rework-print-job-table"><tbody>'+
@@ -6744,6 +6744,9 @@ button.action-icon-btn svg{width:17px!important;height:17px!important;display:bl
 #pdiRequestViewModal .pdi-request-view-dialog{width:min(980px,96vw)!important;max-width:980px!important;max-height:88vh!important;display:flex!important;flex-direction:column!important;padding:0!important;overflow:hidden!important;border-radius:16px!important}
 #pdiRequestViewModal .pdi-request-view-head{position:sticky!important;top:0!important;z-index:20!important;flex:0 0 auto!important;background:linear-gradient(120deg,#12325a,#245ca7)!important;color:#fff!important;padding:20px 24px!important;border-bottom:1px solid #c6d8f0!important}
 #pdiRequestViewModal .pdi-request-view-head h3{margin:0 0 4px!important;color:#fff!important;font-size:16px!important}
+#pdiRequestViewModal .pdi-request-view-head h3{display:flex!important;align-items:center!important;gap:9px!important}
+#pdiRequestViewModal .pdi-view-title-icon{width:36px;height:36px;flex:0 0 36px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;background:#08a83e;color:#fff;box-shadow:0 2px 5px #08a83e45}
+#pdiRequestViewModal .pdi-view-title-icon svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 #pdiRequestViewModal .pdi-request-view-head .muted{color:#dbeafe!important}
 #pdiRequestViewModal .pdi-request-preview-body{flex:1 1 auto!important;min-height:0!important;overflow:auto!important;padding:14px 18px!important}
 #pdiRequestViewModal .pdi-request-view-actions{flex:0 0 auto!important;margin:0!important;padding:10px 18px!important;background:#fff!important;border-top:1px solid #dfe6ef!important}
