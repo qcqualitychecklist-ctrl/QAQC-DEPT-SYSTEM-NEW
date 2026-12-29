@@ -4347,6 +4347,7 @@ function lookupTransferDraftItem(draft,row){
   else showStatus(false,'Item not found','No matching Panel Name was found for this J.O. and Item No.');
  });
 }
+// Keep the saved-row response local so Save All does not trigger a second table fetch.
 function saveTransferDraftRows(){
  if(!transferDraftRows.length){showStatus(false,'No new rows','Click Add Row before saving.');return}
  const btn=el('saveTransferRowsBtn');if(!btn||btn.disabled)return;
