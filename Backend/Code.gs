@@ -3025,23 +3025,25 @@ function deleteAllocation(recordId,allocationId) {
   throw new Error('Allocation not found.');
 }
 
-function updateTransferStatusFast(recordId,nextStatus,remark){
- const id=String(recordId||'').trim(),status=String(nextStatus||'').trim();
+function updateTransferStatusFast(recordId,nextStatus,remark,details){
+ const id=String(recordId||'').trim(),status=String(nextStatus||'').trim(),extra=details&&typeof details==='object'?details:{};
  if(!id||!['Ongoing','For line up','Hold','Passed'].includes(status))throw new Error('A valid transfer and status are required.');
- // This endpoint writes only one record's status fields. Avoid the project-wide
- // ScriptLock so quick status changes do not queue behind unrelated workflows.
+ if(status==='Passed'&&(!String(extra.fgtsNo||'').trim()||!String(extra.qcInCharge||'').trim()||!String(extra.dateFinished||'').trim()))throw new Error('FGTS No., QC In Charge, and Date Finished are required before marking Passed.');
+ if(status==='Hold'&&!String(remark||'').trim())throw new Error('Status Remark is required before putting a transfer on Hold.');
  const ss=SpreadsheetApp.openById(DATABASE_ID),sh=ss.getSheetByName(TRANSFER_SHEET);
  if(!sh||sh.getLastRow()<2)throw new Error('Transfer record not found.');
  const headers=sh.getRange(1,1,1,sh.getLastColumn()).getDisplayValues()[0].map(v=>String(v||'').trim()),ix=name=>headers.indexOf(name);
- const idCol=ix('Record ID'),statusCol=ix('Status'),remarkCol=ix('Status Remark'),updatedCol=ix('Updated At'),qtyCol=ix('Qty'),doneCol=ix('Done Qty');
+ const idCol=ix('Record ID'),statusCol=ix('Status'),remarkCol=ix('Status Remark'),updatedCol=ix('Updated At');
  if(idCol<0||statusCol<0)throw new Error('Transfer status columns are missing.');
  const match=sh.getRange(2,idCol+1,sh.getLastRow()-1,1).createTextFinder(id).matchEntireCell(true).findNext();
  if(!match)throw new Error('Transfer record not found. Refresh and try again.');
  const row=match.getRow(),current=String(sh.getRange(row,statusCol+1).getDisplayValue()||'');
  if(current==='Passed'&&status!=='Passed')throw new Error('A Passed transfer must be reopened through the allocation confirmation.');
- 
  sh.getRange(row,statusCol+1).setValue(status);
  if(remarkCol>=0)sh.getRange(row,remarkCol+1).setValue(String(remark||''));
+ if(status==='Passed'){
+  [['FGTS No.',extra.fgtsNo],['QC In Charge',extra.qcInCharge],['Date Finished',extra.dateFinished]].forEach(pair=>{const col=ix(pair[0]);if(col>=0)sh.getRange(row,col+1).setValue(pair[1]);});
+ }
  if(updatedCol>=0)sh.getRange(row,updatedCol+1).setValue(new Date());
  invalidateModuleCache_('Transfer Monitoring');
  return {ok:true,recordId:id,status:status,message:'Status updated.'};
