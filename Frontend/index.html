@@ -1041,6 +1041,8 @@ body.ncr-monitoring-active #dashboardCards.ncr-dashboard .dash-label{
 #pdiRequestViewModal .pdi-request-view-dialog{width:min(1080px,92vw)!important;max-width:1080px!important;max-height:90vh!important;padding:0!important;overflow:hidden!important;display:flex!important;flex-direction:column!important;border:1px solid #d9e4f2!important;border-radius:14px!important;background:#fff!important}
 #pdiRequestViewModal .pdi-request-view-head{position:sticky!important;top:0!important;z-index:20!important;display:flex!important;align-items:center!important;justify-content:space-between!important;gap:12px!important;width:100%!important;box-sizing:border-box!important;margin:0!important;padding:14px 18px!important;background:#092e66!important;color:#fff!important;border-bottom:3px solid #16834a!important;border-radius:0!important}
 #pdiRequestViewModal .pdi-request-view-head h3{margin:0 0 4px!important;color:#fff!important;font-size:17px!important;line-height:1.2!important;font-weight:800!important}
+#pdiRequestViewModal .pdi-view-title-icon{width:36px!important;height:36px!important;flex:0 0 36px!important;border-radius:50%!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;background:#08a83e!important;color:#fff!important;box-shadow:0 2px 5px #08a83e45!important;vertical-align:middle!important;margin-right:9px!important}
+#pdiRequestViewModal .pdi-view-title-icon svg{width:23px!important;height:23px!important;fill:none!important;stroke:currentColor!important;stroke-width:2!important;stroke-linecap:round!important;stroke-linejoin:round!important}
 #pdiRequestViewModal .pdi-request-view-head .muted{color:#dbeafe!important;font-size:11px!important}
 #pdiRequestViewModal .pdi-request-preview-body{flex:1 1 auto;min-height:0!important;box-sizing:border-box!important;padding:14px 18px!important;overflow:auto!important;background:#fff!important}
 #pdiRequestViewModal .pdi-request-view-actions{flex:0 0 auto!important;display:flex!important;align-items:center!important;justify-content:flex-end!important;gap:8px!important;padding:10px 18px!important;margin:0!important;border-top:1px solid #dfe6ef!important;background:#fff!important}
@@ -5093,7 +5095,7 @@ function pdiRequestPrintStyles(){
  'body{margin:0;background:#fff;color:#10264a;font:13px Arial,Helvetica,sans-serif}'+
  '.pdi-request-sheet{width:100%;max-width:100%;margin:0 auto;padding:0 2px;background:#fff;color:#10264a;font-family:Arial,Helvetica,sans-serif}'+
  '.pdi-request-sheet .rework-print-masthead{display:grid;grid-template-columns:200px 3px minmax(0,1fr) 3px 200px!important;align-items:center;gap:10px!important;min-height:70px!important}'+
- '.pdi-request-sheet .rework-print-brand{height:62px!important;display:flex!important;align-items:center!important;justify-content:flex-start!important;min-width:0!important}'+
+ '.pdi-request-sheet .rework-print-brand{height:62px!important;display:flex!important;align-items:center!important;justify-content:center!important;min-width:0!important}'+
  '.pdi-request-sheet .rework-print-logo{display:block;width:100%!important;max-width:200px!important;height:58px!important;object-fit:contain!important;object-position:center!important}'+
  '.pdi-request-sheet .rework-print-brand-divider{height:60px!important;width:3px!important;background:#079b48!important;display:block!important}'+
  '.pdi-request-sheet .rework-print-heading{min-width:0!important;text-align:center!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:2px!important;color:#092c60!important}'+
@@ -5166,7 +5168,7 @@ function openPdiRequestView(rec){
  const dialog=document.createElement('div');dialog.className='dialog pdi-request-view-dialog rework-view-dialog';dialog.style.maxWidth='1080px';dialog.style.width='min(1080px, 92vw)';dialog.style.maxHeight='90vh';dialog.style.overflow='hidden';
  const head=document.createElement('div');head.className='dialoghead pdi-request-view-head';
  const titleWrap=document.createElement('div'),title=document.createElement('h3'),sub=document.createElement('div');
- title.textContent='QAQC MONITORING';sub.className='muted';sub.textContent='PDI Full Detail'+(rec['PDI Reference No']?'  |  Reference No: '+rec['PDI Reference No']:'')+(rec['J.O']?'  |  J.O. '+rec['J.O']:'');
+ title.innerHTML='<span class="pdi-view-title-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="2"></rect><path d="M9 4.5h6M8 11l2.5 2.5L16 8"></path></svg></span> QAQC MONITORING';sub.className='muted';sub.textContent='PDI Full Detail'+(rec['PDI Reference No']?'  |  Reference No: '+rec['PDI Reference No']:'')+(rec['J.O']?'  |  J.O. '+rec['J.O']:'');
  titleWrap.append(title,sub);head.append(titleWrap);
  const preview=document.createElement('div');preview.className='pdi-request-preview-body';
  const logo=document.querySelector('.system-topbar-logo');
