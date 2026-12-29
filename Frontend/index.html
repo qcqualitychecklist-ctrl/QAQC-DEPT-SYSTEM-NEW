@@ -5094,15 +5094,15 @@ function pdiRequestPrintStyles(){
  '*,*:before,*:after{box-sizing:border-box}'+
  'body{margin:0;background:#fff;color:#10264a;font:13px Arial,Helvetica,sans-serif}'+
  '.pdi-request-sheet{width:100%;max-width:100%;margin:0 auto;padding:0 2px;background:#fff;color:#10264a;font-family:Arial,Helvetica,sans-serif}'+
- '.pdi-request-sheet .rework-print-masthead{display:grid;grid-template-columns:170px 3px minmax(0,1fr) 3px 170px!important;align-items:center;gap:8px!important;min-height:70px!important}'+
- '.pdi-request-sheet .rework-print-heading strong{white-space:normal!important;overflow-wrap:normal!important;text-wrap:balance!important}'+
- '@media print{.pdi-request-sheet .rework-print-masthead{grid-template-columns:170px 3px minmax(0,1fr) 3px 170px!important;gap:8px!important}.pdi-request-sheet .rework-print-heading strong{font-size:26px!important;line-height:1.08!important;white-space:normal!important;text-wrap:balance!important}}'+
- '.pdi-request-sheet .rework-print-brand{height:62px!important;display:flex!important;align-items:center!important;justify-content:center!important;min-width:0!important}'+
- '.pdi-request-sheet .rework-print-logo{display:block;width:100%!important;max-width:200px!important;height:58px!important;object-fit:contain!important;object-position:center!important}'+
- '.pdi-request-sheet .rework-print-brand-divider{height:60px!important;width:3px!important;background:#079b48!important;display:block!important}'+
- '.pdi-request-sheet .rework-print-heading{min-width:0!important;text-align:center!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:2px!important;color:#092c60!important}'+
- '.pdi-request-sheet .rework-print-heading strong{font-size:26px!important;line-height:1.08!important;font-weight:900!important;letter-spacing:.1px}'+
- '.pdi-request-sheet .rework-qc-brand{justify-self:stretch!important;width:170px!important;height:62px!important;min-height:62px!important;display:flex!important;align-items:center!important;justify-content:center!important;gap:7px!important;min-width:0!important;color:#102e62!important;text-align:center!important;font-size:18px!important;line-height:1.2!important;font-weight:900!important}'+'.pdi-request-sheet .rework-qc-brand-copy{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:2px!important;white-space:nowrap!important}'+'.pdi-request-sheet .rework-qc-brand-copy strong{display:block!important;font-size:19px!important;line-height:1.05!important;font-weight:900!important}'+
+ '.pdi-request-sheet .rework-print-masthead{display:grid;grid-template-columns:235px 3px minmax(0,1fr) 215px;align-items:center;gap:18px;min-height:70px}'+
+ '.pdi-request-sheet .rework-print-brand{height:62px;display:flex;align-items:center;justify-content:flex-start;min-width:0}'+
+ '.pdi-request-sheet .rework-print-logo{display:block;width:100%;height:60px;object-fit:contain;object-position:left center}'+
+ '.pdi-request-sheet .rework-print-brand-divider{height:60px;width:3px;background:#079b48;display:block}'+
+ '.pdi-request-sheet .rework-print-heading{text-align:center;display:flex;flex-direction:column;gap:2px;color:#092c60}'+
+ '.pdi-request-sheet .rework-print-heading strong{font-size:25px;line-height:1.1;font-weight:900;letter-spacing:.1px}'+
+ '.pdi-request-sheet .rework-qc-brand{justify-self:stretch;width:200px;height:62px;min-height:62px;display:flex;align-items:center;justify-content:center;gap:7px;min-width:0;color:#102e62}'+
+ '.pdi-request-sheet .rework-qc-brand-copy{display:flex;flex-direction:column;gap:2px;min-width:0}'+
+ '.pdi-request-sheet .rework-qc-brand-copy strong{font-size:22px;line-height:1.05;font-weight:950;letter-spacing:.3px;color:#102e62}'+
  '.pdi-request-sheet .rework-print-green-rule{height:3px!important;background:#079b48!important;margin:5px 0 17px!important}'+
  '.pdi-request-sheet .rework-print-section{margin:0 0 17px!important;break-inside:auto}'+
  '.pdi-request-sheet .rework-print-section-bar{height:40px!important;min-height:40px!important;display:flex!important;align-items:center!important;gap:12px!important;padding:0 14px!important;background:#092e66!important;color:#fff!important;border-radius:7px 7px 0 0!important;-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}'+
@@ -5140,7 +5140,7 @@ function buildPdiRequestMarkup(rec,logoSrc,decisionStatus){
  const commentIcon='<path d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5H6l-3 2v-6.5A7.5 7.5 0 1 1 20 11.5Z"/><path d="M8 10h8M8 14h5"/>';
  const statusIcon='<path d="m5 12 4 4L19 6"/><circle cx="12" cy="12" r="10"/>';
  return '<div class="pdi-request-sheet">'+
-  '<header class="rework-print-masthead"><div class="rework-print-brand">'+logo+'</div><span class="rework-print-brand-divider"></span><div class="rework-print-heading"><strong>PRE-DELIVERY INSPECTION REQUEST</strong></div><span class="rework-print-brand-divider rework-print-qc-divider"></span><div class="rework-qc-brand"><span class="rework-qc-brand-copy"><strong>QAQC</strong><strong>Department</strong></span></div></header>'+
+  '<header class="rework-print-masthead"><div class="rework-print-brand">'+logo+'</div><span class="rework-print-brand-divider"></span><div class="rework-print-heading"><strong>PRE-DELIVERY INSPECTION REQUEST</strong></div><span class="rework-print-brand-divider rework-print-qc-divider"></span><div class="rework-qc-brand"><strong>QAQC<br>Department</strong></div></header>'+
   '<div class="rework-print-green-rule"></div>'+
   section('Job Information',jobIcon)+
   '<table class="rework-print-table rework-print-job-table"><tbody>'+
