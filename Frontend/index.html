@@ -1,5 +1,4 @@
-const save=button('','inline-save-icon',()=>saveTransferInlineEdit(rec,tr));save.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4.5 4.5L19 7"/></svg>';save.title='Save changes';save.setAttribute('aria-label','Save changes');
-   const cancel=button('','inline-cancel-icon',()=>{transferInlineEditId='';renderTable()});cancel.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 7 10 10M17 7 7 17"/></svg>';cancel.title='Cancel editing';cancel.setAttribute('aria-label','Cancel editing');
+const save=button('','inline-save-icon',()=>saveTransferInlineEdit(rec,tr));   const cancel=button('','inline-cancel-icon',()=>{transferInlineEditId='';renderTable()});cancel.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 7 10 10M17 7 7 17"/></svg>';cancel.title='Cancel editing';cancel.setAttribute('aria-label','Cancel editing');
    td.append(cancel);
   }else if(h==='Ref. No.'){
    td.textContent=formatTransferReferenceNo(rec);td.title='Generated from record creation date and time';
