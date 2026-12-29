@@ -3566,7 +3566,7 @@ body:has(#recordFilters.rework-filterbar) #dashboardCards.rework-dashboard .dash
 .rework-qc-brand-mark{width:43px;height:43px;flex:0 0 43px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#08a83e;box-shadow:0 2px 5px #082f4930}
 .rework-qc-brand-mark svg{width:25px;height:25px;fill:#fff}
 .rework-qc-brand-copy{display:flex;flex-direction:column;gap:2px;min-width:0}
-.rework-qc-brand-copy strong{font-size:18px;line-height:1;font-weight:950;letter-spacing:.3px;color:#102e62}
+.rework-qc-brand-copy strong{font-size:22px;line-height:1.05;font-weight:950;letter-spacing:.3px;color:#102e62}
 .rework-qc-brand-copy small{font-size:7px;line-height:1.1;font-weight:700;color:#52647d;white-space:normal}
 .rework-print-qc-divider{height:60px!important}
 #reworkViewTitle{display:flex!important;align-items:center!important;gap:9px!important}
@@ -5174,10 +5174,10 @@ function openPdiRequestView(rec){
  const logo=document.querySelector('.system-topbar-logo');
  preview.innerHTML=pdiRequestPrintStyles()+buildPdiRequestMarkup(rec,logo?logo.src:'');
  const actions=document.createElement('div');actions.className='actions pdi-request-view-actions';
- const printBtn=button('Print Request','small primary',()=>printPdiRequest(rec));
- printBtn.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true" style="width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round"><path d="M7 8V3h10v5M7 17H5a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2M7 14h10v7H7z"/><path d="M17 11h.01"/></svg><span>Print Request</span>';
+ const printBtn=button('Print','small primary',()=>printPdiRequest(rec));
+ printBtn.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true" style="width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round"><path d="M7 8V3h10v5M7 17H5a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2M7 14h10v7H7z"/><path d="M17 11h.01"/></svg><span>Print</span>';
  const closeBtn=button('Close','small',()=>modal.remove());
- [printBtn,closeBtn].forEach(btn=>{btn.style.setProperty('font-weight','800','important');btn.querySelectorAll('span').forEach(node=>node.style.setProperty('font-weight','800','important'));});
+ printBtn.style.setProperty('font-weight','800','important');printBtn.querySelectorAll('span').forEach(node=>node.style.setProperty('font-weight','800','important'));closeBtn.style.setProperty('font-weight','400','important');closeBtn.querySelectorAll('span').forEach(node=>node.style.setProperty('font-weight','400','important'));
  actions.append(printBtn,closeBtn);
  dialog.append(head,preview,actions);modal.append(dialog);
  document.body.append(modal);
@@ -6746,7 +6746,7 @@ button.action-icon-btn svg{width:17px!important;height:17px!important;display:bl
 #pdiRequestViewModal .pdi-request-view-dialog{width:min(980px,96vw)!important;max-width:980px!important;max-height:88vh!important;display:flex!important;flex-direction:column!important;padding:0!important;overflow:hidden!important;border-radius:16px!important}
 #pdiRequestViewModal .pdi-request-view-head{position:sticky!important;top:0!important;z-index:20!important;flex:0 0 auto!important;background:linear-gradient(120deg,#12325a,#245ca7)!important;color:#fff!important;padding:20px 24px!important;border-bottom:1px solid #c6d8f0!important}
 #pdiRequestViewModal .pdi-request-view-head h3{margin:0 0 4px!important;color:#fff!important;font-size:16px!important}
-#pdiRequestViewModal .pdi-request-view-head h3{display:block!important;margin:0!important;color:#fff!important;font-size:17px!important;font-weight:800!important;line-height:1.25!important}
+#pdiRequestViewModal .pdi-request-view-head h3{display:block!important;margin:0!important;color:#fff!important;font-size:23px!important;font-weight:800!important;line-height:1.2!important}
 #pdiRequestViewModal .pdi-request-view-head h3{display:flex!important;align-items:center!important;gap:10px!important}
 #pdiRequestViewModal .pdi-view-title-icon{width:36px!important;height:36px!important;flex:0 0 36px!important;border-radius:50%!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;background:#08a83e!important;color:#fff!important}
 #pdiRequestViewModal .pdi-view-title-icon svg{width:23px!important;height:23px!important;fill:none!important;stroke:currentColor!important;stroke-width:2!important;stroke-linecap:round!important;stroke-linejoin:round!important}
