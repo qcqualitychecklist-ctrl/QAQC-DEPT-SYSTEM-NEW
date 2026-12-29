@@ -1284,13 +1284,14 @@ function importGoogleFormPdiRow_(source,rowNumber){
 }
 
 function normalizePdiRequestDate_(value,fallbackDate){
- const fallback=String(fallbackDate||'').trim();
- if(value instanceof Date&&!isNaN(value.getTime()))return Utilities.formatDate(value,'Asia/Manila','yyyy-MM-dd');
- const raw=String(value||'').trim();
- if(/^\\d{4}-\\d{2}-\\d{2}$/.test(raw))return raw;
- if(raw){const parsed=new Date(raw);if(!isNaN(parsed.getTime()))return Utilities.formatDate(parsed,'Asia/Manila','yyyy-MM-dd');}
- if(fallback&&/^\\d{4}-\\d{2}-\\d{2}$/.test(fallback))return fallback;
- return Utilities.formatDate(new Date(),'Asia/Manila','yyyy-MM-dd');
+ const normalize=value=>{
+  if(value instanceof Date&&!isNaN(value.getTime()))return Utilities.formatDate(value,'Asia/Manila','yyyy-MM-dd');
+  const raw=String(value||'').trim();
+  if(/^\\d{4}-\\d{2}-\\d{2}$/.test(raw))return raw;
+  if(raw){const parsed=new Date(raw);if(!isNaN(parsed.getTime()))return Utilities.formatDate(parsed,'Asia/Manila','yyyy-MM-dd');}
+  return '';
+ };
+ return normalize(value)||normalize(fallbackDate)||Utilities.formatDate(new Date(),'Asia/Manila','yyyy-MM-dd');
 }
 function nextPdiReferenceNoFromValues_(referenceValues,requestDate){
  const dateKey=normalizePdiRequestDate_(requestDate).replace(/-/g,'');
