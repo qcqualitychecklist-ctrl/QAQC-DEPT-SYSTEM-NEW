@@ -1268,7 +1268,7 @@ function importGoogleFormPdiRow_(source,rowNumber){
   const requestDate=timestamp instanceof Date?Utilities.formatDate(timestamp,'Asia/Manila','yyyy-MM-dd'):Utilities.formatDate(new Date(timestamp),'Asia/Manila','yyyy-MM-dd');
   const dateValue=pdiDate instanceof Date?Utilities.formatDate(pdiDate,'Asia/Manila','yyyy-MM-dd'):String(pdiDate).trim();
   const timeValue=time instanceof Date?Utilities.formatDate(time,'Asia/Manila','HH:mm'):String(time).trim();
-  const referenceNo='PDI-27-'+String(tracking.lastSequence+1).padStart(3,'0');
+  const referenceNo=nextPdiReferenceNo_(target,headers,requestDate);
   const record={
    "Requestor's Email":email,"Requestor's Name":name,Company:company,'J.O':jo,'S.O':so,Client:client,
    'Date of PDI':dateValue,Time:timeValue,'Representative Name':String(pick('Representative Name')||'').trim(),
@@ -1283,6 +1283,32 @@ function importGoogleFormPdiRow_(source,rowNumber){
  }finally{lock.releaseLock();}
 }
 
+function normalizePdiRequestDate_(value,fallbackDate){
+ const fallback=String(fallbackDate||'').trim();
+ if(value instanceof Date&&!isNaN(value.getTime()))return Utilities.formatDate(value,'Asia/Manila','yyyy-MM-dd');
+ const raw=String(value||'').trim();
+ if(/^\\d{4}-\\d{2}-\\d{2}$/.test(raw))return raw;
+ if(raw){const parsed=new Date(raw);if(!isNaN(parsed.getTime()))return Utilities.formatDate(parsed,'Asia/Manila','yyyy-MM-dd');}
+ if(fallback&&/^\\d{4}-\\d{2}-\\d{2}$/.test(fallback))return fallback;
+ return Utilities.formatDate(new Date(),'Asia/Manila','yyyy-MM-dd');
+}
+function nextPdiReferenceNoFromValues_(referenceValues,requestDate){
+ const dateKey=normalizePdiRequestDate_(requestDate).replace(/-/g,'');
+ const year=dateKey.slice(0,4);
+ let sequence=0;
+ (referenceValues||[]).forEach(value=>{
+  const ref=String(Array.isArray(value)?value[0]:value||'').trim();
+  const match=ref.match(/^PDI-(\\d{8})-(\\d{3})$/);
+  if(match&&match[1].slice(0,4)===year)sequence=Math.max(sequence,Number(match[2])||0);
+ });
+ return 'PDI-'+dateKey+'-'+String(sequence+1).padStart(3,'0');
+}
+function nextPdiReferenceNo_(sh,headers,requestDate){
+ const refCol=headers.indexOf('PDI Reference No')+1;
+ const lastRow=sh.getLastRow();
+ const refs=lastRow>1?sh.getRange(2,refCol,lastRow-1,1).getDisplayValues():[];
+ return nextPdiReferenceNoFromValues_(refs,requestDate);
+}
 function ensurePdiTrackingColumns_(sh){
  let headers=sh.getRange(1,1,1,Math.max(sh.getLastColumn(),1)).getDisplayValues()[0].map(v=>String(v||'').trim());
  let schemaChanged=false;
@@ -1295,28 +1321,28 @@ function ensurePdiTrackingColumns_(sh){
   }
  });
  const refCol=headers.indexOf('PDI Reference No')+1;
+ const dateCol=headers.indexOf('Date of Request')+1;
+ const pdiDateCol=headers.indexOf('Date of PDI')+1;
  const lastRow=sh.getLastRow();
- let refs=lastRow>1?sh.getRange(2,refCol,lastRow-1,1).getDisplayValues():[];
- let lastSequence=0;
- refs.forEach(row=>{
-  const match=String(row[0]||'').trim().match(/^PDI-27-(\d+)$/);
-  if(match)lastSequence=Math.max(lastSequence,Number(match[1])||0);
- });
+ const rowCount=Math.max(0,lastRow-1);
+ const refs=rowCount?sh.getRange(2,refCol,rowCount,1).getDisplayValues():[];
+ const requestDates=rowCount?sh.getRange(2,dateCol,rowCount,1).getValues():[];
+ const pdiDates=rowCount&&pdiDateCol>0?sh.getRange(2,pdiDateCol,rowCount,1).getValues():[];
  let refsChanged=false;
- refs.forEach(row=>{
-  if(!String(row[0]||'').trim()){
-   lastSequence++;
-   row[0]='PDI-27-'+String(lastSequence).padStart(3,'0');
+ for(let i=0;i<refs.length;i++){
+  const current=String(refs[i][0]||'').trim();
+  if(!current||/^PDI-27-\\d+$/i.test(current)||/^XPDI-27-\\d+$/i.test(current)){
+   const date=normalizePdiRequestDate_(requestDates[i]&&requestDates[i][0],pdiDates[i]&&pdiDates[i][0]);
+   refs[i][0]=nextPdiReferenceNoFromValues_(refs,date);
    refsChanged=true;
   }
- });
+ }
  if(refsChanged)sh.getRange(2,refCol,refs.length,1).setValues(refs);
  if(schemaChanged||refsChanged){
   try{CacheService.getScriptCache().remove('qaqc_module_v3_PDI_Monitoring');}catch(e){}
  }
- return {headers:headers,lastSequence:lastSequence};
+ return {headers:headers,lastSequence:0};
 }
-
 function submitPdiRequest(payload){
  const required=["Requestor's Email","Requestor's Name",'Company','J.O','S.O','Client','Date of PDI','Time'];
  if(!payload||typeof payload!=='object')throw new Error('Please complete the PDI request form.');
@@ -1331,8 +1357,8 @@ function submitPdiRequest(payload){
   const sh=SpreadsheetApp.openById(DATABASE_ID).getSheetByName(PDI_SHEET);
   if(!sh)throw new Error('PDI Monitoring database is not prepared. Please contact QA/QC.');
   const tracking=ensurePdiTrackingColumns_(sh);
-  const referenceNo='PDI-27-'+String(tracking.lastSequence+1).padStart(3,'0'),editToken=Utilities.getUuid();
-  const requestDate=Utilities.formatDate(new Date(),Session.getScriptTimeZone(),'yyyy-MM-dd');
+  const requestDate=Utilities.formatDate(new Date(),'Asia/Manila','yyyy-MM-dd');
+  const referenceNo=nextPdiReferenceNo_(sh,tracking.headers,requestDate),editToken=Utilities.getUuid();
   const record=Object.assign({},payload,{'PDI Reference No':referenceNo,'Date of Request':requestDate,'Request Type':'With Request','QC in Charge':'',Status:'Pending',Remarks:''});
   sh.appendRow(tracking.headers.map(h=>record[h]===undefined?'':record[h]));
   CacheService.getScriptCache().put('qaqc_pdi_edit_'+referenceNo,editToken,21600);
@@ -1475,24 +1501,21 @@ function updatePdiMonitoringRecord(referenceNo,payload){
 function saveManualPdiRequest(payload){
  if(!payload||typeof payload!=='object')throw new Error('Please complete the manual PDI request form.');
  if(String(payload.Company||'').trim()&&!['GEMCOR','GPI'].includes(String(payload.Company).trim().toUpperCase()))throw new Error('Please select GEMCOR or GPI.');
- if(String(payload['Date of PDI']||'').trim()&&!/^\d{4}-\d{2}-\d{2}$/.test(String(payload['Date of PDI']).trim()))throw new Error('Please enter a valid Date of PDI.');
- if(String(payload.Time||'').trim()&&!/^\d{2}:\d{2}$/.test(String(payload.Time).trim()))throw new Error('Please enter a valid inspection time.');
+ if(String(payload['Date of PDI']||'').trim()&&!/^\\d{4}-\\d{2}-\\d{2}$/.test(String(payload['Date of PDI']).trim()))throw new Error('Please enter a valid Date of PDI.');
+ if(String(payload.Time||'').trim()&&!/^\\d{2}:\\d{2}$/.test(String(payload.Time).trim()))throw new Error('Please enter a valid inspection time.');
  const lock=LockService.getScriptLock();lock.waitLock(20000);
  try{
   const sh=SpreadsheetApp.openById(DATABASE_ID).getSheetByName(PDI_SHEET);
   if(!sh)throw new Error('PDI Monitoring database is not prepared. Please contact QA/QC.');
-  const tracking=ensurePdiTrackingColumns_(sh),refCol=tracking.headers.indexOf('PDI Reference No')+1,lastRow=sh.getLastRow();
-  const refs=lastRow>1?sh.getRange(2,refCol,lastRow-1,1).getDisplayValues():[];
-  let sequence=0;refs.forEach(row=>{const m=String(row[0]||'').trim().match(/^XPDI-27-(\d+)$/);if(m)sequence=Math.max(sequence,Number(m[1])||0)});
-  const referenceNo='XPDI-27-'+String(sequence+1).padStart(3,'0');
-  const requestDate=Utilities.formatDate(new Date(),Session.getScriptTimeZone(),'yyyy-MM-dd');
+  const tracking=ensurePdiTrackingColumns_(sh);
+  const requestDate=Utilities.formatDate(new Date(),'Asia/Manila','yyyy-MM-dd');
+  const referenceNo=nextPdiReferenceNo_(sh,tracking.headers,requestDate);
   const record=Object.assign({},payload,{"Requestor's Email":'','PDI Reference No':referenceNo,'Date of Request':requestDate,'Request Type':'Without Request','QC in Charge':'',Status:'Pending',Remarks:'Manually recorded by QA/QC'});
   sh.appendRow(tracking.headers.map(h=>record[h]===undefined?'':record[h]));
   try{CacheService.getScriptCache().remove('qaqc_module_v3_PDI_Monitoring')}catch(e){}
   return {ok:true,referenceNo:referenceNo,message:'Manual PDI request saved as Without Request. Reference No: '+referenceNo};
  }finally{lock.releaseLock();}
 }
-
 function deletePdiRequest(referenceNo){
  const ref=String(referenceNo||'').trim();if(!ref)throw new Error('Missing PDI Reference No.');
  const lock=LockService.getScriptLock();lock.waitLock(20000);
