@@ -5138,7 +5138,7 @@ function buildPdiRequestMarkup(rec,logoSrc,decisionStatus){
  const commentIcon='<path d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5H6l-3 2v-6.5A7.5 7.5 0 1 1 20 11.5Z"/><path d="M8 10h8M8 14h5"/>';
  const statusIcon='<path d="m5 12 4 4L19 6"/><circle cx="12" cy="12" r="10"/>';
  return '<div class="pdi-request-sheet">'+
-  '<header class="rework-print-masthead"><div class="rework-print-brand">'+logo+'</div><span class="rework-print-brand-divider"></span><div class="rework-print-heading"><strong>PRE-DELIVERY INSPECTION REQUEST</strong></div><span class="rework-print-brand-divider rework-print-qc-divider"></span><div class="rework-qc-brand"><span class="rework-qc-brand-copy"><strong>QAQC</strong><small>Department</small></span></div></header>'+
+  '<header class="rework-print-masthead"><div class="rework-print-brand">'+logo+'</div><span class="rework-print-brand-divider"></span><div class="rework-print-heading"><strong>PRE-DELIVERY INSPECTION REQUEST</strong></div><span class="rework-print-brand-divider rework-print-qc-divider"></span><div class="rework-qc-brand"><span class="rework-qc-brand-copy"><strong>QAQC</strong><strong>Department</strong></span></div></header>'+
   '<div class="rework-print-green-rule"></div>'+
   section('Job Information',jobIcon)+
   '<table class="rework-print-table rework-print-job-table"><tbody>'+
@@ -5168,7 +5168,7 @@ function openPdiRequestView(rec){
  const dialog=document.createElement('div');dialog.className='dialog pdi-request-view-dialog rework-view-dialog';dialog.style.maxWidth='1080px';dialog.style.width='min(1080px, 92vw)';dialog.style.maxHeight='90vh';dialog.style.overflow='hidden';
  const head=document.createElement('div');head.className='dialoghead pdi-request-view-head';
  const titleWrap=document.createElement('div'),title=document.createElement('h3'),sub=document.createElement('div');
- title.textContent='PRE-DELIVERY INSPECTION REQUEST'+(rec['PDI Reference No']?' - '+rec['PDI Reference No']:'');
+ title.innerHTML='<span class="pdi-view-title-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"></rect><path d="M9 3.5h6M8 11l2.5 2.5L16 8M8 17h8"></path></svg></span><span>PRE-DELIVERY INSPECTION REQUEST'+(rec['PDI Reference No']?' - '+rec['PDI Reference No']:'')+'</span>';
  titleWrap.append(title);head.append(titleWrap);
  const preview=document.createElement('div');preview.className='pdi-request-preview-body';
  const logo=document.querySelector('.system-topbar-logo');
@@ -5177,6 +5177,7 @@ function openPdiRequestView(rec){
  const printBtn=button('Print Request','small primary',()=>printPdiRequest(rec));
  printBtn.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true" style="width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round"><path d="M7 8V3h10v5M7 17H5a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2M7 14h10v7H7z"/><path d="M17 11h.01"/></svg><span>Print Request</span>';
  const closeBtn=button('Close','small',()=>modal.remove());
+ [printBtn,closeBtn].forEach(btn=>{btn.style.setProperty('font-weight','800','important');btn.querySelectorAll('span').forEach(node=>node.style.setProperty('font-weight','800','important'));});
  actions.append(printBtn,closeBtn);
  dialog.append(head,preview,actions);modal.append(dialog);
  document.body.append(modal);
@@ -6746,6 +6747,9 @@ button.action-icon-btn svg{width:17px!important;height:17px!important;display:bl
 #pdiRequestViewModal .pdi-request-view-head{position:sticky!important;top:0!important;z-index:20!important;flex:0 0 auto!important;background:linear-gradient(120deg,#12325a,#245ca7)!important;color:#fff!important;padding:20px 24px!important;border-bottom:1px solid #c6d8f0!important}
 #pdiRequestViewModal .pdi-request-view-head h3{margin:0 0 4px!important;color:#fff!important;font-size:16px!important}
 #pdiRequestViewModal .pdi-request-view-head h3{display:block!important;margin:0!important;color:#fff!important;font-size:17px!important;font-weight:800!important;line-height:1.25!important}
+#pdiRequestViewModal .pdi-request-view-head h3{display:flex!important;align-items:center!important;gap:10px!important}
+#pdiRequestViewModal .pdi-view-title-icon{width:36px!important;height:36px!important;flex:0 0 36px!important;border-radius:50%!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;background:#08a83e!important;color:#fff!important}
+#pdiRequestViewModal .pdi-view-title-icon svg{width:23px!important;height:23px!important;fill:none!important;stroke:currentColor!important;stroke-width:2!important;stroke-linecap:round!important;stroke-linejoin:round!important}
 #pdiRequestViewModal .pdi-request-view-head .muted{color:#dbeafe!important}
 #pdiRequestViewModal .pdi-request-preview-body{flex:1 1 auto!important;min-height:0!important;overflow:auto!important;padding:14px 18px!important}
 #pdiRequestViewModal .pdi-request-view-actions{flex:0 0 auto!important;margin:0!important;padding:10px 18px!important;background:#fff!important;border-top:1px solid #dfe6ef!important}
