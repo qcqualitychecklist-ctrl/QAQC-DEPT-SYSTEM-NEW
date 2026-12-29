@@ -2831,7 +2831,8 @@ function saveTransferRowsBatch(rows) {
  sh.getRange(sh.getLastRow()+1,1,out.length,TRANSFER_HEADERS.length).setValues(out);
  // New rows have no QC allocations yet, so the FGTS allocation projection does not need a full rebuild.
  invalidateModuleCache_('Transfer Monitoring','J.O Register','FGTS Monitoring');
- return {ok:true,count:out.length,message:'Saved '+out.length+' transfer row(s). Each row received a unique Transfer ID.'};
+ const savedRecords=out.map(row=>{const rec={};TRANSFER_HEADERS.forEach((header,index)=>rec[header]=formatCell_(row[index]));return rec;});
+ return {ok:true,count:out.length,records:savedRecords,message:'Saved '+out.length+' transfer row(s). Each row received a unique Transfer ID.'};
 }
 
 function saveAdditionalTransfersBatch(common, items) {
