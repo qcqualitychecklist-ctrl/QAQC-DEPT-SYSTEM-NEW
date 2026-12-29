@@ -1287,8 +1287,13 @@ function normalizePdiRequestDate_(value,fallbackDate){
  const normalize=value=>{
   if(value instanceof Date&&!isNaN(value.getTime()))return Utilities.formatDate(value,'Asia/Manila','yyyy-MM-dd');
   const raw=String(value||'').trim();
-  if(/^\\d{4}-\\d{2}-\\d{2}$/.test(raw))return raw;
-  if(raw){const parsed=new Date(raw);if(!isNaN(parsed.getTime()))return Utilities.formatDate(parsed,'Asia/Manila','yyyy-MM-dd');}
+  if(/^\d{4}-\d{2}-\d{2}$/.test(raw))return raw;
+  if(raw){
+   const m=raw.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+   if(m)return m[3]+'-'+String(m[1]).padStart(2,'0')+'-'+String(m[2]).padStart(2,'0');
+   const parsed=new Date(raw);
+   if(!isNaN(parsed.getTime()))return Utilities.formatDate(parsed,'Asia/Manila','yyyy-MM-dd');
+  }
   return '';
  };
  return normalize(value)||normalize(fallbackDate)||Utilities.formatDate(new Date(),'Asia/Manila','yyyy-MM-dd');
@@ -1299,13 +1304,14 @@ function nextPdiReferenceNoFromValues_(referenceValues,requestDate){
  let sequence=0;
  (referenceValues||[]).forEach(value=>{
   const ref=String(Array.isArray(value)?value[0]:value||'').trim();
-  const match=ref.match(/^PDI-(\\d{8})-(\\d{3})$/);
+  const match=ref.match(/^PDI-(\d{8})-(\d{3})$/i);
   if(match&&match[1].slice(0,4)===year)sequence=Math.max(sequence,Number(match[2])||0);
  });
  return 'PDI-'+dateKey+'-'+String(sequence+1).padStart(3,'0');
 }
 function nextPdiReferenceNo_(sh,headers,requestDate){
  const refCol=headers.indexOf('PDI Reference No')+1;
+ if(refCol<1)throw new Error('PDI Reference No column is missing.');
  const lastRow=sh.getLastRow();
  const refs=lastRow>1?sh.getRange(2,refCol,lastRow-1,1).getDisplayValues():[];
  return nextPdiReferenceNoFromValues_(refs,requestDate);
@@ -1329,15 +1335,27 @@ function ensurePdiTrackingColumns_(sh){
  const refs=rowCount?sh.getRange(2,refCol,rowCount,1).getDisplayValues():[];
  const requestDates=rowCount?sh.getRange(2,dateCol,rowCount,1).getValues():[];
  const pdiDates=rowCount&&pdiDateCol>0?sh.getRange(2,pdiDateCol,rowCount,1).getValues():[];
- let refsChanged=false;
+ const pending=[];
+ const maxByYear={};
  for(let i=0;i<refs.length;i++){
   const current=String(refs[i][0]||'').trim();
-  if(!current||/^PDI-27-\\d+$/i.test(current)||/^XPDI-27-\\d+$/i.test(current)){
+  const valid=current.match(/^PDI-(\d{8})-(\d{3})$/i);
+  if(valid){
+   const yr=valid[1].slice(0,4);
+   maxByYear[yr]=Math.max(maxByYear[yr]||0,Number(valid[2])||0);
+  }else{
    const date=normalizePdiRequestDate_(requestDates[i]&&requestDates[i][0],pdiDates[i]&&pdiDates[i][0]);
-   refs[i][0]=nextPdiReferenceNoFromValues_(refs,date);
-   refsChanged=true;
+   pending.push({index:i,date:date});
   }
  }
+ pending.sort((a,b)=>a.date.localeCompare(b.date)||a.index-b.index);
+ pending.forEach(item=>{
+  const dateKey=item.date.replace(/-/g,'');
+  const yr=dateKey.slice(0,4);
+  maxByYear[yr]=(maxByYear[yr]||0)+1;
+  refs[item.index][0]='PDI-'+dateKey+'-'+String(maxByYear[yr]).padStart(3,'0');
+ });
+ const refsChanged=pending.length>0;
  if(refsChanged)sh.getRange(2,refCol,refs.length,1).setValues(refs);
  if(schemaChanged||refsChanged){
   try{CacheService.getScriptCache().remove('qaqc_module_v3_PDI_Monitoring');}catch(e){}
