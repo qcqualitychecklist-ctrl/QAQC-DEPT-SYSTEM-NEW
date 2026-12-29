@@ -5090,26 +5090,33 @@ function formatPdiPrintDate(value){
 function pdiRequestPrintStyles(){
  return '<style>'+
  '*,*:before,*:after{box-sizing:border-box}'+
- 'body{margin:0;background:#fff;color:#17212f;font:13px Arial,Helvetica,sans-serif}'+
- '.pdi-request-sheet{display:block;width:100%;max-width:none;margin:0 auto;padding:0;background:#fff;border:0;box-shadow:none}'+
- '.pdi-doc-header{display:grid;grid-template-columns:200px 3px minmax(0,1fr) 3px 200px;grid-template-rows:minmax(70px,auto);align-items:center;gap:10px;min-height:70px;border:0}'+
- '.pdi-doc-brand{grid-column:1;grid-row:1;display:flex;align-items:center;justify-content:flex-start;height:62px;min-width:0;padding:0;border:0;overflow:hidden}'+
- '.pdi-doc-logo{display:block;width:100%;max-width:100%;height:58px;object-fit:contain;object-position:left center}'+
- '.pdi-doc-brand-fallback{font-size:27px;font-weight:900;color:#073b78;letter-spacing:1px}'+
- '.pdi-doc-title{grid-column:3;grid-row:1;align-self:stretch;display:flex;align-items:center;justify-content:center;min-width:0;width:100%;height:auto;min-height:0;margin:0;padding:8px;background:transparent;color:#12325a;text-align:center;font-size:25px;line-height:1.08;font-weight:900;border:0;white-space:normal}'+
- '.pdi-ref{grid-column:5;grid-row:1;display:flex;flex-direction:column;justify-content:center;gap:5px;height:62px;padding:8px 10px;border:1px solid #aeb8c5;border-radius:8px;background:#f8fafc;color:#172b4d;font-size:12px;font-weight:800}.pdi-ref-value{font-size:15px;font-weight:900;overflow-wrap:anywhere;color:#17212f}'+
- '.pdi-doc-header:before,.pdi-doc-header:after{content:"";display:block;width:3px;height:60px;background:#079b48}.pdi-doc-header:before{grid-column:2;grid-row:1}.pdi-doc-header:after{grid-column:4;grid-row:1}'+
- '.pdi-company-row{display:grid;grid-template-columns:18% minmax(0,1fr);min-height:38px;margin-top:10px;border:1px solid #aeb8c5;border-radius:8px;overflow:hidden;background:#fff}.pdi-company-row strong{display:flex;align-items:center;padding:9px 12px;border-right:1px solid #aeb8c5;background:#e9eef8;color:#172b4d;font-weight:800}.pdi-company-row span{display:flex;align-items:center;min-width:0;padding:9px 12px;overflow-wrap:anywhere}'+
- '.pdi-info-grid{display:grid;grid-template-columns:1fr 1fr;gap:0;margin-top:10px;border-top:1px solid #aeb8c5;border-left:1px solid #aeb8c5;border-radius:8px;overflow:hidden}'+
- '.pdi-info-cell{display:grid;grid-template-columns:38% minmax(0,1fr);min-height:40px;border-right:1px solid #aeb8c5;border-bottom:1px solid #aeb8c5;background:#fff}'+
- '.pdi-info-cell:nth-child(2n){border-right:0}.pdi-info-cell label{display:flex;align-items:center;padding:9px 12px;border-right:1px solid #aeb8c5;background:#e9eef8;color:#172b4d;font-weight:800}.pdi-info-cell .pdi-value{display:flex;align-items:center;min-width:0;padding:9px 12px;overflow-wrap:anywhere;white-space:pre-wrap;color:#17212f}.pdi-info-cell.wide{grid-column:1/-1;border-right:0;grid-template-columns:18% minmax(0,1fr)}.pdi-info-cell.wide label{border-right:1px solid #aeb8c5}'+
- '.pdi-band{display:flex;align-items:center;min-height:44px;margin:14px 0 0;padding:10px 16px;border-radius:8px 8px 0 0;background:#12325a;color:#fff;border:0;text-align:left;font-weight:800;font-size:14px;line-height:1.25;-webkit-print-color-adjust:exact;print-color-adjust:exact}'+
- '.pdi-rep-grid{display:grid;grid-template-columns:1fr 1fr;border:1px solid #aeb8c5;border-top:0;border-radius:0 0 8px 8px;overflow:hidden;background:#fff}.pdi-rep-grid .pdi-field{display:grid;grid-template-columns:38% minmax(0,1fr);min-height:40px;border-right:1px solid #aeb8c5}.pdi-rep-grid .pdi-field:last-child{border-right:0}.pdi-field label{display:flex;align-items:center;font-weight:800;padding:9px 12px;border-right:1px solid #aeb8c5;background:#e9eef8;color:#172b4d}.pdi-field .pdi-value{display:flex;align-items:center;padding:9px 12px;overflow-wrap:anywhere;white-space:pre-wrap}'+
- '.pdi-writing-box{min-height:90px;border:1px solid #aeb8c5;border-top:0;border-radius:0 0 8px 8px;padding:12px 14px;background:#fff;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.45;color:#17212f}.pdi-writing-box.comments{min-height:84px}'+
- '.pdi-decision-section{margin-top:16px;border:1px solid #aeb8c5;border-radius:8px;overflow:hidden;break-inside:avoid;page-break-inside:avoid}.pdi-decision-title{padding:10px 16px;background:#12325a;color:#fff;text-align:center;font-weight:900;font-size:15px;-webkit-print-color-adjust:exact;print-color-adjust:exact}.pdi-decision-options{display:flex;justify-content:space-evenly;align-items:center;gap:12px;padding:14px 8px;background:#fff}.pdi-decision-option{display:inline-flex;align-items:center;gap:8px;font-weight:800;white-space:nowrap;color:#172b4d}.pdi-status-action{cursor:pointer;border:0;font:inherit;padding:5px 10px}.pdi-status-action:hover{filter:brightness(.95)}.pdi-checkbox{display:inline-flex;align-items:center;justify-content:center;width:25px;height:25px;border:2px solid #172b4d;border-radius:4px;background:#fff;flex:0 0 25px;font-weight:900}'+
+ 'body{margin:0;background:#fff;color:#10264a;font:13px Arial,Helvetica,sans-serif}'+
+ '.pdi-request-sheet{width:100%;max-width:100%;margin:0 auto;padding:0 2px;background:#fff;color:#10264a;font-family:Arial,Helvetica,sans-serif}'+
+ '.pdi-request-sheet .rework-print-masthead{display:grid;grid-template-columns:235px 3px minmax(0,1fr) 3px 215px;align-items:center;gap:14px;min-height:70px}'+
+ '.pdi-request-sheet .rework-print-brand{height:62px;display:flex;align-items:center;justify-content:flex-start;min-width:0}'+
+ '.pdi-request-sheet .rework-print-logo{display:block;width:100%;height:60px;object-fit:contain;object-position:left center}'+
+ '.pdi-request-sheet .rework-print-brand-divider{height:60px;width:3px;background:#079b48;display:block}'+
+ '.pdi-request-sheet .rework-print-heading{text-align:center;display:flex;flex-direction:column;justify-content:center;color:#092c60;min-width:0}'+
+ '.pdi-request-sheet .rework-print-heading strong{font-size:22px;line-height:1.12;font-weight:900;letter-spacing:.1px}'+
+ '.pdi-request-sheet .rework-qc-brand{display:flex;align-items:center;justify-content:center;min-width:0;color:#092e66;text-align:center;font-size:16px;line-height:1.2;font-weight:900}'+
+ '.pdi-request-sheet .rework-print-green-rule{height:3px;background:#079b48;margin:5px 0 17px}'+
+ '.pdi-request-sheet .rework-print-section{margin:0 0 15px;break-inside:auto}'+
+ '.pdi-request-sheet .rework-print-section-bar{min-height:40px;display:flex;align-items:center;gap:12px;padding:0 14px;background:#092e66!important;color:#fff!important;border-radius:7px 7px 0 0;-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}'+
+ '.pdi-request-sheet .rework-print-section-bar strong{font-size:16px;line-height:1.15;font-weight:800}'+
+ '.pdi-request-sheet .rework-print-section-icon{width:23px;height:23px;display:flex;align-items:center;justify-content:center;flex:0 0 23px}'+
+ '.pdi-request-sheet .rework-print-section-icon svg{width:23px;height:23px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}'+
+ '.pdi-request-sheet .rework-print-table{width:100%;border-collapse:collapse;table-layout:fixed;color:#111827}'+
+ '.pdi-request-sheet .rework-print-table th,.pdi-request-sheet .rework-print-table td{border:1px solid #aeb9c8;padding:7px 10px;vertical-align:middle;font-size:12px;line-height:1.3;text-align:left;overflow-wrap:anywhere}'+
+ '.pdi-request-sheet .rework-print-table th{width:18%;font-weight:800;color:#12294e;background:#e8eef7}'+
+ '.pdi-request-sheet .rework-print-table td{width:32%;font-weight:500;background:#fff;white-space:pre-wrap}'+
+ '.pdi-request-sheet .pdi-writing-box{min-height:86px;border:1px solid #aeb9c8;border-top:0;border-radius:0 0 7px 7px;padding:12px 14px;background:#fff;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.45;color:#111827;font-size:12px}'+
+ '.pdi-request-sheet .pdi-writing-box.comments{min-height:78px}'+
+ '.pdi-request-sheet .pdi-decision-options{display:flex;justify-content:space-evenly;align-items:center;gap:12px;padding:14px 8px;border:1px solid #aeb9c8;border-top:0;border-radius:0 0 7px 7px;background:#fff}'+
+ '.pdi-request-sheet .pdi-decision-option{display:inline-flex;align-items:center;gap:8px;font-weight:800;white-space:nowrap;color:#172b4d;font-size:12px}'+
+ '.pdi-request-sheet .pdi-checkbox{display:inline-flex;align-items:center;justify-content:center;width:23px;height:23px;border:2px solid #172b4d;border-radius:4px;background:#fff;flex:0 0 23px;font-weight:900}'+
  '@media screen{.pdi-request-sheet{background:#fff}}'+
- '@media print{@page{size:A4 portrait;margin:8mm}html,body{width:100%;height:auto;background:#fff}.pdi-request-sheet{max-width:none;margin:0;padding:0;box-shadow:none;break-inside:auto;page-break-inside:auto}.pdi-doc-title,.pdi-band,.pdi-decision-title{-webkit-print-color-adjust:exact;print-color-adjust:exact}}'+
- '@media(max-width:720px){.pdi-doc-header{grid-template-columns:minmax(0,1fr);grid-template-rows:auto;gap:8px}.pdi-doc-brand,.pdi-doc-title,.pdi-ref{grid-column:1;grid-row:auto}.pdi-doc-header:before,.pdi-doc-header:after{display:none}.pdi-doc-brand{height:54px;border-bottom:1px solid #dbe3ed}.pdi-doc-title{min-height:48px;font-size:20px}.pdi-ref{height:auto}.pdi-info-grid,.pdi-rep-grid{grid-template-columns:1fr}.pdi-info-cell,.pdi-info-cell:nth-child(2n),.pdi-rep-grid .pdi-field{border-right:0}.pdi-info-cell.wide{grid-column:auto;grid-template-columns:38% minmax(0,1fr)}.pdi-decision-options{gap:6px;flex-wrap:wrap}.pdi-decision-option{font-size:10px;gap:5px}.pdi-checkbox{width:18px;height:18px;flex-basis:18px}}'+
+ '@media print{@page{size:A4 portrait;margin:8mm}html,body{width:100%;height:auto;background:#fff}.pdi-request-sheet{max-width:none;margin:0;padding:0;break-inside:auto;page-break-inside:auto}.pdi-request-sheet .rework-print-section-bar{-webkit-print-color-adjust:exact;print-color-adjust:exact}}'+
+ '@media(max-width:720px){.pdi-request-sheet .rework-print-masthead{grid-template-columns:minmax(0,1fr);gap:8px}.pdi-request-sheet .rework-print-brand{height:54px;border-bottom:1px solid #dbe3ed}.pdi-request-sheet .rework-print-brand-divider{display:none}.pdi-request-sheet .rework-print-heading strong{font-size:19px}.pdi-request-sheet .rework-qc-brand{padding:7px 0;border-bottom:2px solid #079b48}.pdi-request-sheet .rework-print-table th{width:29%}.pdi-request-sheet .pdi-decision-options{gap:8px;flex-wrap:wrap}.pdi-request-sheet .pdi-decision-option{font-size:10px;gap:5px}}'+
  '</style>';
 }
 function buildPdiRequestMarkup(rec,logoSrc,decisionStatus){
@@ -5117,32 +5124,39 @@ function buildPdiRequestMarkup(rec,logoSrc,decisionStatus){
  const joSo=[rec['S.O']?'S.O: '+rec['S.O']:'',rec['J.O']?'J.O: '+rec['J.O']:''].filter(Boolean).join('   |   ');
  const ref=rec['PDI Reference No']||rec['Ref no']||rec['Ref No.']||rec['Reference No']||rec['PDI Request No']||'';
  const dateRequest=rec['Date of Request']||rec['Date of request']||'';
- const logo=logoSrc?'<img class="pdi-doc-logo" src="'+escapePdiPrintHtml(logoSrc)+'" alt="GEMCOR">':'<div class="pdi-doc-brand-fallback">GEMCOR</div>';
- const cell=(label,value,wide)=>'<div class="pdi-info-cell'+(wide?' wide':'')+'"><label>'+label+'</label><div class="pdi-value">'+escapePdiPrintHtml(value)+'</div></div>';
- const field=(label,value)=>'<div class="pdi-field"><label>'+label+'</label><div class="pdi-value">'+escapePdiPrintHtml(value)+'</div></div>';
+ const logo=logoSrc?'<img class="rework-print-logo" src="'+escapePdiPrintHtml(logoSrc)+'" alt="GEMCOR">':'<div class="pdi-doc-brand-fallback">GEMCOR</div>';
+ const icon=(path)=>'<span class="rework-print-section-icon"><svg viewBox="0 0 24 24" aria-hidden="true">'+path+'</svg></span>';
+ const section=(label,path)=>'<section class="rework-print-section"><div class="rework-print-section-bar">'+icon(path)+'<strong>'+label+'</strong></div>';
+ const cell=(label,value)=>'<th>'+label+'</th><td>'+escapePdiPrintHtml(value||'—')+'</td>';
+ const row=(a,b,c,d)=>'<tr>'+cell(a,b)+cell(c,d)+'</tr>';
+ const jobIcon='<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 12h18M10 12v2h4v-2"/>';
+ const repIcon='<circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0 1 14 0M17 11h5m-2.5-2.5v5"/>';
+ const scopeIcon='<path d="M3 5h18M3 12h18M3 19h18"/><circle cx="7" cy="5" r="1.5"/><circle cx="15" cy="12" r="1.5"/><circle cx="10" cy="19" r="1.5"/>';
+ const commentIcon='<path d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5H6l-3 2v-6.5A7.5 7.5 0 1 1 20 11.5Z"/><path d="M8 10h8M8 14h5"/>';
+ const decisionIcon='<path d="m5 12 4 4L19 6"/><circle cx="12" cy="12" r="10"/>';
  return '<div class="pdi-request-sheet">'+
-  '<div class="pdi-doc-header"><div class="pdi-doc-brand">'+logo+'</div><h1 class="pdi-doc-title">PRE-DELIVERY INSPECTION REQUEST</h1><div class="pdi-ref"><span>PDI Ref. No.:</span><span class="pdi-ref-value">'+escapePdiPrintHtml(ref)+'</span></div></div>'+
-  '<div class="pdi-company-row"><strong>Company:</strong><span>'+escapePdiPrintHtml(get('Company'))+'</span></div>'+
-  '<div class="pdi-info-grid">'+
-   cell("Requestor’s Name",get("Requestor's Name"))+
-   cell("Requestor’s Email",get("Requestor's Email"))+
-   cell('S.O / J.O Number',joSo)+
-   cell('Client Name',get('Client'))+
-   cell('Date of Request',formatPdiPrintDate(dateRequest))+
-   cell('Date of PDI',formatPdiPrintDate(get('Date of PDI')))+
-   cell('Time of PDI',formatPdiDisplayTime(get('Time')),true)+
-  '</div>'+
-  '<div class="pdi-band">Information of Client Representative Conducting the PDI</div>'+
-  '<div class="pdi-rep-grid">'+field('Representative Name',get('Representative Name'))+field('Contact Number',get('Contact Number'))+'</div>'+
-  '<div class="pdi-band">Scope of Inspection</div>'+
-  '<div class="pdi-writing-box">'+escapePdiPrintHtml(get('Scope of Inspection'))+'</div>'+
-  '<div class="pdi-band">Comments or Special Requests</div>'+
-  '<div class="pdi-writing-box comments">'+escapePdiPrintHtml(get('Comments or Special Request'))+'</div>'+
-  '<div class="pdi-decision-section"><div class="pdi-decision-title">QA/QC DECISION</div><div class="pdi-decision-options">'+
+  '<header class="rework-print-masthead"><div class="rework-print-brand">'+logo+'</div><span class="rework-print-brand-divider"></span><div class="rework-print-heading"><strong>PRE-DELIVERY INSPECTION REQUEST</strong></div><span class="rework-print-brand-divider"></span><div class="rework-qc-brand"><strong>QAQC Department</strong></div></header>'+
+  '<div class="rework-print-green-rule"></div>'+
+  section('Job Information',jobIcon)+
+  '<table class="rework-print-table rework-print-job-table"><tbody>'+
+   row('Company',get('Company'),"Requestor’s Name",get("Requestor's Name"))+
+   row('Reference No.',ref,"Requestor’s Email",get("Requestor's Email"))+
+   row('S.O / J.O Number',joSo,'Client Name',get('Client'))+
+   row('Date of Request',formatPdiPrintDate(dateRequest),'Date of PDI',formatPdiPrintDate(get('Date of PDI')))+
+   '<tr>'+cell('Time of PDI',formatPdiDisplayTime(get('Time')))+'<td colspan="2"> </td></tr>'+
+  '</tbody></table></section>'+
+  section('Information of Client Representative Conducting the PDI',repIcon)+
+  '<table class="rework-print-table"><tbody><tr>'+cell('Representative Name',get('Representative Name'))+cell('Contact Number',get('Contact Number'))+'</tr></tbody></table></section>'+
+  section('Scope of Inspection',scopeIcon)+
+  '<div class="pdi-writing-box">'+escapePdiPrintHtml(get('Scope of Inspection')||'—')+'</div></section>'+
+  section('Comments or Special Requests',commentIcon)+
+  '<div class="pdi-writing-box comments">'+escapePdiPrintHtml(get('Comments or Special Request')||'—')+'</div></section>'+
+  section('QA/QC Decision',decisionIcon)+
+  '<div class="pdi-decision-options">'+
    '<span class="pdi-decision-option"><span class="pdi-checkbox">'+(decisionStatus==='Approved'?'✓':'')+'</span> APPROVED</span>'+
    '<span class="pdi-decision-option"><span class="pdi-checkbox">'+(decisionStatus==='Declined'?'✓':'')+'</span> DECLINED</span>'+
    '<span class="pdi-decision-option"><span class="pdi-checkbox">'+(decisionStatus==='Rescheduled'?'✓':'')+'</span> RESCHEDULED</span>'+
-  '</div></div>'+
+  '</div></section>'+
  '</div>';
 }
 function openPdiRequestView(rec){
