@@ -3832,8 +3832,8 @@ let currentPage='Transfer Monitoring',records=[],joRecords=[],activeTransfer=nul
 function el(id){return document.getElementById(id)}
 function showStatus(ok,title,detail){const box=el('status');if(!box)return;const t=String(title||'').toLowerCase();const d=String(detail||'').toLowerCase();const isDelete=t.includes('delet')||d.includes('deleted');const isEdit=t.includes('edit')||t.includes('updated')||t.includes('changes saved')||t.includes('status updated');box.className='status '+(ok?(isDelete?'bad':isEdit?'edit':'good'):'bad');box.replaceChildren();const b=document.createElement('strong');b.textContent=title||'Notification';const s=document.createElement('span');s.textContent=detail||'';box.append(b,s);box.classList.add('show');if(statusTimer)clearTimeout(statusTimer);statusTimer=setTimeout(()=>box.classList.remove('show'),4000)}
 function callServer(method,args,success,failure,silentError=false){if(!(window.google&&google.script&&google.script.run)){if(!silentError)showStatus(false,'Preview mode','Para gumana ang database, buksan ang deployed Google Apps Script web app.');if(failure)failure(new Error('Open the Apps Script web app to use the database.'));return}const run=google.script.run.withSuccessHandler(success).withFailureHandler(err=>{if(method!=='saveAllocationsBatch'&&!silentError)showStatus(false,'May kailangang ayusin',err&&err.message?err.message:String(err));if(failure)failure(err)});run[method].apply(run,args||[])}
-function prepareDatabase(){if(!confirm('Prepare Database checks and creates any missing QAQC database tabs. Existing records are preserved. Continue?'))return;el('setupBtn').disabled=true;callServer('setupDatabase',[],r=>{el('setupBtn').disabled=false;showStatus(!!r.ok,r.message||'Database prepared.','Existing records were preserved.');checkStatus()},()=>el('setupBtn').disabled=false)}
-function checkStatus(){callServer('getSystemStatus',[],r=>{if(!r||!r.ok){showStatus(false,'Database connection failed',r&&r.message);return}const missing=r.requiredSheets.filter(n=>!r.existingSheets.includes(n));if(missing.length){showStatus(true,'Connected: '+r.databaseName,'Click Prepare Database to create the missing tabs.');loadRecords();return}callServer('syncGoogleFormComplaintsNow',[],sync=>{showStatus(true,'Connected: '+r.databaseName,'Google Form sync active: '+sync.imported+' new response(s) imported; '+sync.sourceRows+' response(s) found in "'+sync.sourceSheet+'" (GID '+sync.sourceGid+').');loadRecords()},err=>{showStatus(false,'Google Form sync needs attention',err&&err.message?err.message:String(err));loadRecords()})})}
+function prepareDatabase(){if(!confirm('Prepare Database checks and creates any missing QAQC database tabs. Existing records are preserved. Continue?'))return;el('setupBtn').disabled=true;callServer('setupDatabase',[],r=>{el('setupBtn').disabled=false;showStatus(!!r.ok,r.message||'Database prepared.','Existing records were preserved.');checkStatus(true)},()=>el('setupBtn').disabled=false)}
+function checkStatus(loadAfterSync=false){callServer('getSystemStatus',[],r=>{if(!r||!r.ok){showStatus(false,'Database connection failed',r&&r.message);return}const missing=r.requiredSheets.filter(n=>!r.existingSheets.includes(n));if(missing.length){showStatus(true,'Connected: '+r.databaseName,'Click Prepare Database to create the missing tabs.');if(loadAfterSync)loadRecords();return}callServer('syncGoogleFormComplaintsNow',[],sync=>{showStatus(true,'Connected: '+r.databaseName,'Google Form sync active: '+sync.imported+' new response(s) imported; '+sync.sourceRows+' response(s) found in "'+sync.sourceSheet+'" (GID '+sync.sourceGid+').');if(loadAfterSync)loadRecords()},err=>{showStatus(false,'Google Form sync needs attention',err&&err.message?err.message:String(err));if(loadAfterSync)loadRecords()})})}
 function toggleMainMenu(){const scrollX=window.scrollX,scrollY=window.scrollY;const app=document.querySelector('.app');const btn=el('menuToggle');const collapsed=app.classList.toggle('sidebar-collapsed');btn.setAttribute('aria-expanded',String(!collapsed));btn.setAttribute('aria-label',collapsed?'Show main menu':'Hide main menu');btn.title=collapsed?'Show main menu':'Hide main menu';requestAnimationFrame(()=>{window.scrollTo(scrollX,scrollY);requestAnimationFrame(()=>window.scrollTo(scrollX,scrollY))});}
 
 const PUNCHLIST_FORM_CATEGORIES=[['A','A — Not approved for release'],['B','B — Approved; remaining items completed on-site'],['C','C — Correct after testing and commissioning']];
@@ -4058,22 +4058,16 @@ function applyMonitoringStatusColumnWidth(){
 }
 function deleteRetainedRecordFromUI(moduleName,rec){
  const label=moduleName==='J.O Register'?(rec['J.O']||rec['Record ID']||'J.O record'):(rec['FGTS no.']||rec['S.O. no.']+' / '+rec['Item no.']);
- if(!confirm('Permanently delete this '+moduleName+' record from QAQC? It will not return during source sync.\n\n'+label))return;
- const normalize=value=>String(value??'').trim().toUpperCase();
- const stableId=String(rec&&rec['_QAQC Record ID']||'').trim();
- const identity=JSON.stringify(['FGTS no.','S.O. no.','Item no.','QC-In Charge','Date Received'].map(k=>normalize(rec&&rec[k])));
+ if(!confirm('Permanently delete this '+moduleName+' record from QAQC? It will not return during source sync.\\n\\n'+label))return;
+ const normalize=value=>String(value??'').trim().toUpperCase(),stableId=String(rec&&rec['_QAQC Record ID']||'').trim();
+ const fields=moduleName==='J.O Register'?['J.O','S.O','Item No.','Client','Received']:['FGTS no.','S.O. no.','Item no.','QC-In Charge','Date Received'];
+ const identity=JSON.stringify(fields.map(k=>normalize(rec&&rec[k])));
  callServer('deleteRetainedSourceRecord',[moduleName,rec],r=>{
-  if(!r||r.ok===false){showStatus(false,'Delete failed',r&&r.message||'Unable to delete retained record.');return}
-  if(moduleName==='FGTS Monitoring'){
-   records=(records||[]).filter(item=>{
-    if(stableId)return String(item&&item['_QAQC Record ID']||'').trim()!==stableId;
-    return JSON.stringify(['FGTS no.','S.O. no.','Item no.','QC-In Charge','Date Received'].map(k=>normalize(item&&item[k])))!==identity;
-   });
-   recordsLoadedFully=true;tablePage=Math.min(tablePage,Math.max(1,Math.ceil(records.length/PAGE_SIZE)));renderTable();
-  }
-  delete recordCache[moduleName+'::'];delete modulePartialCache[moduleName+'::'];
+  if(!r||r.ok===false){showStatus(false,'Delete failed',r&&r.message||'Unable to delete record.');return}
+  const remove=list=>{if(!Array.isArray(list))return;for(let i=list.length-1;i>=0;i--){const item=list[i],same=stableId?String(item&&item['_QAQC Record ID']||'').trim()===stableId:JSON.stringify(fields.map(k=>normalize(item&&item[k])))===identity;if(same)list.splice(i,1)}};
+  remove(records);remove(recordCache[moduleName+'::']);remove(modulePartialCache[moduleName+'::']);
+  recordsLoadedFully=true;tablePage=Math.min(tablePage,Math.max(1,Math.ceil(records.length/PAGE_SIZE)));renderTable();
   showStatus(true,'Record permanently deleted',r.message||'Record removed from QAQC.');
-  refreshCurrentModuleQuietly(moduleName);
  },err=>showStatus(false,'Delete failed',err&&err.message||String(err)));
 }
 function refreshCurrentModuleQuietly(moduleName){
@@ -4359,30 +4353,17 @@ function saveTransferDraftRows(){
  if(!(window.google&&google.script&&google.script.run)){showStatus(false,'Cannot save','Open the deployed QAQC Apps Script web app to save records.');return}
  const body=el('tbody'),drafts=[...transferDraftRows],snapshotKeys=drafts.map(d=>d.key);
  const rowByKey=new Map([...body.querySelectorAll('.transfer-draft-row')].map(row=>[row.dataset.draftKey,row]));
- const payload=drafts.map(draft=>{
-  const row=rowByKey.get(draft.key),values={...draft.values};
-  if(!row){throw new Error('A draft row is no longer visible. Please click Add Row again and retry.')}
-  row.querySelectorAll('[data-field]').forEach(input=>{values[input.dataset.field]=String(input.value??'').trim()});
-  return values;
- });
- for(let i=0;i<payload.length;i++){
-  const r=payload[i];
-  if(!r['Date Received']||!r['J.O']||!r['Item No.']||!r.Qty||Number(r.Qty)<=0){
-   showStatus(false,'Check required fields','Row '+(i+1)+': Date Received, J.O., Item No., and Qty greater than zero are required.');return
-  }
- }
- const originalLabel=btn.textContent;btn.disabled=true;btn.setAttribute('aria-busy','true');btn.textContent='Saving…';
- const finish=()=>{btn.disabled=false;btn.removeAttribute('aria-busy');btn.textContent=originalLabel};
+ const payload=drafts.map(draft=>{const row=rowByKey.get(draft.key),values={...draft.values};if(!row)throw new Error('A draft row is no longer visible. Please click Add Row again and retry.');row.querySelectorAll('[data-field]').forEach(input=>{values[input.dataset.field]=String(input.value??'').trim()});return values});
+ for(let i=0;i<payload.length;i++){const r=payload[i];if(!r['Date Received']||!r['J.O']||!r['Item No.']||!r.Qty||Number(r.Qty)<=0){showStatus(false,'Check required fields','Row '+(i+1)+': Date Received, J.O., Item No., and Qty greater than zero are required.');return}}
+ const originalMarkup=btn.innerHTML,finish=()=>{btn.disabled=false;btn.removeAttribute('aria-busy');btn.innerHTML=originalMarkup};
+ btn.disabled=true;btn.setAttribute('aria-busy','true');const label=btn.querySelector('span');if(label)label.textContent='Saving…';
  google.script.run.withSuccessHandler(result=>{
-  finish();
-  if(!result||result.ok!==true){showStatus(false,'Save not confirmed','The server did not confirm that the transfer rows were saved. Your draft rows are still here.');return}
+  finish();if(!result||result.ok!==true){showStatus(false,'Save not confirmed','The server did not confirm that the transfer rows were saved. Your draft rows are still here.');return}
   const saved=new Set(snapshotKeys);transferDraftRows=transferDraftRows.filter(d=>!saved.has(d.key));
+  if(Array.isArray(result.records)){records=(records||[]).concat(result.records);recordCache['Transfer Monitoring::']=records.slice();recordsLoadedFully=true;tablePage=Math.max(1,Math.ceil(records.length/PAGE_SIZE));renderTable()}
+  else{showStatus(true,'Transfers saved',result.message||('Saved '+payload.length+' transfer row(s).'));refreshCurrentModuleQuietly('Transfer Monitoring');return}
   showStatus(true,'Transfers saved',result.message||('Saved '+payload.length+' transfer row(s).'));
-  refreshCurrentModuleQuietly('Transfer Monitoring');
- }).withFailureHandler(err=>{
-  finish();
-  showStatus(false,'Unable to save transfer rows',err&&err.message?err.message:String(err)+' — your draft rows were kept. Please correct the issue and try again.');
- }).saveTransferRowsBatch(payload);
+ }).withFailureHandler(err=>{finish();showStatus(false,'Unable to save transfer rows',err&&err.message?err.message:String(err)+' — your draft rows were kept. Please correct the issue and try again.')}).saveTransferRowsBatch(payload);
 }
 function bindTransferAutofill(){
  const ji=activeTransferFields.findIndex(d=>d[0]==='J.O'),si=activeTransferFields.findIndex(d=>d[0]==='S.O'),ci=activeTransferFields.findIndex(d=>d[0]==='Client');
@@ -4761,7 +4742,7 @@ function printNcrDetails(){
  const pageWidth=194*96/25.4,natural=clone.getBoundingClientRect().width||clone.scrollWidth||pageWidth;clone.style.setProperty('zoom',String(Math.min(1,pageWidth/natural)),'important');
  const images=[...clone.querySelectorAll('img')];Promise.all(images.map(img=>img.complete?Promise.resolve():new Promise(resolve=>{img.addEventListener('load',resolve,{once:true});img.addEventListener('error',resolve,{once:true});setTimeout(resolve,3500)}))).then(()=>setTimeout(()=>{try{printWindow.focus();printWindow.print()}catch(err){showStatus(false,'Print failed',err&&err.message?err.message:String(err))}},250));
 }
-function deleteNcrRecord(rec){const ref=String(rec&&rec.Reference||'').trim();if(!ref){showStatus(false,'Delete failed','Missing NCR Reference.');return}if(!confirm('Delete NCR '+ref+'? This cannot be undone.'))return;callServer('deleteNcr',[ref],r=>{if(!r||r.ok===false){showStatus(false,'Delete failed',r&&r.message||'Unable to delete NCR.');return}delete recordCache['NCR Monitoring::'];showStatus(true,'NCR deleted',r.message||ref+' deleted.');loadRecords(false)},err=>showStatus(false,'Delete failed',err&&err.message||String(err)))}
+function deleteNcrRecord(rec){const ref=String(rec&&rec.Reference||'').trim();if(!ref){showStatus(false,'Delete failed','Missing NCR Reference.');return}if(!confirm('Delete NCR '+ref+'? This cannot be undone.'))return;callServer('deleteNcr',[ref],r=>{if(!r||r.ok===false){showStatus(false,'Delete failed',r&&r.message||'Unable to delete NCR.');return}const remove=list=>{if(Array.isArray(list))for(let i=list.length-1;i>=0;i--)if(String(list[i].Reference||'').trim()===ref)list.splice(i,1)};remove(records);remove(recordCache['NCR Monitoring::']);remove(modulePartialCache['NCR Monitoring::']);recordsLoadedFully=true;renderNcrTable();showStatus(true,'NCR deleted',r.message||ref+' deleted.')},err=>showStatus(false,'Delete failed',err&&err.message||String(err)))}
 function addNcrPicRow(value){
  const host=el('ncrPicRows'),row=document.createElement('div');row.className='ncr-pic-row';
  const field=document.createElement('div');field.className='field';const label=document.createElement('label');label.textContent='Person In Charge *';const input=document.createElement('input');input.type='text';input.required=true;input.placeholder='Enter person name';input.value=value||'';field.append(label,input);
@@ -5489,7 +5470,7 @@ function reopenPunchlistRecord(rec){
 }
 function deletePunchlistRecord(rec){
  const jo=String(rec&&rec['J.O']||'').trim();if(!jo){showStatus(false,'Delete failed','This record has no J.O. number.');return}if(!confirm('Delete ALL punchlist entries under J.O. '+jo+'? This cannot be undone.'))return;
- callServer('deletePunchlistByJO',[jo],r=>{if(!r||r.ok===false){showStatus(false,'Delete failed',r&&r.message||'Unable to delete punchlist entries for this J.O.');return}delete recordCache['Punchlist Monitoring::'];showStatus(true,'J.O. punchlist deleted',r.message||'All punchlist entries under J.O. '+jo+' were deleted.');refreshCurrentModuleQuietly('Punchlist Monitoring')},err=>showStatus(false,'Delete failed',err&&err.message||String(err)));
+ callServer('deletePunchlistByJO',[jo],r=>{if(!r||r.ok===false){showStatus(false,'Delete failed',r&&r.message||'Unable to delete punchlist entries for this J.O.');return}const remove=list=>{if(Array.isArray(list))for(let i=list.length-1;i>=0;i--)if(String(list[i]['J.O']||'').trim()===jo)list.splice(i,1)};remove(records);remove(recordCache['Punchlist Monitoring::']);remove(modulePartialCache['Punchlist Monitoring::']);recordsLoadedFully=true;renderPunchlistTable();showStatus(true,'J.O. punchlist deleted',r.message||'All punchlist entries under J.O. '+jo+' were deleted.')},err=>showStatus(false,'Delete failed',err&&err.message||String(err)));
 }
 function openEditPunchlistGroup(rec){
  const jo=String(rec['J.O']||'').trim();
@@ -5633,7 +5614,7 @@ function editReworkFinishedDate(rec, section, input){
   renderTable();
  },err=>showStatus(false,'Date update failed',err&&err.message||String(err)));
 }
-function deleteReworkCase(rec){const id=String(rec&&rec['Rework ID']||'');if(!id){showStatus(false,'Delete failed','Missing Rework ID.');return;}if(!confirm('Delete this entire rework case and all its descriptions and assignments? This cannot be undone.'))return;callServer('deleteReworkCase',[id],r=>{if(!r||!r.ok){showStatus(false,'Delete failed',r&&r.message||'Unable to delete rework case.');return;}records=(records||[]).filter(item=>String(item&&item['Rework ID']||'')!==id);recordCache['Rework Monitoring::']=records.slice();recordsLoadedFully=true;renderTable();showStatus(true,'Deleted',r.message||'Rework case deleted.');},err=>showStatus(false,'Delete failed',err&&err.message||String(err)));}
+function deleteReworkCase(rec){const id=String(rec&&rec['Rework ID']||'');if(!id){showStatus(false,'Delete failed','Missing Rework ID.');return;}if(!confirm('Delete this entire rework case and all its descriptions and assignments? This cannot be undone.'))return;callServer('deleteReworkCase',[id],r=>{if(!r||!r.ok){showStatus(false,'Delete failed',r&&r.message||'Unable to delete rework case.');return;}const remove=list=>{if(Array.isArray(list))for(let i=list.length-1;i>=0;i--)if(String(list[i]&&list[i]['Rework ID']||'')===id)list.splice(i,1)};remove(records);remove(recordCache['Rework Monitoring::']);remove(modulePartialCache['Rework Monitoring::']);recordsLoadedFully=true;renderTable();showStatus(true,'Deleted',r.message||'Rework case deleted.');},err=>showStatus(false,'Delete failed',err&&err.message||String(err)));}
 function buildReworkDetailSummary(rec){
  const wrap=document.createElement('div');wrap.className='rework-print-sheet';
  const mast=document.createElement('header');mast.className='rework-print-masthead';
