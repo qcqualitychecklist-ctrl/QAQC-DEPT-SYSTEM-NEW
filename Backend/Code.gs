@@ -1952,7 +1952,7 @@ function syncFGTSTransferAllocations_() {
   // Serialize every rebuild of the derived FGTS allocation sheet. A page read
   // must never trigger a competing rebuild while Transfer saves or the timer
   // trigger is already rebuilding the same sheet.
-  const lock=LockService.getDocumentLock();
+  const lock=LockService.getScriptLock();
   lock.waitLock(20000);
   try{return syncFGTSTransferAllocationsUnlocked_();}
   finally{lock.releaseLock();}
