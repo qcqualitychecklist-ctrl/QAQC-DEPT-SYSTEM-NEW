@@ -3046,7 +3046,11 @@ function updateTransferStatusFast(recordId,nextStatus,remark,details){
   [['FGTS No.',extra.fgtsNo],['QC In Charge',extra.qcInCharge],['Date Finished',extra.dateFinished]].forEach(pair=>{const col=ix(pair[0]);if(col>=0)sh.getRange(row,col+1).setValue(pair[1]);});
  }
  if(updatedCol>=0)sh.getRange(row,updatedCol+1).setValue(new Date());
- invalidateModuleCache_('Transfer Monitoring');
+ // A Passed status must immediately publish its QC allocation rows to FGTS Monitoring.
+ // Keep this in the same server action so the derived FGTS sheet and its cache are
+ // refreshed before the client performs its silent FGTS reload.
+ if(status==='Passed')syncFGTSTransferAllocations_();
+ invalidateModuleCache_('Transfer Monitoring','FGTS Monitoring');
  return {ok:true,recordId:id,status:status,message:'Status updated.'};
 }
 
