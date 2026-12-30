@@ -1982,28 +1982,21 @@ function syncFGTSTransferAllocationsUnlocked_() {
   if(!th.length||!th[0]){target.getRange(1,1,1,FGTS_TRANSFER_HEADERS.length).setValues([FGTS_TRANSFER_HEADERS]);target.setFrozenRows(1);target.getRange(1,1,1,FGTS_TRANSFER_HEADERS.length).setFontWeight('bold').setBackground('#142b4a').setFontColor('#ffffff');}
   else FGTS_TRANSFER_HEADERS.forEach(h=>{if(!th.includes(h)){const col=target.getLastColumn()+1;target.getRange(1,col).setValue(h).setFontWeight('bold').setBackground('#142b4a').setFontColor('#ffffff');th[col-1]=h;}});
   const tHeaders=transfer&&transfer.getLastRow()>0?transfer.getRange(1,1,1,transfer.getLastColumn()).getDisplayValues()[0].map(v=>String(v||'').trim()):[],ti=n=>tHeaders.indexOf(n);
-  const existing=target.getLastRow()>1?target.getRange(2,1,target.getLastRow()-1,target.getLastColumn()).getValues():[];
-  const activeIds=new Set(),out=[],now=new Date();
+  // Transfer Monitoring is the source of truth for every derived FGTS row.
+  // Rebuild only from currently Passed parent rows. If a parent is deleted or
+  // no longer Passed, its derived row must disappear instead of being retained
+  // as an orphan snapshot. Original FGTS source rows live elsewhere and are
+  // never modified by this projection rebuild.
+  const out=[],now=new Date();
   if(transfer&&transfer.getLastRow()>1){
     transfer.getRange(2,1,transfer.getLastRow()-1,transfer.getLastColumn()).getValues().forEach(p=>{
       const recordId=String(p[ti('Record ID')]||'').trim();
       if(!recordId||String(p[ti('Status')]||'').trim().toLowerCase()!=='passed')return;
-      activeIds.add(recordId);
       const created=p[ti('Created At')]||now,updated=p[ti('Updated At')]||created,qty=Number(p[ti('Qty')])||0;
       const row={'Allocation ID':'TRANSFER_'+recordId,'Transfer Record ID':recordId,'Transfer ID':p[ti('Transfer ID')],'FGTS Number':p[ti('FGTS No.')],'J.O. Number':p[ti('J.O')],'S.O. Number':p[ti('S.O')],'Client Name':p[ti('Client')],'Item Number':p[ti('Item No.')],'Panel Name':p[ti('Panel Name')],'Transfer Quantity':qty,'QC In Charge':p[ti('QC In Charge')],'Allocated Quantity':qty,'Remaining Quantity':Number(p[ti('Remaining Qty')])||0,'Date Assigned':created,'Date Received':p[ti('Date Received')],'Date Finished':p[ti('Date Finished')]||'','Remarks':p[ti('Remarks')]||'','Created At':created,'Created By':'System','Updated At':updated,'Updated By':'System','Category':p[ti('Category')]||'','Transfer Status':p[ti('Status')]};
       out.push(FGTS_TRANSFER_HEADERS.map(h=>row[h]??''));
     });
   }
-  // Keep previously published snapshots when their Transfer parent was deleted.
-  // If a parent still exists but is no longer Passed, its derived FGTS row is removed.
-  const currentIds=new Set();
-  if(transfer&&transfer.getLastRow()>1)transfer.getRange(2,1,transfer.getLastRow()-1,transfer.getLastColumn()).getValues().forEach(p=>currentIds.add(String(p[ti('Record ID')]||'').trim()));
-  const targetHeaders=target.getRange(1,1,1,target.getLastColumn()).getDisplayValues()[0].map(v=>String(v||'').trim()),ei=n=>targetHeaders.indexOf(n);
-  existing.forEach(old=>{
-    const parentId=String(old[ei('Transfer Record ID')]||'').trim();
-    if(!parentId||currentIds.has(parentId)||activeIds.has(parentId))return;
-    out.push(FGTS_TRANSFER_HEADERS.map(h=>old[ei(h)]??''));
-  });
   if(out.length)target.getRange(2,1,out.length,FGTS_TRANSFER_HEADERS.length).setValues(out);
   const previousDataRows=Math.max(0,target.getLastRow()-1);
   if(previousDataRows>out.length)target.getRange(2+out.length,1,previousDataRows-out.length,target.getLastColumn()).clearContent();
