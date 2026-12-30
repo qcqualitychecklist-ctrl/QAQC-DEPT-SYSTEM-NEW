@@ -1959,30 +1959,37 @@ function syncFGTSTransferAllocations_() {
 }
 
 function syncFGTSTransferAllocationsUnlocked_() {
-  const ss=SpreadsheetApp.openById(DATABASE_ID),transfer=ss.getSheetByName(TRANSFER_SHEET),alloc=ss.getSheetByName(ALLOCATION_SHEET);
+  const ss=SpreadsheetApp.openById(DATABASE_ID),transfer=ss.getSheetByName(TRANSFER_SHEET);
   let target=ss.getSheetByName(FGTS_TRANSFER_SHEET);if(!target)target=ss.insertSheet(FGTS_TRANSFER_SHEET);
   let th=target.getLastColumn()>0?target.getRange(1,1,1,target.getLastColumn()).getDisplayValues()[0].map(v=>String(v||'').trim()):[];
   if(!th.length||!th[0]){target.getRange(1,1,1,FGTS_TRANSFER_HEADERS.length).setValues([FGTS_TRANSFER_HEADERS]);target.setFrozenRows(1);target.getRange(1,1,1,FGTS_TRANSFER_HEADERS.length).setFontWeight('bold').setBackground('#142b4a').setFontColor('#ffffff');}
   else FGTS_TRANSFER_HEADERS.forEach(h=>{if(!th.includes(h)){const col=target.getLastColumn()+1;target.getRange(1,col).setValue(h).setFontWeight('bold').setBackground('#142b4a').setFontColor('#ffffff');th[col-1]=h;}});
-  if(!transfer||!alloc||transfer.getLastRow()<2||alloc.getLastRow()<2){if(target.getLastRow()>1)target.getRange(2,1,target.getLastRow()-1,target.getLastColumn()).clearContent();return {ok:true,count:0};}
-  migrateAllocationRecordIds_(transfer,alloc);
-  const tHeaders=transfer.getRange(1,1,1,transfer.getLastColumn()).getDisplayValues()[0].map(v=>String(v||'').trim()),aHeaders=alloc.getRange(1,1,1,alloc.getLastColumn()).getDisplayValues()[0].map(v=>String(v||'').trim());
-  const ti=n=>tHeaders.indexOf(n),ai=n=>aHeaders.indexOf(n),parents=Object.create(null);
-  transfer.getDataRange().getValues().slice(1).forEach(r=>{const id=String(r[ti('Record ID')]||'');if(id)parents[id]=r;});
-  const now=new Date(),out=[];
-  alloc.getDataRange().getValues().slice(1).forEach(a=>{
-    const parentId=String(a[ai('Transfer Record ID')]||''),p=parents[parentId],allocationId=String(a[ai('Allocation ID')]||'');
-    if(!p||!allocationId||String(p[ti('Status')]||'').trim().toLowerCase()!=='passed')return;
-    const created=a[ai('Created At')]||now,updated=a[ai('Updated At')]||created;
-    const row={'Allocation ID':allocationId,'Transfer Record ID':parentId,'Transfer ID':p[ti('Transfer ID')],'FGTS Number':a[ai('FGTS No.')],'J.O. Number':p[ti('J.O')],'S.O. Number':p[ti('S.O')],'Client Name':p[ti('Client')],'Item Number':p[ti('Item No.')],'Panel Name':p[ti('Panel Name')],'Transfer Quantity':Number(p[ti('Allocation Pool Qty')])||Number(p[ti('Qty')])||0,'QC In Charge':a[ai('QC In Charge')],'Allocated Quantity':Number(a[ai('Qty')])||0,'Remaining Quantity':Number(p[ti('Remaining Qty')])||0,'Date Assigned':created,'Date Received':p[ti('Date Received')],'Date Finished':a[ai('Date Finished')]||p[ti('Date Finished')]||'','Remarks':a[ai('Allocation Remarks')]||p[ti('Remarks')]||'','Created At':created,'Created By':'System','Updated At':updated,'Updated By':'System','Category':a[ai('Category')]||'','Transfer Status':p[ti('Status')]};
-    out.push(FGTS_TRANSFER_HEADERS.map(h=>row[h]??''));
+  const tHeaders=transfer&&transfer.getLastRow()>0?transfer.getRange(1,1,1,transfer.getLastColumn()).getDisplayValues()[0].map(v=>String(v||'').trim()):[],ti=n=>tHeaders.indexOf(n);
+  const existing=target.getLastRow()>1?target.getRange(2,1,target.getLastRow()-1,target.getLastColumn()).getValues():[];
+  const activeIds=new Set(),out=[],now=new Date();
+  if(transfer&&transfer.getLastRow()>1){
+    transfer.getRange(2,1,transfer.getLastRow()-1,transfer.getLastColumn()).getValues().forEach(p=>{
+      const recordId=String(p[ti('Record ID')]||'').trim();
+      if(!recordId||String(p[ti('Status')]||'').trim().toLowerCase()!=='passed')return;
+      activeIds.add(recordId);
+      const created=p[ti('Created At')]||now,updated=p[ti('Updated At')]||created,qty=Number(p[ti('Qty')])||0;
+      const row={'Allocation ID':'TRANSFER_'+recordId,'Transfer Record ID':recordId,'Transfer ID':p[ti('Transfer ID')],'FGTS Number':p[ti('FGTS No.')],'J.O. Number':p[ti('J.O')],'S.O. Number':p[ti('S.O')],'Client Name':p[ti('Client')],'Item Number':p[ti('Item No.')],'Panel Name':p[ti('Panel Name')],'Transfer Quantity':qty,'QC In Charge':p[ti('QC In Charge')],'Allocated Quantity':qty,'Remaining Quantity':Number(p[ti('Remaining Qty')])||0,'Date Assigned':created,'Date Received':p[ti('Date Received')],'Date Finished':p[ti('Date Finished')]||'','Remarks':p[ti('Remarks')]||'','Created At':created,'Created By':'System','Updated At':updated,'Updated By':'System','Category':p[ti('Category')]||'','Transfer Status':p[ti('Status')]};
+      out.push(FGTS_TRANSFER_HEADERS.map(h=>row[h]??''));
+    });
+  }
+  // Keep previously published snapshots when their Transfer parent was deleted.
+  // If a parent still exists but is no longer Passed, its derived FGTS row is removed.
+  const currentIds=new Set();
+  if(transfer&&transfer.getLastRow()>1)transfer.getRange(2,1,transfer.getLastRow()-1,transfer.getLastColumn()).getValues().forEach(p=>currentIds.add(String(p[ti('Record ID')]||'').trim()));
+  const targetHeaders=target.getRange(1,1,1,target.getLastColumn()).getDisplayValues()[0].map(v=>String(v||'').trim()),ei=n=>targetHeaders.indexOf(n);
+  existing.forEach(old=>{
+    const parentId=String(old[ei('Transfer Record ID')]||'').trim();
+    if(!parentId||currentIds.has(parentId)||activeIds.has(parentId))return;
+    out.push(FGTS_TRANSFER_HEADERS.map(h=>old[ei(h)]??''));
   });
-  // Publish the complete new block first, then clear only any obsolete
-  // trailing rows. Never blank the live sheet before the replacement is ready.
-  const previousDataRows=Math.max(0,target.getLastRow()-1);
   if(out.length)target.getRange(2,1,out.length,FGTS_TRANSFER_HEADERS.length).setValues(out);
-  if(previousDataRows>out.length)
-    target.getRange(2+out.length,1,previousDataRows-out.length,target.getLastColumn()).clearContent();
+  const previousDataRows=Math.max(0,target.getLastRow()-1);
+  if(previousDataRows>out.length)target.getRange(2+out.length,1,previousDataRows-out.length,target.getLastColumn()).clearContent();
   SpreadsheetApp.flush();
   return {ok:true,count:out.length};
 }
@@ -1990,30 +1997,17 @@ function syncFGTSTransferAllocationsUnlocked_() {
 function getFGTSMountingLookup_(){
   const lookup=Object.create(null);
   try{
-    const ss=SpreadsheetApp.openById(DATABASE_ID),transfer=ss.getSheetByName(TRANSFER_SHEET),alloc=ss.getSheetByName(ALLOCATION_SHEET);
+    const ss=SpreadsheetApp.openById(DATABASE_ID),transfer=ss.getSheetByName(TRANSFER_SHEET);
     if(!transfer||transfer.getLastRow()<2)return lookup;
     const th=transfer.getRange(1,1,1,transfer.getLastColumn()).getDisplayValues()[0].map(v=>String(v||'').trim()),ti=n=>th.indexOf(n);
     const rows=transfer.getRange(2,1,transfer.getLastRow()-1,transfer.getLastColumn()).getDisplayValues();
-    const ah=alloc&&alloc.getLastRow()>0?alloc.getRange(1,1,1,alloc.getLastColumn()).getDisplayValues()[0].map(v=>String(v||'').trim()):[];
-    const ai=n=>ah.indexOf(n),allocByRecord=Object.create(null);
-    if(alloc&&alloc.getLastRow()>1&&ai('Transfer Record ID')>=0){
-      alloc.getRange(2,1,alloc.getLastRow()-1,alloc.getLastColumn()).getDisplayValues().forEach(a=>{
-        const id=String(a[ai('Transfer Record ID')]||'').trim();if(!id)return;
-        (allocByRecord[id]||(allocByRecord[id]=[])).push(a);
-      });
-    }
     const put=(fgts,so,item,mounting)=>{
       fgts=String(fgts||'').trim();so=String(so||'').trim();item=String(item||'').trim();mounting=String(mounting||'').trim();
       if(!fgts||!so||!item||!mounting)return;
       const key=JSON.stringify([fgts.toUpperCase(),so.toUpperCase(),item.toUpperCase()]);
       if(!lookup[key])lookup[key]=mounting;
     };
-    rows.forEach(t=>{
-      const id=String(t[ti('Record ID')]||'').trim(),mounting=t[ti('Mounting')],so=t[ti('S.O')],item=t[ti('Item No.')];
-      const links=allocByRecord[id]||[];
-      if(links.length&&ai('FGTS No.')>=0)links.forEach(a=>put(a[ai('FGTS No.')],so,item,mounting));
-      else put(t[ti('FGTS No.')],so,item,mounting);
-    });
+    rows.forEach(t=>put(t[ti('FGTS No.')],t[ti('S.O')],t[ti('Item No.')],t[ti('Mounting')]));
   }catch(e){console.error('Unable to build FGTS Mounting lookup from Transfer Monitoring: '+String(e&&e.message||e));}
   return lookup;
 }
