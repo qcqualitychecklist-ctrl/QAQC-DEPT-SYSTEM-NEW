@@ -4545,6 +4545,21 @@ function callTransferSave(method,args,onSuccess){
  });
  runner[method].apply(runner,args||[]);
 }
+function refreshTransferRelatedModules(){
+ const modules=['Transfer Monitoring','FGTS Monitoring','J.O Register'];
+ modules.forEach(moduleName=>{
+  callServer('getModuleData',[moduleName,'',1,PAGE_SIZE,true,true],r=>{
+   if(!r||!r.ok)return;
+   const latest=r.records||[],cacheKey=moduleName+'::';
+   recordCache[cacheKey]=latest;
+   if(currentPage===moduleName){
+    records=latest;recordsLoadedFully=true;
+    renderTable();
+    renderDashboard(records);
+   }
+  },()=>{},true);
+ });
+}
 function submitTransfer(ev){
  ev.preventDefault();clearTransferFormMessage();
  const data=readFields('transferFields',activeTransferFields);data['Record ID']=el('transferRecordId').value;
@@ -4560,7 +4575,7 @@ function submitTransfer(ev){
   }));
   if(!freeFormTransfer&&!items.length){btn.disabled=false;btn.textContent='Save';showTransferFormMessage('Add a detail row','Add at least one J.O. and Item row.');return;}
   if(freeFormTransfer){
-   callTransferSave('saveAdditionalTransfersBatch',[data,items],r=>{btn.disabled=false;clearTransferFormMessage();closeModal('transferModal');showStatus(true,'Additional transfer saved',r.message);loadRecords(false,true);refreshFgtsRecordsSilently();});
+   callTransferSave('saveAdditionalTransfersBatch',[data,items],r=>{btn.disabled=false;clearTransferFormMessage();closeModal('transferModal');showStatus(true,'Additional transfer saved',r.message);refreshTransferRelatedModules();});
    return;
   }
   if(items.some(x=>!x['J.O']||!x['Item No.']||!x.Qty||Number(x.Qty)<=0)){btn.disabled=false;btn.textContent='Save';showTransferFormMessage('Check required fields','J.O., Item No., and Qty are required for every row.');return;}
