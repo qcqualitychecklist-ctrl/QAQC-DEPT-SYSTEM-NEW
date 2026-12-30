@@ -4312,7 +4312,8 @@ function renderTransferDraftRows(heads){
     const lookup=()=>lookupTransferDraftJO(draft,tr,input);
     input.addEventListener('change',lookup);input.addEventListener('blur',lookup);
    }
-   else if(h==='S.O'||h==='Client'||h==='Panel Name')addInput(h,'text','Auto-filled',{readonly:true});
+   else if(h==='S.O'||h==='Client')addInput(h,'text','Auto-filled',{readonly:true});
+   else if(h==='Panel Name')addInput(h,'text','Auto-filled from J.O. Register');
    else if(h==='Item No.'){
     const input=addInput(h,'text','Item No.',{required:true,onInput:()=>{
      draft._itemRequest=(draft._itemRequest||0)+1;draft.values['Panel Name']='';
@@ -4505,7 +4506,8 @@ function openEdit(rec){freeFormTransfer=false;activeTransferFields=TRANSFER_FIEL
 function bindTransferEditAutofill(){
  const idx=name=>activeTransferFields.findIndex(d=>d[0]===name),jo=el('transferFields_'+idx('J.O')),so=el('transferFields_'+idx('S.O')),client=el('transferFields_'+idx('Client')),item=el('transferFields_'+idx('Item No.')),panel=el('transferFields_'+idx('Panel Name'));
  if(!jo||!so||!client||!item||!panel)return;
- [so,client,panel].forEach(input=>{input.readOnly=true;input.classList.add('transfer-auto-field');input.setAttribute('aria-readonly','true');input.placeholder='Auto-filled from J.O. Register';});
+ [so,client].forEach(input=>{input.readOnly=true;input.classList.add('transfer-auto-field');input.setAttribute('aria-readonly','true');input.placeholder='Auto-filled from J.O. Register';});
+ panel.readOnly=false;panel.classList.remove('transfer-auto-field');panel.removeAttribute('aria-readonly');panel.placeholder='Auto-filled; editable';
  let joTimer=null,itemTimer=null,joToken=0,itemToken=0,lastJo=jo.value.trim().toUpperCase(),lastItem='';
  const lookupItem=()=>{
   const j=jo.value.trim(),i=item.value.trim(),key=(j+'|'+i).toUpperCase().replace(/\s+/g,' ');
@@ -4592,7 +4594,7 @@ function addTransferItem(values){
   const inp=document.createElement('input');inp.type=type;inp.className=cls;inp.placeholder=label;
   if(type==='number'){inp.step='any';if(!freeFormTransfer){inp.required=true;inp.min='0.01'}}
   if(['item-jo','item-no'].includes(cls))inp.required=!freeFormTransfer;
-  if(['item-so','item-client','panel-name'].includes(cls)&&!freeFormTransfer){inp.readOnly=true;inp.classList.add('transfer-auto-field');inp.placeholder='Auto-filled';inp.setAttribute('aria-readonly','true')}
+  if(['item-so','item-client'].includes(cls)&&!freeFormTransfer){inp.readOnly=true;inp.classList.add('transfer-auto-field');inp.placeholder='Auto-filled';inp.setAttribute('aria-readonly','true')}
   inp.value=values&&values[label]!=null?values[label]:'';box.append(l,inp);row.appendChild(box);
  });
  row.appendChild(button('Remove','small danger',()=>row.remove()));el('additionalItems').appendChild(row);
