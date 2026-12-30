@@ -4194,19 +4194,18 @@ function renderTransferInlineEditRow(rec,heads){
  // so focusout alone does not fire when clicking another non-input row.
  if(!transferAutoCommitListenerInstalled){
   transferAutoCommitListenerInstalled=true;
-  document.addEventListener('pointerdown',event=>{
+  const commitActiveTransferRow=event=>{
    const activeRow=document.querySelector('tr.transfer-inline-edit-row');
    if(!activeRow||activeRow.contains(event.target))return;
    const activeId=String(activeRow.dataset.recordId||'');
    if(!activeId||transferInlineEditId!==activeId)return;
-   // Let the click on the destination control finish first, then commit the row
-   // even if that click causes the table to render again.
-   setTimeout(()=>{
-    if(transferInlineEditId!==activeId)return;
-    const activeRecord=records.find(r=>String(r['Record ID']||'')===activeId);
-    if(activeRecord)saveTransferInlineEdit(activeRecord,activeRow,true);
-   },0);
-  },true);
+   const activeRecord=records.find(r=>String(r['Record ID']||'')===activeId);
+   if(activeRecord)saveTransferInlineEdit(activeRecord,activeRow,true);
+  };
+  // Capture the completed click/focus transition, not pointerdown: this also
+  // handles taps on another row and keyboard navigation on touch devices.
+  document.addEventListener('click',commitActiveTransferRow,true);
+  document.addEventListener('focusin',commitActiveTransferRow,true);
  }
  // Also commit when keyboard focus leaves the edited row.
  tr.addEventListener('focusout',event=>{
