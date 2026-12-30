@@ -1874,6 +1874,23 @@ function getExternalJORecords_(searchText) {
     addAllocation(key,r[9],r[10],r[8],r[3],'FGTS-ROW-'+i);
   });
 
+  // Passed Transfer rows are published into the durable internal FGTS transfer
+  // sheet. Include those rows in the J.O summary too, so their quantities,
+  // FGTS numbers, and completion dates flow through by S.O. + Item No.
+  // addAllocation() deduplicates a row already present in the external FGTS source.
+  const derivedFgts=db.getSheetByName(FGTS_TRANSFER_SHEET);
+  if(derivedFgts&&derivedFgts.getLastRow()>1){
+    const dh=derivedFgts.getRange(1,1,1,derivedFgts.getLastColumn()).getDisplayValues()[0].map(v=>String(v||'').trim());
+    const di=name=>dh.indexOf(name);
+    derivedFgts.getRange(2,1,derivedFgts.getLastRow()-1,derivedFgts.getLastColumn()).getValues().forEach((r,i)=>{
+      const so=String(r[di('S.O. Number')]||'').trim(),item=String(r[di('Item Number')]||'').trim();
+      if(!so||!item)return;
+      const fgts=r[di('FGTS Number')],qc=r[di('QC In Charge')],qty=r[di('Allocated Quantity')],finished=r[di('Date Finished')];
+      if(!String(fgts||'').trim()&&!String(qc||'').trim()&&!String(qty||'').trim())return;
+      addAllocation(fgtsJobKey_(so,item),fgts,qc,qty,finished,'TRANSFER-FGTS-'+String(r[di('Allocation ID')]||i));
+    });
+  }
+
   // Include internal allocations as well, but skip any allocation already
   // represented by the same FGTS/QC/Qty/finish-date combination above.
   const transferSheet=db.getSheetByName(TRANSFER_SHEET), allocSheet=db.getSheetByName(ALLOCATION_SHEET);
