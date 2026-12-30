@@ -4226,16 +4226,6 @@ function saveTransferInlineEdit(rec,row,automatic=false){
   showStatus(false,'Check required fields','Date Received, J.O., Item No., and Qty greater than zero are required.');return;
  }
  row.dataset.transferSaving='1';
- if(String(payload.Status||'')==='Passed'&&String(rec.Status||'')!=='Passed'){
-  row.dataset.transferSaving='1';
-  pendingPassedEdit={rec,row,payload:{...payload}};
-  pendingPassedTransfer=rec;pendingPassedSelect=null;
-  el('transferPassedFgtsNo').value=String(payload['FGTS No.']||rec['FGTS No.']||'');
-  el('transferPassedQcInCharge').value=String(payload['QC In Charge']||rec['QC In Charge']||'');
-  el('transferPassedDateFinished').value=formatJODateOnly(payload['Date Finished']||rec['Date Finished'])||new Date().toISOString().slice(0,10);
-  openModal('transferPassedModal');setTimeout(()=>el('transferPassedFgtsNo').focus(),30);
-  return;
- }
  const previous={...rec};
  // Optimistically return the row to its normal display while the database update runs.
  Object.assign(rec,payload);
@@ -4638,27 +4628,16 @@ function addTransferItem(values){
  itemInput.addEventListener('input',scheduleItem);itemInput.addEventListener('change',lookupItem);
 }
 let pendingHoldTransfer=null,pendingHoldSelect=null;
-let pendingPassedTransfer=null,pendingPassedSelect=null,pendingPassedEdit=null;
+let pendingPassedTransfer=null,pendingPassedSelect=null;
 function openPassedStatusForm(rec,select){pendingPassedTransfer=rec;pendingPassedSelect=select;el('transferPassedFgtsNo').value=String(rec['FGTS No.']||'');el('transferPassedQcInCharge').value=String(rec['QC In Charge']||'');el('transferPassedDateFinished').value=formatJODateOnly(rec['Date Finished'])||new Date().toISOString().slice(0,10);openModal('transferPassedModal');setTimeout(()=>el('transferPassedFgtsNo').focus(),30)}
-function cancelPassedStatus(){if(pendingPassedEdit){const row=pendingPassedEdit.row;if(row)row.dataset.transferSaving='';pendingPassedEdit=null}if(pendingPassedSelect&&pendingPassedTransfer)pendingPassedSelect.value=pendingPassedTransfer.Status||'Ongoing';closeModal('transferPassedModal');pendingPassedTransfer=null;pendingPassedSelect=null}
+function cancelPassedStatus(){if(pendingPassedSelect&&pendingPassedTransfer)pendingPassedSelect.value=pendingPassedTransfer.Status||'Ongoing';closeModal('transferPassedModal');pendingPassedTransfer=null;pendingPassedSelect=null}
 function submitPassedStatus(ev){
  ev.preventDefault();
  const fgts=el('transferPassedFgtsNo').value.trim(),qc=el('transferPassedQcInCharge').value.trim(),date=el('transferPassedDateFinished').value;
- if(!fgts||!qc||!date)return;
+ if(!fgts||!qc||!date){return}
+ const rec=pendingPassedTransfer;
+ if(!rec)return;
  const btn=el('transferPassedSave');btn.disabled=true;
- if(pendingPassedEdit){
-  const pending=pendingPassedEdit,rec=pending.rec,payload={...pending.payload,'Status':'Passed','FGTS No.':fgts,'QC In Charge':qc,'Date Finished':date};
-  callServer('saveRecord',['Transfer Monitoring',payload],result=>{
-   btn.disabled=false;
-   if(!result||result.ok===false){showStatus(false,'Unable to update transfer',result&&result.message||'The change was not saved.');return}
-   Object.assign(rec,payload);transferInlineEditId='';pendingPassedEdit=null;pendingPassedTransfer=null;pendingPassedSelect=null;
-   closeModal('transferPassedModal');recordCache['Transfer Monitoring::']=records;renderTable();
-   showStatus(true,'Transfer updated',result.message||'Transfer marked as Passed.');
-   refreshTransferRelatedModules();refreshFgtsRecordsSilently();
-  },error=>{btn.disabled=false;showStatus(false,'Unable to update transfer',error&&error.message||String(error))});
-  return;
- }
- const rec=pendingPassedTransfer;if(!rec){btn.disabled=false;return}
  quickStatus(rec,'Passed',rec['Status Remark']||'',()=>{btn.disabled=false;closeModal('transferPassedModal');pendingPassedTransfer=null;pendingPassedSelect=null},()=>{btn.disabled=false},{fgtsNo:fgts,qcInCharge:qc,dateFinished:date})
 }
 function openHoldStatusForm(rec,select){pendingHoldTransfer=rec;pendingHoldSelect=select;el('transferHoldRemarks').value=String(rec['Status Remark']||'');openModal('transferHoldModal');setTimeout(()=>el('transferHoldRemarks').focus(),30)}
