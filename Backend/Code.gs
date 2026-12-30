@@ -2752,7 +2752,10 @@ function saveTransfer(input) {
     // Transfer row metadata is directly editable. Keep existing QC allocation rows
     // untouched; allocation history remains the source for FGTS quantity accounting.
   }
-  if(old&&(linkedAllocations.length>0||qtyChanged)){
+  const wasPassed=!!old&&String(old[TRANSFER_HEADERS.indexOf('Status')]||'').trim().toLowerCase()==='passed';
+  const isPassed=String(inputObj.Status||'').trim().toLowerCase()==='passed';
+  const passedProjectionChanged=wasPassed&&isPassed&&fgtsProjectionChanged;
+  if(old&&(linkedAllocations.length>0||qtyChanged||passedProjectionChanged)){
     if(qtyChanged)syncRemainingTransferRow_(recordId);
     syncFGTSTransferAllocations_();
   }
