@@ -4250,12 +4250,42 @@ function saveTransferInlineEdit(rec,row,automatic=false){
  });
 }
 
+function commitTransferDraftRow(draft,row){
+ if(!draft||!row||draft._committing)return;
+ const values={...(draft.values||{})};
+ row.querySelectorAll('[data-field]').forEach(input=>{values[input.dataset.field]=String(input.value??'').trim()});
+ if(!values['Date Received']||!values['J.O']||!values['Item No.']||!values.Qty||Number(values.Qty)<=0){
+  // Keep incomplete rows editable; moving between fields inside a row never commits.
+  return;
+ }
+ draft.values=values;draft._committing=true;
+ // Show the row as ordinary text immediately; persistence continues in the background.
+ renderTable();
+ callServer('saveTransferRowsBatch',[[values]],result=>{
+  if(!result||result.ok!==true){
+   draft._committing=false;renderTable();
+   showStatus(false,'Transfer not saved',result&&result.message||'The row could not be saved. Please check it and leave the row again.');
+   return;
+  }
+  transferDraftRows=transferDraftRows.filter(item=>item.key!==draft.key);
+  if(Array.isArray(result.records))records=(records||[]).concat(result.records);
+  recordCache['Transfer Monitoring::']=records.slice();
+  recordsLoadedFully=true;
+  renderTable();
+  refreshCurrentModuleQuietly('Transfer Monitoring');refreshFgtsRecordsSilently();
+ },err=>{
+  draft._committing=false;renderTable();
+  showStatus(false,'Transfer not saved',err&&err.message||String(err));
+ });
+}
 function renderTransferDraftRows(heads){
  if(!transferDraftRows.length)return;
  const body=el('tbody');
  transferDraftRows.forEach(draft=>{
   const tr=document.createElement('tr');tr.className='transfer-draft-row';tr.dataset.draftKey=draft.key;
-  heads.forEach(h=>{
+  if(draft._committing){
+   heads.forEach(h=>{const td=document.createElement('td');td.className='transfer-draft-cell';const field=h==='Ref. No.'?'Ref. No.':h;let value=field==='Transfer ID'||field==='Ref. No.'?'AUTO':(draft.values[field]??'');if(field==='Action')value='';td.textContent=String(value??'');tr.appendChild(td)});
+  }else heads.forEach(h=>{
    const td=document.createElement('td');td.className='transfer-draft-cell';
    const addInput=(field,type,placeholder,opts={})=>{
     const input=document.createElement('input');input.type=type==='time'?'text':type;input.className='transfer-draft-input';
@@ -4308,6 +4338,21 @@ function renderTransferDraftRows(heads){
   if(anchor){let insertAfter=anchor;let moved=true;while(moved){moved=false;const next=insertAfter.nextElementSibling;if(next&&next.classList.contains('transfer-draft-row')&&(next.dataset.afterDraftKey===String(draft.afterDraftKey||'')||(!draft.afterDraftKey&&next.dataset.afterRecordId===String(draft.afterRecordId||'')))){insertAfter=next;moved=true}}insertAfter.insertAdjacentElement('afterend',tr)}else body.appendChild(tr);
   if(draft.afterRecordId)tr.dataset.afterRecordId=String(draft.afterRecordId);
   if(draft.afterDraftKey)tr.dataset.afterDraftKey=String(draft.afterDraftKey);
+  if(!draft._committing){
+   tr.addEventListener('focusout',event=>{
+    if(event.relatedTarget&&tr.contains(event.relatedTarget))return;
+    setTimeout(()=>{if(tr.isConnected&&transferDraftRows.some(item=>item.key===draft.key))commitTransferDraftRow(draft,tr)},0);
+   });
+   if(!transferAutoCommitListenerInstalled){
+    transferAutoCommitListenerInstalled=true;
+    document.addEventListener('click',event=>{
+     const active=document.querySelector('.transfer-draft-row:not([data-committing])');
+     if(!active||active.contains(event.target))return;
+     const draft=transferDraftRows.find(item=>item.key===active.dataset.draftKey);
+     if(draft)commitTransferDraftRow(draft,active);
+    },true);
+   }
+  }
  });
 }
 function createTransferCopyButton(onClick){
