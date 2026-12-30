@@ -2739,11 +2739,17 @@ function saveTransfer(input) {
   const fgtsProjectionFields=['Date Received','J.O','S.O','Client','Item No.','Panel Name','Date Finished','Remarks'];
   const projectionValue=(name,value)=>(name==='Date Received'||name==='Date Finished')?formatCell_(value):String(value??'').trim();
   const fgtsProjectionChanged=!!old&&fgtsProjectionFields.some(name=>projectionValue(name,input[name])!==projectionValue(name,old[TRANSFER_HEADERS.indexOf(name)]));
-  const needsAllocationRead=!!old&&(qtyChanged||fgtsProjectionChanged||String(input.Status||'')==='Passed');
+  const wasPassed=!!old&&String(old[TRANSFER_HEADERS.indexOf('Status')]||'').trim().toLowerCase()==='passed';
+  const needsAllocationRead=!!old&&(qtyChanged||fgtsProjectionChanged||(String(input.Status||'')==='Passed'&&!wasPassed));
   const linkedAllocations=needsAllocationRead?getAllocationRows_(id):[];
-  const alreadyAllocated=needsAllocationRead?linkedAllocations.reduce((sum,a)=>sum+(Number(a[4])||0),0):(old?Number(old[16])||0:0);
+  // A row that is already Passed has already satisfied Done Qty. Preserve its
+  // saved Done Qty during ordinary detail edits; do not re-check the removed
+  // allocation workflow and incorrectly reject the edit.
+  const alreadyAllocated=wasPassed&&!qtyChanged
+    ?(Number(old[TRANSFER_HEADERS.indexOf('Done Qty')])||0)
+    :(needsAllocationRead?linkedAllocations.reduce((sum,a)=>sum+(Number(a[4])||0),0):(old?Number(old[TRANSFER_HEADERS.indexOf('Done Qty')])||0:0));
   if(alreadyAllocated>qty)throw new Error('The new transfer Qty cannot be less than the already allocated quantity ('+alreadyAllocated+').');
-  if(String(input.Status||'')==='Passed'&&alreadyAllocated<qty)throw new Error('Status cannot be Passed until Done Qty meets the required Qty.');
+  if(String(input.Status||'')==='Passed'&&!wasPassed&&alreadyAllocated<qty)throw new Error('Status cannot be Passed until Done Qty meets the required Qty.');
   const inputObj=Object.assign({},input,{'Transfer ID':transferId,'Done Qty':alreadyAllocated,'Remaining Qty':qty-alreadyAllocated,'QC In Charge':Object.prototype.hasOwnProperty.call(input,'QC In Charge')?input['QC In Charge']:(old?old[18]:[...new Set(linkedAllocations.map(a=>String(a[2]||'').trim()).filter(Boolean))].join(', ')),'FGTS No.':Object.prototype.hasOwnProperty.call(input,'FGTS No.')?input['FGTS No.']:(old?old[19]:[...new Set(linkedAllocations.map(a=>String(a[3]||'').trim()).filter(Boolean))].join(', ')),'Date Finished':Object.prototype.hasOwnProperty.call(input,'Date Finished')?input['Date Finished']:(old?old[20]:latestFinishedDate_(linkedAllocations)),'Category':Object.prototype.hasOwnProperty.call(input,'Category')?input.Category:(old?old[TRANSFER_HEADERS.indexOf('Category')]:''),'Status Remark':Object.prototype.hasOwnProperty.call(input,'Status Remark')?input['Status Remark']:(old?old[21]:''),'Remarks':Object.prototype.hasOwnProperty.call(input,'Remarks')?input['Remarks']:(old?old[22]:''),'Reminders':Object.prototype.hasOwnProperty.call(input,'Reminders')?input.Reminders:(old?old[23]:''),'Allocation Pool Qty':qty,'Remaining For Record ID':old?String(old[TRANSFER_HEADERS.indexOf('Remaining For Record ID')]||''):''});
   if(old && !String(input['Time Received']||'').trim()) inputObj['Time Received']=formatTimeCell_(old[5]);
   const out=TRANSFER_HEADERS.map((h,j)=>h==='Record ID'?recordId:h==='Created At'?(old?old[1]:now):h==='Updated At'?now:(inputObj[h]??''));
