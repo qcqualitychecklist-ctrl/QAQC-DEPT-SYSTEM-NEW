@@ -2754,8 +2754,10 @@ function saveTransfer(input) {
   }
   const wasPassed=!!old&&String(old[TRANSFER_HEADERS.indexOf('Status')]||'').trim().toLowerCase()==='passed';
   const isPassed=String(inputObj.Status||'').trim().toLowerCase()==='passed';
-  const passedProjectionChanged=wasPassed&&isPassed&&fgtsProjectionChanged;
-  if(old&&(linkedAllocations.length>0||qtyChanged||passedProjectionChanged)){
+  // Any successful edit to a Passed Transfer row must republish its complete
+  // current details to the same durable FGTS projection record. Also rebuild
+  // when a row leaves Passed so its derived FGTS row is removed.
+  if(old&&(wasPassed||isPassed)){
     if(qtyChanged)syncRemainingTransferRow_(recordId);
     syncFGTSTransferAllocations_();
   }
