@@ -636,7 +636,7 @@ function getModuleData(moduleName, searchText, pageNumber, pageSize, returnAll, 
 
   // Normal loads use the permanent QAQC snapshot. Explicit forced refreshes
   // read the current source and rebuild the snapshot below.
-  if(forceRefresh!==true&&isSourceModule&&!loadedFromCache){
+  if(forceRefresh!==true&&isSourceModule&&!loadedFromCache&&moduleName!=='FGTS Monitoring'){
     const saved=readSourceSnapshot_(moduleName);
     if(saved&&saved.ok){
       result={ok:true,records:saved.records||[],fields:saved.fields||[]};
