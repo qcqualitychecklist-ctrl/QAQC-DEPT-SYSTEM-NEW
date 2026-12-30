@@ -3082,9 +3082,12 @@ function deleteTransfer(recordId) {
   if(row<0)throw new Error('Transfer record not found.');
   if(alloc&&alloc.getLastRow()>1){migrateAllocationRecordIds_(sh,alloc);const a=alloc.getDataRange().getValues(),headers=a[0].map(v=>String(v||'').trim()),recordCol=headers.indexOf('Transfer Record ID');for(let i=a.length-1;i>=1;i--)if(String(a[i][recordCol])===String(recordId))alloc.deleteRow(i+1);}
   sh.deleteRow(row);
-  syncFGTSTransferAllocations_();
+  // Deletion is committed at this point. A downstream sync failure must not
+  // report the delete as failed and cause the UI to restore a deleted row.
+  let syncWarning='';
+  try{syncFGTSTransferAllocations_();}catch(syncErr){syncWarning=String(syncErr&&syncErr.message||syncErr||'FGTS sync needs attention.');}
   invalidateModuleCache_('Transfer Monitoring','J.O Register','FGTS Monitoring');
-  return {ok:true,message:'Transfer record and its linked QC allocations were deleted.'};
+  return {ok:true,message:'Transfer record and its linked QC allocations were deleted.'+(syncWarning?' FGTS sync warning: '+syncWarning:'')};
 }
 
 function getAllocationRows_(recordId) {
