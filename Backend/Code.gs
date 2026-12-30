@@ -2701,8 +2701,8 @@ function resolveTransferAutofillFields_(input){
  const so=String(rows[0][1]||'').trim(),client=String(rows[0][7]||'').trim();
  if(rows.some(r=>normalize(r[1])!==normalize(so)||normalize(r[7])!==normalize(client)))throw new Error('This J.O. and Item No. match more than one S.O./Client. Please verify the J.O Register.');
  const panels=[...new Set(rows.map(r=>String(r[9]||'').trim()).filter(Boolean))];
- if(panels.length>1)throw new Error('More than one Panel Name matches this J.O. and Item No. Please verify the J.O Register.');
- input['S.O']=so;input.Client=client;input['Panel Name']=panels[0]||'';
+ input['S.O']=so;input.Client=client;
+ if(!String(input['Panel Name']||'').trim())input['Panel Name']=panels[0]||'';
 }
 function saveTransfer(input) {
   if(!input)throw new Error('No transfer details received.');
@@ -2817,8 +2817,8 @@ function saveTransferRowsBatch(rows) {
   const so=String(matches[0][1]||'').trim(),client=String(matches[0][7]||'').trim();
   if(matches.some(src=>normalize(src[1])!==normalize(so)||normalize(src[7])!==normalize(client)))throw new Error('Row '+(i+1)+': this J.O. and Item No. match more than one S.O./Client. Please verify the source record.');
   const panels=[...new Set(matches.map(src=>String(src[9]||'').trim()).filter(Boolean))];
-  if(panels.length>1)throw new Error('Row '+(i+1)+': more than one Panel Name matches this J.O. and Item No. Please verify the J.O Register.');
-  row['S.O']=so;row.Client=client;row['Panel Name']=panels[0]||'';
+  row['S.O']=so;row.Client=client;
+  if(!String(row['Panel Name']||'').trim())row['Panel Name']=panels[0]||'';
  });
  // Validate against the source rows and existing transfer rows already indexed
  // for this request. Avoid the second full J.O source read in the old validator.
