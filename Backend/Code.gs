@@ -2758,7 +2758,6 @@ function saveTransfer(input) {
     // Transfer row metadata is directly editable. Keep existing QC allocation rows
     // untouched; allocation history remains the source for FGTS quantity accounting.
   }
-  const wasPassed=!!old&&String(old[TRANSFER_HEADERS.indexOf('Status')]||'').trim().toLowerCase()==='passed';
   const isPassed=String(inputObj.Status||'').trim().toLowerCase()==='passed';
   // Any successful edit to a Passed Transfer row must republish its complete
   // current details to the same durable FGTS projection record. Also rebuild
