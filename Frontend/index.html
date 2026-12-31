@@ -4351,16 +4351,18 @@ function approveTransferExcess(){
  const pending=pendingTransferExcessApproval;if(!pending)return;
  const btn=el('transferExcessAllow');btn.disabled=true;
  const {request,draft,values}=pending;
+ // Close the confirmation immediately; the approval and row save continue in the background.
+ pendingTransferExcessApproval=null;closeModal('transferExcessModal');
  callServer('approveTransferExcessQuantity',[request.jo,request.item,request.total],()=>{
   callServer('saveTransferRowsBatch',[[values]],result=>{
-   btn.disabled=false;pendingTransferExcessApproval=null;closeModal('transferExcessModal');
+   btn.disabled=false;
    if(!result||result.ok!==true){draft._committing=false;renderTable();showStatus(false,'Transfer not saved',result&&result.message||'The row could not be saved.');return;}
    transferDraftRows=transferDraftRows.filter(item=>item.key!==draft.key);
    if(Array.isArray(result.records))records=(records||[]).concat(result.records);
    recordCache['Transfer Monitoring::']=records.slice();recordsLoadedFully=true;renderTable();
    refreshCurrentModuleQuietly('Transfer Monitoring');refreshFgtsRecordsSilently();
-  },err=>{btn.disabled=false;pendingTransferExcessApproval=null;closeModal('transferExcessModal');draft._committing=false;renderTable();showStatus(false,'Transfer not saved',err&&err.message||String(err));});
- },err=>{btn.disabled=false;showStatus(false,'Approval not saved',err&&err.message||String(err));});
+  },err=>{btn.disabled=false;draft._committing=false;renderTable();showStatus(false,'Transfer not saved',err&&err.message||String(err));});
+ },err=>{btn.disabled=false;draft._committing=false;renderTable();showStatus(false,'Approval not saved',err&&err.message||String(err));});
 }
 function renderTransferDraftRows(heads){
  if(!transferDraftRows.length)return;
@@ -4741,15 +4743,15 @@ function cancelPassedStatus(){if(pendingPassedSelect&&pendingPassedTransfer)pend
 function submitPassedStatus(ev){
  ev.preventDefault();
  const fgts=el('transferPassedFgtsNo').value.trim(),qc=el('transferPassedQcInCharge').value.trim(),date=el('transferPassedDateFinished').value;
- if(!fgts||!qc||!date){return}
- const rec=pendingPassedTransfer;
- if(!rec)return;
+ if(!fgts||!qc||!date)return;
+ const rec=pendingPassedTransfer;if(!rec)return;
  const btn=el('transferPassedSave');btn.disabled=true;
- quickStatus(rec,'Passed',rec['Status Remark']||'',()=>{btn.disabled=false;closeModal('transferPassedModal');pendingPassedTransfer=null;pendingPassedSelect=null},()=>{btn.disabled=false},{fgtsNo:fgts,qcInCharge:qc,dateFinished:date})
+ closeModal('transferPassedModal');pendingPassedTransfer=null;pendingPassedSelect=null;
+ quickStatus(rec,'Passed',rec['Status Remark']||'',()=>{btn.disabled=false},()=>{btn.disabled=false},{fgtsNo:fgts,qcInCharge:qc,dateFinished:date});
 }
 function openHoldStatusForm(rec,select){pendingHoldTransfer=rec;pendingHoldSelect=select;el('transferHoldRemarks').value=String(rec['Status Remark']||'');openModal('transferHoldModal');setTimeout(()=>el('transferHoldRemarks').focus(),30)}
 function cancelHoldStatus(){if(pendingHoldSelect&&pendingHoldTransfer)pendingHoldSelect.value=pendingHoldTransfer.Status||'Ongoing';closeModal('transferHoldModal');pendingHoldTransfer=null;pendingHoldSelect=null}
-function submitHoldStatus(ev){ev.preventDefault();const remark=el('transferHoldRemarks').value.trim();if(!remark){el('transferHoldRemarks').focus();return}const rec=pendingHoldTransfer;if(!rec)return;const btn=el('transferHoldSave');btn.disabled=true;quickStatus(rec,'Hold',remark,()=>{btn.disabled=false;closeModal('transferHoldModal');pendingHoldTransfer=null;pendingHoldSelect=null},()=>{btn.disabled=false})}
+function submitHoldStatus(ev){ev.preventDefault();const remark=el('transferHoldRemarks').value.trim();if(!remark){el('transferHoldRemarks').focus();return}const rec=pendingHoldTransfer;if(!rec)return;const btn=el('transferHoldSave');btn.disabled=true;closeModal('transferHoldModal');pendingHoldTransfer=null;pendingHoldSelect=null;quickStatus(rec,'Hold',remark,()=>{btn.disabled=false},()=>{btn.disabled=false})}
 function formatJODateOnly(value){
  if(value===null||value===undefined||value==='')return '';
  if(value instanceof Date&&!isNaN(value.getTime())){
