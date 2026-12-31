@@ -4430,12 +4430,16 @@ function renderTransferDraftRows(heads){
    });
    if(!transferDraftAutoCommitListenerInstalled){
     transferDraftAutoCommitListenerInstalled=true;
-    document.addEventListener('click',event=>{
+    const commitDraftOutsideRow=event=>{
      const active=document.querySelector('.transfer-draft-row:not([data-committing])');
      if(!active||active.contains(event.target))return;
      const draft=transferDraftRows.find(item=>item.key===active.dataset.draftKey);
      if(draft)commitTransferDraftRow(draft,active);
-    },true);
+    };
+    // Pointer events cover touch/tablet taps where focusout is not consistently fired.
+    document.addEventListener('pointerdown',event=>setTimeout(()=>commitDraftOutsideRow(event),0),true);
+    document.addEventListener('focusin',commitDraftOutsideRow,true);
+    document.addEventListener('click',commitDraftOutsideRow,true);
    }
   }
  });
