@@ -4571,12 +4571,26 @@ function bindTransferEditAutofill(){
 
 function showTransferFormMessage(title,message,kind='error'){showStatus(kind==='loading',title,message)}
 function clearTransferFormMessage(){const box=el('transferFormNotice');if(box){box.hidden=true;box.replaceChildren();}}
-function callTransferSave(method,args,onSuccess){
+function callTransferSave(method,args,onSuccess,onFailure){
  const runner=google.script.run.withSuccessHandler(onSuccess).withFailureHandler(err=>{
   const btn=el('transferSave');btn.disabled=false;btn.textContent=el('transferRecordId').value?'Save Changes':'Save';
+  if(typeof onFailure==='function'){onFailure(err);return;}
   showTransferFormMessage('Unable to save transfer',err&&err.message?err.message:String(err));
  });
  runner[method].apply(runner,args||[]);
+}
+function handleTransferExcessApproval(err,retry,onCancel){
+ const message=String(err&&err.message||err||''),marker='QAQC_EXCESS_APPROVAL:';
+ if(!message.includes(marker))return false;
+ let request=null;try{request=JSON.parse(message.slice(message.indexOf(marker)+marker.length))}catch(e){}
+ if(!request)return false;
+ const allowed=confirm('The total transfer quantity for '+request.jo+' / '+request.item+' will be '+request.total+', above the original J.O. quantity of '+request.original+'. Allow excess quantity up to '+request.total+' for this J.O. and Item No.?');
+ if(!allowed){if(typeof onCancel==='function')onCancel();return true;}
+ callServer('approveTransferExcessQuantity',[request.jo,request.item,request.total],()=>retry(),approvalError=>{
+  if(typeof onCancel==='function')onCancel();
+  showTransferFormMessage('Approval not saved',approvalError&&approvalError.message?approvalError.message:String(approvalError));
+ });
+ return true;
 }
 function refreshTransferRelatedModules(){
  const modules=['Transfer Monitoring','FGTS Monitoring','J.O Register'];
@@ -4613,7 +4627,10 @@ function submitTransfer(ev){
   }
   if(items.some(x=>!x['J.O']||!x['Item No.']||!x.Qty||Number(x.Qty)<=0)){btn.disabled=false;btn.textContent='Save';showTransferFormMessage('Check required fields','J.O., Item No., and Qty are required for every row.');return;}
   showTransferFormMessage('Saving transfer','Please wait while all J.O. and item rows are saved.','loading');
-  callTransferSave('saveTransfersBatch',[data,items],r=>{btn.disabled=false;clearTransferFormMessage();closeModal('transferModal');showStatus(true,'Transfer saved',r.message+' One Transfer ID was assigned to all rows.');loadRecords(false,true);refreshFgtsRecordsSilently();});
+  callTransferSave('saveTransfersBatch',[data,items],r=>{btn.disabled=false;clearTransferFormMessage();closeModal('transferModal');showStatus(true,'Transfer saved',r.message+' One Transfer ID was assigned to all rows.');loadRecords(false,true);refreshFgtsRecordsSilently();},err=>{
+   const handled=handleTransferExcessApproval(err,()=>callTransferSave('saveTransfersBatch',[data,items],r=>{btn.disabled=false;clearTransferFormMessage();closeModal('transferModal');showStatus(true,'Transfer saved',r.message+' One Transfer ID was assigned to all rows.');loadRecords(false,true);refreshFgtsRecordsSilently();}),()=>{btn.disabled=false;btn.textContent='Save';});
+   if(!handled)showTransferFormMessage('Unable to save transfer',err&&err.message?err.message:String(err));
+  });
   return;
  }
  callServer('saveRecord',[currentPage==='J.O Register'?'J.O Register':'Transfer Monitoring',data],r=>{btn.disabled=false;btn.textContent='Save';showStatus(true,'Record saved',r.message||'Saved successfully.');closeModal('transferModal');loadRecords(false,true);refreshFgtsRecordsSilently()},()=>{btn.disabled=false;btn.textContent='Save';});
