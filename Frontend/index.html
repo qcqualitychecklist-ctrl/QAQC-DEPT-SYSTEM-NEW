@@ -4243,10 +4243,24 @@ function saveTransferInlineEdit(rec,row,automatic=false){
   recordCache['Transfer Monitoring::']=records;
   refreshCurrentModuleQuietly('Transfer Monitoring');refreshFgtsRecordsSilently();
  },error=>{
+  const message=String(error&&error.message||error||'');
+  const marker='QAQC_EXCESS_APPROVAL:';
+  if(message.includes(marker)){
+   let request=null;try{request=JSON.parse(message.slice(message.indexOf(marker)+marker.length))}catch(e){}
+   if(request&&confirm('The total transfer quantity for '+request.jo+' / '+request.item+' will be '+request.total+', above the original J.O. quantity of '+request.original+'. Allow excess quantity up to '+request.total+' for this J.O. and Item No.?')){
+    callServer('approveTransferExcessQuantity',[request.jo,request.item,request.total],()=>{
+     callServer('saveRecord',['Transfer Monitoring',payload],result=>{
+      if(!result||result.ok===false){Object.assign(rec,previous);recordCache['Transfer Monitoring::']=records;showStatus(false,'Unable to update transfer',result&&result.message||'The change was not saved.');return;}
+      recordCache['Transfer Monitoring::']=records;refreshCurrentModuleQuietly('Transfer Monitoring');refreshFgtsRecordsSilently();
+     },retryError=>{Object.assign(rec,previous);recordCache['Transfer Monitoring::']=records;showStatus(false,'Unable to update transfer',retryError&&retryError.message||String(retryError));});
+    },approvalError=>{Object.assign(rec,previous);recordCache['Transfer Monitoring::']=records;showStatus(false,'Approval not saved',approvalError&&approvalError.message||String(approvalError));});
+    return;
+   }
+  }
   Object.assign(rec,previous);
   recordCache['Transfer Monitoring::']=records;
   if(!automatic&&!transferInlineEditId){transferInlineEditId=String(rec['Record ID']||'');renderTable()}
-  showStatus(false,'Unable to update transfer',error&&error.message||String(error));
+  showStatus(false,'Unable to update transfer',message||'The change was not saved.');
  });
 }
 
