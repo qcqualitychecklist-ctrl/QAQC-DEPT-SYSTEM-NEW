@@ -4274,8 +4274,25 @@ function commitTransferDraftRow(draft,row){
   renderTable();
   refreshCurrentModuleQuietly('Transfer Monitoring');refreshFgtsRecordsSilently();
  },err=>{
+  const message=String(err&&err.message||err||'');
+  const marker='QAQC_EXCESS_APPROVAL:';
+  if(message.includes(marker)){
+   let request=null;try{request=JSON.parse(message.slice(message.indexOf(marker)+marker.length))}catch(e){}
+   if(request&&confirm('The total transfer quantity for '+request.jo+' / '+request.item+' will be '+request.total+', above the original J.O. quantity of '+request.original+'. Allow excess quantity up to '+request.total+' for this J.O. and Item No.?')){
+    callServer('approveTransferExcessQuantity',[request.jo,request.item,request.total],()=>{
+     callServer('saveTransferRowsBatch',[[values]],result=>{
+      if(!result||result.ok!==true){draft._committing=false;renderTable();showStatus(false,'Transfer not saved',result&&result.message||'The row could not be saved.');return;}
+      transferDraftRows=transferDraftRows.filter(item=>item.key!==draft.key);
+      if(Array.isArray(result.records))records=(records||[]).concat(result.records);
+      recordCache['Transfer Monitoring::']=records.slice();recordsLoadedFully=true;renderTable();
+      refreshCurrentModuleQuietly('Transfer Monitoring');refreshFgtsRecordsSilently();
+     },approvalError=>{draft._committing=false;renderTable();showStatus(false,'Transfer not saved',approvalError&&approvalError.message||String(approvalError));});
+    },approvalError=>{draft._committing=false;renderTable();showStatus(false,'Approval not saved',approvalError&&approvalError.message||String(approvalError));});
+    return;
+   }
+  }
   draft._committing=false;renderTable();
-  showStatus(false,'Transfer not saved',err&&err.message||String(err));
+  showStatus(false,'Transfer not saved',message||'Please check the row and try again.');
  });
 }
 function renderTransferDraftRows(heads){
