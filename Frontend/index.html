@@ -2331,6 +2331,22 @@ body:has(#recordFilters.punchlist-filterbar) #dashboardCards .dash-icon svg{
 #reworkViewModal .rework-view-actions button,#punchlistDetailsModal .rework-view-actions button,#ncrDetailsModal .rework-view-actions button,#complaintHistoryDetailsModal .complaint-full-view-actions button{font-family:Arial,Helvetica,sans-serif!important;font-size:12px!important;font-weight:800!important;line-height:1.2!important}
 #reworkViewModal .rework-view-actions button span,#punchlistDetailsModal .rework-view-actions button span,#ncrDetailsModal .rework-view-actions button span,#complaintHistoryDetailsModal .complaint-full-view-actions button span{font-weight:800!important}
 
+/* Transfer excess approval follows the Rework/NCR/Complaint form visual system. */
+#transferExcessModal .transfer-action-dialog{width:min(560px,calc(100vw - 30px))!important;max-width:560px!important;padding:0!important;border:1px solid #dbe4ef!important;border-radius:10px!important;background:#fff!important;box-shadow:0 16px 42px rgba(20,43,74,.18)!important;overflow:hidden!important}
+#transferExcessModal .dialoghead{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:14px!important;margin:0!important;padding:18px 22px!important;background:#142b4a!important;border-bottom:3px solid #16834a!important;border-radius:0!important}
+#transferExcessModal .dialoghead h3{margin:0 0 5px!important;color:#fff!important;font-size:16px!important;font-weight:800!important}
+#transferExcessModal .dialoghead .muted{color:#d4dfed!important;font-size:11px!important}
+#transferExcessModal .dialoghead>button{width:30px!important;height:30px!important;padding:0!important;border:1px solid #ffffff55!important;border-radius:7px!important;background:#ffffff18!important;color:#fff!important}
+#transferExcessModal .transfer-excess-summary{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important;padding:18px 22px 8px!important}
+#transferExcessModal .transfer-excess-summary>div{min-width:0!important;padding:11px 12px!important;border:1px solid #dbe4ef!important;border-left:3px solid #3978d4!important;border-radius:7px!important;background:#f8fafd!important}
+#transferExcessModal .transfer-excess-summary span{display:block!important;margin-bottom:5px!important;color:#68778c!important;font-size:10px!important;font-weight:700!important}
+#transferExcessModal .transfer-excess-summary strong{display:block!important;color:#172b46!important;font-size:13px!important;font-weight:800!important;overflow-wrap:anywhere!important}
+#transferExcessModal .transfer-excess-summary .excess-total{border-left-color:#16834a!important;background:#f2faf5!important}
+#transferExcessModal .transfer-action-note{margin:10px 22px 18px!important;padding:11px 12px!important;border:1px solid #dbe7f5!important;border-radius:7px!important;background:#f3f7fc!important;color:#52647b!important;font-size:11px!important;line-height:1.5!important}
+#transferExcessModal .transfer-action-buttons{display:flex!important;justify-content:flex-end!important;gap:8px!important;margin:0!important;padding:14px 22px 18px!important;border-top:1px solid #e4eaf2!important}
+#transferExcessModal .transfer-action-buttons button{min-height:36px!important;padding:8px 14px!important;border-radius:7px!important;font-size:11px!important;font-weight:800!important}
+#transferExcessModal .transfer-action-buttons button.primary{background:#2459a9!important;border-color:#2459a9!important;color:#fff!important}
+@media(max-width:520px){#transferExcessModal .transfer-excess-summary{grid-template-columns:1fr!important;padding-left:14px!important;padding-right:14px!important}#transferExcessModal .dialoghead{padding:15px 14px!important}#transferExcessModal .transfer-action-note{margin-left:14px!important;margin-right:14px!important}#transferExcessModal .transfer-action-buttons{padding-left:14px!important;padding-right:14px!important;flex-wrap:wrap!important}}
 /* Transfer action mini-forms: consistent navy header, compact fields and clear actions. */
 #transferPassedModal .dialog,#transferHoldModal .dialog,#transferExcessModal .dialog{width:min(480px,calc(100vw - 28px))!important;max-width:480px!important;padding:0 22px 20px!important;border:1px solid #d9e3ef!important;border-radius:13px!important;box-shadow:0 18px 55px rgba(15,35,65,.22)!important;overflow:hidden!important}
 #transferPassedModal .dialog>.dialoghead,#transferHoldModal .dialog>.dialoghead,#transferExcessModal .dialog>.dialoghead{display:flex!important;align-items:flex-start!important;justify-content:space-between!important;gap:14px!important;margin:0 -22px 18px!important;padding:17px 22px!important;border-radius:0!important;background:linear-gradient(120deg,#12325a,#245ca7)!important;color:#fff!important;border-bottom:1px solid #c6d8f0!important}
@@ -4294,35 +4310,28 @@ function commitTransferDraftRow(draft,row){
  if(!draft||!row||draft._committing)return;
  const values={...(draft.values||{})};
  row.querySelectorAll('[data-field]').forEach(input=>{values[input.dataset.field]=String(input.value??'').trim()});
- if(!values['Date Received']||!values['J.O']||!values['Item No.']||!values.Qty||Number(values.Qty)<=0){
-  // Keep incomplete rows editable; moving between fields inside a row never commits.
-  return;
- }
- draft.values=values;draft._committing=true;
- // Show the row as ordinary text immediately; persistence continues in the background.
- renderTable();
- callServer('saveTransferRowsBatch',[[values]],result=>{
-  if(!result||result.ok!==true){
-   draft._committing=false;renderTable();
-   showStatus(false,'Transfer not saved',result&&result.message||'The row could not be saved. Please check it and leave the row again.');
-   return;
-  }
-  transferDraftRows=transferDraftRows.filter(item=>item.key!==draft.key);
-  if(Array.isArray(result.records))records=(records||[]).concat(result.records);
-  recordCache['Transfer Monitoring::']=records.slice();
-  recordsLoadedFully=true;
-  renderTable();
-  refreshCurrentModuleQuietly('Transfer Monitoring');refreshFgtsRecordsSilently();
- },err=>{
-  const message=String(err&&err.message||err||'');
-  const marker='QAQC_EXCESS_APPROVAL:';
-  if(message.includes(marker)){
-   let request=null;try{request=JSON.parse(message.slice(message.indexOf(marker)+marker.length))}catch(e){}
-   if(request){openTransferExcessModal(request,draft,values);return;}
-  }
-  draft._committing=false;renderTable();
-  showStatus(false,'Transfer not saved',message||'Please check the row and try again.');
- });
+ if(!values['Date Received']||!values['J.O']||!values['Item No.']||!values.Qty||Number(values.Qty)<=0)return;
+ draft.values=values;
+ const checkKey=[values['J.O'],values['Item No.'],values.Qty].map(v=>String(v||'').trim().toUpperCase()).join('|');
+ const continueAfterCheck=check=>{
+  if(!draft||!transferDraftRows.some(item=>item.key===draft.key))return;
+  if(check&&check.excess){draft._committing=true;openTransferExcessModal(check,draft,values);return;}
+  draft._committing=true;renderTable();
+  callServer('saveTransferRowsBatch',[[values]],result=>{
+   if(!result||result.ok!==true){draft._committing=false;renderTable();showStatus(false,'Transfer not saved',result&&result.message||'The row could not be saved. Please check it and leave the row again.');return;}
+   transferDraftRows=transferDraftRows.filter(item=>item.key!==draft.key);
+   if(Array.isArray(result.records))records=(records||[]).concat(result.records);
+   recordCache['Transfer Monitoring::']=records.slice();recordsLoadedFully=true;renderTable();
+   refreshCurrentModuleQuietly('Transfer Monitoring');refreshFgtsRecordsSilently();
+  },err=>{
+   const message=String(err&&err.message||err||'');const marker='QAQC_EXCESS_APPROVAL:';
+   if(message.includes(marker)){let request=null;try{request=JSON.parse(message.slice(message.indexOf(marker)+marker.length))}catch(e){}if(request){openTransferExcessModal(request,draft,values);return;}}
+   draft._committing=false;renderTable();showStatus(false,'Transfer not saved',message||'Please check the row and try again.');
+  });
+ };
+ const cached=draft._excessPreflight;
+ if(cached&&cached.key===checkKey){continueAfterCheck(cached.result);return;}
+ callServer('checkTransferDraftExcess',[values['J.O'],values['Item No.'],values.Qty],result=>{draft._excessPreflight={key:checkKey,result};continueAfterCheck(result)},err=>{showStatus(false,'Quantity check unavailable',err&&err.message||String(err));});
 }
 let pendingTransferExcessApproval=null;
 function openTransferExcessModal(request,draft,values){
@@ -4369,7 +4378,7 @@ function renderTransferDraftRows(heads){
     if(opts.required)input.required=true;
     if(type==='number'){input.min='0.01';input.step='any'}
     input.title=field+(opts.readonly?' (auto-filled)':'');
-    input.addEventListener('input',()=>{draft.values[field]=input.value;if(opts.onInput)opts.onInput(input)});
+    input.addEventListener('input',()=>{draft.values[field]=input.value;if(field==='Qty'){clearTimeout(draft._excessCheckTimer);draft._excessCheckTimer=setTimeout(()=>{const v=draft.values||{};if(String(v['J.O']||'').trim()&&String(v['Item No.']||'').trim()&&Number(v.Qty)>0){const key=[v['J.O'],v['Item No.'],v.Qty].map(x=>String(x||'').trim().toUpperCase()).join('|');callServer('checkTransferDraftExcess',[v['J.O'],v['Item No.'],v.Qty],result=>{draft._excessPreflight={key,result}},()=>{})}},280)}if(opts.onInput)opts.onInput(input)});
     input.addEventListener('change',()=>{draft.values[field]=input.value;if(opts.onChange)opts.onChange(input)});
     td.appendChild(input);return input;
    };
