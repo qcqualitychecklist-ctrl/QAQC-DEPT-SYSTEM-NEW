@@ -2612,28 +2612,26 @@ function getTransferItemDetails(joNumber,soNumber,itemNumber) {
  });
  return {ok:true,matches:Object.keys(seen).map(key=>({panelName:seen[key]}))};
 }
-function transferExcessAllowanceKey_(jo,item) {
+function transferExcessAllowanceKey_(jo) {
  const normalize=value=>String(value==null?'':value).replace(/\\u00a0/g,' ').trim().replace(/\\s+/g,' ').toUpperCase();
- const raw=JSON.stringify([normalize(jo),normalize(item)]);
+ const raw=normalize(jo);
  const digest=Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256,raw);
- return 'QAQC_TRANSFER_EXCESS_'+Utilities.base64EncodeWebSafe(digest).replace(/=+$/,'');
+ return 'QAQC_TRANSFER_EXCESS_JO_'+Utilities.base64EncodeWebSafe(digest).replace(/=+$/,'');
 }
 function getTransferApprovedLimit_(jo,item,original) {
- const value=Number(PropertiesService.getScriptProperties().getProperty(transferExcessAllowanceKey_(jo,item)))||0;
- return Math.max(Number(original)||0,value);
+ const approved=PropertiesService.getScriptProperties().getProperty(transferExcessAllowanceKey_(jo));
+ return approved==='1'?Infinity:(Number(original)||0);
 }
 function requestTransferExcessApproval_(jo,item,total,original) {
  const approved=getTransferApprovedLimit_(jo,item,original);
  if(Number(total)<=approved)return;
- throw new Error('QAQC_EXCESS_APPROVAL:'+JSON.stringify({jo:String(jo),item:String(item),total:Number(total),original:Number(original),approved:Number(approved)}));
+ throw new Error('QAQC_EXCESS_APPROVAL:'+JSON.stringify({jo:String(jo),item:String(item),total:Number(total),original:Number(original),approved:Number(original)||0}));
 }
 function approveTransferExcessQuantity(jo,item,approvedQty) {
- const qty=Number(approvedQty);
- if(!String(jo||'').trim()||!String(item||'').trim()||!Number.isFinite(qty)||qty<=0)throw new Error('Invalid excess quantity approval details.');
- const key=transferExcessAllowanceKey_(jo,item),props=PropertiesService.getScriptProperties();
- const current=Number(props.getProperty(key))||0,approved=Math.max(current,qty);
- props.setProperty(key,String(approved));
- return {ok:true,approvedQty:approved};
+ if(!String(jo||'').trim()||!String(item||'').trim())throw new Error('Invalid excess quantity approval details.');
+ const key=transferExcessAllowanceKey_(jo);
+ PropertiesService.getScriptProperties().setProperty(key,'1');
+ return {ok:true,approvedForJO:String(jo).trim()};
 }
 
 function validateTransferBatchQuantities_(items,sh) {
