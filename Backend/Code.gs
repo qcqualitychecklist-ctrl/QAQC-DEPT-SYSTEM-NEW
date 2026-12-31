@@ -2817,6 +2817,26 @@ function saveTransfersBatch(common, items) {
  * Reuses the existing J.O + Item quantity validator and allocation sync.
  * Each row is an independent transfer record with its own Transfer ID.
  */
+function checkTransferDraftExcess(joValue,itemValue,qtyValue) {
+ const normalize=value=>String(value==null?'':value).replace(/\\u00a0/g,' ').trim().replace(/\\s+/g,' ').toUpperCase();
+ const jo=normalize(joValue),item=normalize(itemValue),qty=Number(qtyValue)||0;
+ if(!jo||!item||!isFinite(qty)||qty<=0)return {excess:false};
+ const source=SpreadsheetApp.openById(JO_SOURCE_ID),sourceSheet=source.getSheets().find(s=>s.getSheetId()===JO_SOURCE_GID);
+ if(!sourceSheet)throw new Error('Could not find J.O Register source sheet.');
+ const last=sourceSheet.getLastRow(),matches=last>=JO_SOURCE_START_ROW?sourceSheet.getRange(JO_SOURCE_START_ROW,1,last-JO_SOURCE_START_ROW+1,10).getValues().filter(r=>normalize(r[0])===jo&&normalize(r[8])===item):[];
+ if(!matches.length)return {excess:false};
+ const original=matches.reduce((sum,r)=>sum+(Number(String(r[3]||'').replace(/,/g,''))||0),0);
+ const sh=SpreadsheetApp.openById(DATABASE_ID).getSheetByName(TRANSFER_SHEET);
+ let prior=0;
+ if(sh&&sh.getLastRow()>1){
+  const joCol=TRANSFER_HEADERS.indexOf('J.O'),itemCol=TRANSFER_HEADERS.indexOf('Item No.'),qtyCol=TRANSFER_HEADERS.indexOf('Qty');
+  sh.getRange(2,1,sh.getLastRow()-1,TRANSFER_HEADERS.length).getValues().forEach(r=>{if(normalize(r[joCol])===jo&&normalize(r[itemCol])===item)prior+=Number(String(r[qtyCol]||'').replace(/,/g,''))||0;});
+ }
+ const total=prior+qty;
+ if(total<=getTransferApprovedLimit_(jo,item,original))return {excess:false};
+ return {excess:true,jo:String(matches[0][0]),item:String(matches[0][8]),original:original,total:total};
+}
+
 function saveTransferRowsBatch(rows) {
  if(!Array.isArray(rows)||!rows.length)throw new Error('Add at least one transfer row before saving.');
  const ss=SpreadsheetApp.openById(DATABASE_ID),sh=ss.getSheetByName(TRANSFER_SHEET);
