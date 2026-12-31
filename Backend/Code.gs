@@ -2612,6 +2612,30 @@ function getTransferItemDetails(joNumber,soNumber,itemNumber) {
  });
  return {ok:true,matches:Object.keys(seen).map(key=>({panelName:seen[key]}))};
 }
+function transferExcessAllowanceKey_(jo,item) {
+ const normalize=value=>String(value==null?'':value).replace(/\\u00a0/g,' ').trim().replace(/\\s+/g,' ').toUpperCase();
+ const raw=JSON.stringify([normalize(jo),normalize(item)]);
+ const digest=Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256,raw);
+ return 'QAQC_TRANSFER_EXCESS_'+Utilities.base64EncodeWebSafe(digest).replace(/=+$/,'');
+}
+function getTransferApprovedLimit_(jo,item,original) {
+ const value=Number(PropertiesService.getScriptProperties().getProperty(transferExcessAllowanceKey_(jo,item)))||0;
+ return Math.max(Number(original)||0,value);
+}
+function requestTransferExcessApproval_(jo,item,total,original) {
+ const approved=getTransferApprovedLimit_(jo,item,original);
+ if(Number(total)<=approved)return;
+ throw new Error('QAQC_EXCESS_APPROVAL:'+JSON.stringify({jo:String(jo),item:String(item),total:Number(total),original:Number(original),approved:Number(approved)}));
+}
+function approveTransferExcessQuantity(jo,item,approvedQty) {
+ const qty=Number(approvedQty);
+ if(!String(jo||'').trim()||!String(item||'').trim()||!Number.isFinite(qty)||qty<=0)throw new Error('Invalid excess quantity approval details.');
+ const key=transferExcessAllowanceKey_(jo,item),props=PropertiesService.getScriptProperties();
+ const current=Number(props.getProperty(key))||0,approved=Math.max(current,qty);
+ props.setProperty(key,String(approved));
+ return {ok:true,approvedQty:approved};
+}
+
 function validateTransferBatchQuantities_(items,sh) {
  const normalize=value=>String(value==null?'':value).replace(/\u00a0/g,' ').trim().replace(/\s+/g,' ').toUpperCase();
  const source=SpreadsheetApp.openById(JO_SOURCE_ID),sourceSheet=source.getSheets().find(s=>s.getSheetId()===JO_SOURCE_GID);
@@ -2637,7 +2661,7 @@ function validateTransferBatchQuantities_(items,sh) {
  });
  Object.keys(pending).forEach(key=>{
   const total=(prior[key]||0)+pending[key],limit=original[key];
-  if(total>limit)throw new Error('Cannot save: total transfer Qty ('+total+') exceeds the original J.O Register Qty ('+limit+') for this J.O. and Item No.');
+  const pair=JSON.parse(key);requestTransferExcessApproval_(pair[0],pair[1],total,limit);
  });
 }
 
@@ -2687,7 +2711,7 @@ function validateTransferEditQuantity_(input,recordId,transferSheet) {
   if(i===0||family.has(String(row[idIdx]))||family.has(String(row[parentIdx]||'')))return;
   if(normalize(row[joIdx])===jo&&normalize(row[itemIdx])===item)prior+=Number(String(row[qtyIdx]||'').replace(/,/g,''))||0;
  });
- if(prior+qty>original)throw new Error('Cannot save edit: total transfer Qty ('+(prior+qty)+') exceeds the original J.O Register Qty ('+original+') for this J.O. and Item No.');
+ requestTransferExcessApproval_(input['J.O'],input['Item No.'],prior+qty,original);
 }
 function resolveTransferAutofillFields_(input){
  const normalize=value=>String(value==null?'':value).replace(/\u00a0/g,' ').trim().replace(/\s+/g,' ').toUpperCase();
@@ -2835,7 +2859,7 @@ function saveTransferRowsBatch(rows) {
   const matches=sourceByJobItem.get(key)||[],original=matches.reduce((sum,src)=>sum+(Number(String(src[3]||'').replace(/,/g,''))||0),0);
   if(!original)throw new Error('J.O. / Item '+key.replace('|',' / ')+' was not found in the J.O Register.');
   const total=(priorByKey.get(key)||0)+pending;
-  if(total>original)throw new Error('Cannot save: total transfer Qty ('+total+') exceeds the original J.O Register Qty ('+original+') for this J.O. and Item No.');
+  requestTransferExcessApproval_(matches[0][0],matches[0][8],total,original);
  });
  const now=new Date(),ids=reserveTransferIds_(rows.length,sh),out=rows.map((row,i)=>{
   const recordId=Utilities.getUuid(),qty=Number(row.Qty)||0;
