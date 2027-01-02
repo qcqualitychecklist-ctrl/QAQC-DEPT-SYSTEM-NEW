@@ -16205,13 +16205,18 @@ body.reports-active main>.intro #pageDescription{
   body.reports-active main>.intro h2#pageHeading{font-size:27px!important}
   body.reports-active main>.intro #pageDescription{font-size:15px!important}
 }
-/* Align every report title with the Reports catalog header; use one shared header treatment. */
+/* Match the report detail header position to the PDI Monitoring header geometry. */
+body.reports-active main{
+  box-sizing:border-box!important;
+  padding:5px 14px 14px!important;
+  margin-top:0!important;
+}
 body.reports-active #reportPanel.report-shell{padding:0!important;border:0!important;background:transparent!important}
 body.reports-active #qaqcReportDetail .qaqc-report-head,
 body.reports-active #fgtsReportView .fgts-report-head{
   box-sizing:border-box!important;
   min-height:58px!important;
-  margin:18px 0 14px!important;
+  margin:0 0 12px!important;
   padding:2px 0 2px 16px!important;
   border:0!important;
   border-left:6px solid #20a85a!important;
