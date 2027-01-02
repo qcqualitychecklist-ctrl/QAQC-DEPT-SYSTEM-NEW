@@ -5225,7 +5225,12 @@ function openEditPdiMonitoring(rec){
 }
 function deletePdiRecord(rec){
  const ref=String(rec&&rec['PDI Reference No']||'').trim();if(!ref){showStatus(false,'Delete failed','Missing PDI Reference No.');return;}
- callServer('deletePdiRequest',[ref],result=>{if(!result||result.ok===false){showStatus(false,'Delete failed',result&&result.message||'Unable to delete PDI request.');return;}const remove=list=>{if(Array.isArray(list)){for(let i=list.length-1;i>=0;i--)if(String(list[i]['PDI Reference No']||'').trim()===ref)list.splice(i,1)}};remove(records);remove(recordCache['PDI Monitoring::']);remove(modulePartialCache['PDI Monitoring::']);showStatus(true,'PDI request deleted',result.message||ref+' deleted.');renderPdiTable();},err=>showStatus(false,'Delete failed',err&&err.message||String(err)));
+ const previousRecords=records.slice(),previousCache=recordCache['PDI Monitoring::'],previousPartial=modulePartialCache['PDI Monitoring::'];
+ const remove=list=>Array.isArray(list)?list.filter(item=>String(item&&item['PDI Reference No']||'').trim()!==ref):list;
+ records=remove(records);if(Array.isArray(previousCache))recordCache['PDI Monitoring::']=remove(previousCache);if(Array.isArray(previousPartial))modulePartialCache['PDI Monitoring::']=remove(previousPartial);
+ renderPdiTable();
+ const restore=err=>{records=previousRecords;if(previousCache===undefined)delete recordCache['PDI Monitoring::'];else recordCache['PDI Monitoring::']=previousCache;if(previousPartial===undefined)delete modulePartialCache['PDI Monitoring::'];else modulePartialCache['PDI Monitoring::']=previousPartial;renderPdiTable();showStatus(false,'Delete failed',err&&err.message||String(err)||'Unable to delete PDI request.')};
+ callServer('deletePdiRequest',[ref],result=>{if(!result||result.ok===false){restore(result&&result.message||'Unable to delete PDI request.');return;}showStatus(true,'PDI request deleted',result.message||ref+' deleted.');},restore);
 }
 
 function openManualPdiRequest(){
