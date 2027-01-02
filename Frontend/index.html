@@ -3803,9 +3803,10 @@ body:has(#recordFilters.rework-filterbar) #dashboardCards.rework-dashboard .dash
 </style>
 <style id="reports-header-catalog-refinement">
 /* Reports page heading: light reference-style header with green vertical accent. */
-.intro.intro-reports{background:transparent!important;background-image:none!important;color:#102b55!important;border:0!important;border-left:6px solid #20a85a!important;border-radius:0!important;box-shadow:none!important;padding:5px 0 5px 15px!important;margin:0 0 14px!important;min-height:0!important;display:block!important}
-.intro.intro-reports h2,.intro.intro-reports #pageHeading{display:block!important;visibility:visible!important;opacity:1!important;color:#102b55!important;font-size:27px!important;line-height:1.2!important;font-weight:800!important;margin:0!important}
-.intro.intro-reports .muted,.intro.intro-reports #pageDescription{display:block!important;visibility:visible!important;opacity:1!important;color:#526177!important;font-size:13px!important;line-height:1.45!important;margin-top:5px!important}
+.intro.intro-reports{position:relative!important;inset:auto!important;top:auto!important;z-index:1!important;display:flex!important;align-items:center!important;justify-content:flex-start!important;float:none!important;transform:none!important;box-sizing:border-box!important;width:100%!important;height:auto!important;min-height:58px!important;max-height:none!important;margin:0 0 12px!important;padding:2px 4px 2px 16px!important;background:transparent!important;background-image:none!important;color:#142b4a!important;border:0!important;border-left:7px solid #18a85b!important;border-radius:0!important;box-shadow:none!important;overflow:visible!important}
+.intro.intro-reports>div{display:block!important;visibility:visible!important;opacity:1!important}
+.intro.intro-reports h2,.intro.intro-reports #pageHeading{display:block!important;visibility:visible!important;opacity:1!important;color:#142b4a!important;font-size:25px!important;line-height:1.15!important;font-weight:800!important;margin:0 0 4px!important}
+.intro.intro-reports .muted,.intro.intro-reports #pageDescription{display:block!important;visibility:visible!important;opacity:1!important;color:#142b4a!important;font-size:14px!important;line-height:1.35!important;margin:0!important}
 #reportCatalog>.report-topline{display:none!important}
 .report-reference-catalog .report-choice{min-height:94px!important;padding:16px!important;grid-template-columns:44px minmax(0,1fr) 16px!important;column-gap:13px!important}
 .report-reference-catalog .report-choice-icon{width:44px!important;height:44px!important;font-size:26px!important}
@@ -3820,10 +3821,10 @@ body:has(#recordFilters.rework-filterbar) #dashboardCards.rework-dashboard .dash
 <section id="reportPanel" class="report-shell">
 <div id="reportCatalog"><div class="report-topline"><div><h3 style="margin:0;color:#142b4a">Reports</h3><p class="muted" style="margin:5px 0 0;font-size:11px">Select a report to view detailed information and insights.</p></div></div>
 <div class="report-catalog report-reference-catalog">
-<button class="report-choice" type="button" onclick="openQaqcReport('SUMMARY')"><span class="report-choice-icon blue" aria-hidden="true">▥</span><strong>QAQC KPI Report</strong><small>QC personnel activities and performance indicators</small><b>›</b></button>
+<button class="report-choice" type="button" onclick="openQaqcReport('SUMMARY')"><span class="report-choice-icon blue" aria-hidden="true">▮▅▇</span><strong>QAQC KPI Report</strong><small>QC personnel activities and performance indicators</small><b>›</b></button>
 <button class="report-choice" type="button" onclick="openFgtsReport()"><span class="report-choice-icon green" aria-hidden="true">▣</span><strong>FGTS Report</strong><small>FGTS monitoring summary</small><b>›</b></button>
 <button class="report-choice" type="button" onclick="openQaqcReport('NCR Monitoring')"><span class="report-choice-icon orange" aria-hidden="true">⚠</span><strong>NCR Report</strong><small>Non-Conformance reports</small><b>›</b></button>
-<button class="report-choice" type="button" onclick="openQaqcReport('Complaint Monitoring')"><span class="report-choice-icon purple" aria-hidden="true">▰</span><strong>Complaint Report</strong><small>Customer complaints</small><b>›</b></button>
+<button class="report-choice" type="button" onclick="openQaqcReport('Complaint Monitoring')"><span class="report-choice-icon purple" aria-hidden="true">▱</span><strong>Complaint Report</strong><small>Customer complaints</small><b>›</b></button>
 <button class="report-choice" type="button" onclick="openQaqcReport('Rework Monitoring')"><span class="report-choice-icon teal" aria-hidden="true">⚒</span><strong>Rework Report</strong><small>Rework activities</small><b>›</b></button>
 <button class="report-choice" type="button" onclick="openQaqcReport('PDI Monitoring')"><span class="report-choice-icon emerald" aria-hidden="true">☑</span><strong>PDI Report</strong><small>PDI requests summary</small><b>›</b></button>
 <button class="report-choice" type="button" onclick="openQaqcReport('J.O Register')"><span class="report-choice-icon blue" aria-hidden="true">▤</span><strong>J.O Register Report</strong><small>Job order records and status</small><b>›</b></button>
