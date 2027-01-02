@@ -16205,7 +16205,7 @@ body.reports-active main>.intro #pageDescription{
   body.reports-active main>.intro h2#pageHeading{font-size:27px!important}
   body.reports-active main>.intro #pageDescription{font-size:15px!important}
 }
-/* Match the report detail header position to the PDI Monitoring header geometry. */
+/* Reports detail header: align its position and green rail with PDI Monitoring. */
 body.reports-active main{
   box-sizing:border-box!important;
   padding:5px 14px 14px!important;
@@ -16214,12 +16214,15 @@ body.reports-active main{
 body.reports-active #reportPanel.report-shell{padding:0!important;border:0!important;background:transparent!important}
 body.reports-active #qaqcReportDetail .qaqc-report-head,
 body.reports-active #fgtsReportView .fgts-report-head{
+  position:relative!important;
   box-sizing:border-box!important;
+  width:100%!important;
   min-height:58px!important;
+  max-height:none!important;
   margin:0 0 12px!important;
-  padding:2px 0 2px 16px!important;
+  padding:2px 4px 2px 16px!important;
   border:0!important;
-  border-left:6px solid #20a85a!important;
+  border-left:7px solid #18a85b!important;
   border-radius:0!important;
   background:transparent!important;
   box-shadow:none!important;
@@ -16239,8 +16242,9 @@ body.reports-active #fgtsReportView .fgts-report-head p{
 }
 body.reports-active #fgtsReportView .fgts-report-head .fgts-report-banner-meta{display:flex!important;align-items:center!important;justify-content:flex-end!important;gap:12px!important;flex-wrap:wrap!important}
 @media(max-width:700px){
+ body.reports-active main{padding:5px 8px 14px!important}
  body.reports-active #qaqcReportDetail .qaqc-report-head,
- body.reports-active #fgtsReportView .fgts-report-head{align-items:flex-start!important;flex-wrap:wrap!important}
+ body.reports-active #fgtsReportView .fgts-report-head{min-height:58px!important;margin:0 0 10px!important;align-items:flex-start!important;flex-wrap:wrap!important}
  body.reports-active #qaqcReportDetail .qaqc-report-head h3,
  body.reports-active #fgtsReportView .fgts-report-head h3{font-size:23px!important}
  body.reports-active #qaqcReportDetail .qaqc-report-head p,
