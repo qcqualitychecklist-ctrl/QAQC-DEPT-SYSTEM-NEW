@@ -5225,7 +5225,6 @@ function openEditPdiMonitoring(rec){
 }
 function deletePdiRecord(rec){
  const ref=String(rec&&rec['PDI Reference No']||'').trim();if(!ref){showStatus(false,'Delete failed','Missing PDI Reference No.');return;}
- if(!confirm('Delete PDI request '+ref+'? This cannot be undone.'))return;
  callServer('deletePdiRequest',[ref],result=>{if(!result||result.ok===false){showStatus(false,'Delete failed',result&&result.message||'Unable to delete PDI request.');return;}const remove=list=>{if(Array.isArray(list)){for(let i=list.length-1;i>=0;i--)if(String(list[i]['PDI Reference No']||'').trim()===ref)list.splice(i,1)}};remove(records);remove(recordCache['PDI Monitoring::']);remove(modulePartialCache['PDI Monitoring::']);showStatus(true,'PDI request deleted',result.message||ref+' deleted.');renderPdiTable();},err=>showStatus(false,'Delete failed',err&&err.message||String(err)));
 }
 
