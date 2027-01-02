@@ -16182,4 +16182,26 @@ body.pdi-monitoring-active #monitoringPanel .tablewrap table.pdi-table td.pdi-re
 #transferPassedModal .actions button.primary,#transferHoldModal .actions button.primary,#transferExcessModal .actions button.primary{background:#1d5eb7!important;border:1px solid #1d5eb7!important;color:#fff!important}
 #transferPassedModal .actions button:not(.primary),#transferHoldModal .actions button:not(.primary),#transferExcessModal .actions button:not(.primary){background:#fff!important;border:1px solid #b8c9e2!important;color:#2456a6!important}
 @media(max-width:560px){#transferPassedModal .fields,#transferExcessModal .transfer-excess-summary{grid-template-columns:1fr!important}#transferPassedModal .dialog,#transferHoldModal .dialog,#transferExcessModal .dialog{width:calc(100vw - 20px)!important}#transferPassedForm,#transferHoldForm{padding:12px 12px 0!important}#transferPassedModal .actions,#transferHoldModal .actions,#transferExcessModal .actions{padding-left:12px!important;padding-right:12px!important}}
+
+/* Final Reports header lock: prevent monitoring-page responsive rules from shrinking it after navigation. */
+body.reports-active main>.intro #pageHeading,
+body.reports-active main>.intro h2#pageHeading{
+  font-size:25px!important;
+  font-weight:800!important;
+  line-height:1.15!important;
+  letter-spacing:normal!important;
+  transform:none!important;
+  zoom:1!important;
+}
+body.reports-active main>.intro #pageDescription{
+  font-size:14px!important;
+  line-height:1.35!important;
+  transform:none!important;
+  zoom:1!important;
+}
+@media(max-width:700px){
+  body.reports-active main>.intro #pageHeading,
+  body.reports-active main>.intro h2#pageHeading{font-size:25px!important}
+  body.reports-active main>.intro #pageDescription{font-size:14px!important}
+}
 </style>
