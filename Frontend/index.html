@@ -3820,6 +3820,17 @@ body.reports-active main>.intro #pageDescription{position:static!important;inset
 .qaqc-report-head p{font-size:13px!important}
 .qaqc-report-head{padding-left:15px!important;border-left-width:6px!important;min-height:58px!important}
 @media(max-width:600px){.intro.intro-reports{padding:11px 13px!important}.intro.intro-reports h2{font-size:23px!important}.intro.intro-reports #pageDescription{font-size:12px!important}.report-reference-catalog .report-choice{min-height:82px!important}.report-reference-catalog .report-choice strong{font-size:13px!important}.report-reference-catalog .report-choice small{font-size:11px!important}}
+/* Keep Reports page title and subtitle identical at every viewport size. */
+body.reports-active main>.intro,
+body.reports-active main>.intro.intro-reports{min-height:58px!important;height:auto!important;padding:2px 4px 2px 16px!important;margin:0 0 12px!important}
+body.reports-active main>.intro #pageHeading,
+body.reports-active main>.intro h2{font-size:25px!important;line-height:1.15!important;font-weight:800!important;margin:0 0 4px!important;letter-spacing:normal!important}
+body.reports-active main>.intro #pageDescription{font-size:14px!important;line-height:1.35!important;margin:0!important}
+@media(max-width:600px){
+ body.reports-active main>.intro #pageHeading,
+ body.reports-active main>.intro h2{font-size:25px!important;line-height:1.15!important}
+ body.reports-active main>.intro #pageDescription{font-size:14px!important;line-height:1.35!important}
+}
 </style>
 <section id="reportPanel" class="report-shell">
 <div id="reportCatalog"><div class="report-topline"><div><h3 style="margin:0;color:#142b4a">Reports</h3><p class="muted" style="margin:5px 0 0;font-size:11px">Select a report to view detailed information and insights.</p></div></div>
