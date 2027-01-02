@@ -6368,7 +6368,7 @@ const qaqcReportModules=['FGTS Monitoring','NCR Monitoring','Complaint Monitorin
 let qaqcReportCache={},activeQaqcReportKind='SUMMARY';
 function openQaqcReport(kind){
  const catalog=el('reportCatalog'),fgts=el('fgtsReportView'),detail=el('qaqcReportDetail');
- catalog.style.display='none';fgts.style.display='none';detail.style.display='block';document.body.classList.remove('fgts-report-open');const reportIntro=document.querySelector('.intro');if(reportIntro)reportIntro.style.display='none';activeQaqcReportKind=kind;
+ catalog.style.display='none';fgts.style.display='none';detail.style.display='block';document.body.classList.remove('fgts-report-open');const reportIntro=document.querySelector('.intro');if(reportIntro)reportIntro.style.setProperty('display','none','important');activeQaqcReportKind=kind;
  const title=kind==='SUMMARY'?'QAQC KPI Report':kind==='DETAILS'?'Detailed Record Report':kind.replace(' Monitoring','')+' Report';
  const subtitle=kind==='SUMMARY'?'QC personnel activities and key performance indicators across all modules.':kind==='DETAILS'?'View and print detailed records.':({ 'FGTS Monitoring':'FGTS monitoring report with detailed breakdown.','NCR Monitoring':'Non-Conformance Report details and statistics.','Complaint Monitoring':'Customer complaint summary and details.','J.O Register':'Job Order register report with detailed records.','Punchlist Monitoring':'Punchlist items, classification and progress.','Rework Monitoring':'Rework activities and completion summary.','PDI Monitoring':'PDI requests summary and details.'}[kind]||'Monitoring report with detailed breakdown.');
  detail.innerHTML='<div class="qaqc-report-head"><div><h3>'+title+'</h3><p>'+subtitle+'</p></div><button type="button" onclick="exportQaqcReport()">▦ &nbsp;Export to Excel</button></div><div class="qaqc-report-filter"><label>Date Range<input type="date" id="qaqcReportFrom"></label><label>To<input type="date" id="qaqcReportTo"></label><label>Status<select id="qaqcReportStatusFilter"><option value="ALL">All Statuses</option></select></label><label>Client<select id="qaqcReportClientFilter"><option value="ALL">All Clients</option></select></label><button type="button" onclick="loadQaqcReport()">⌕ &nbsp;Generate Report</button></div><div id="qaqcReportBody" class="qaqc-report-empty">Loading report records…</div>';
@@ -6382,7 +6382,7 @@ function exportQaqcReport(){
  const csv=[headers,...rows.map(x=>headers.map(k=>cell(x,k)))].map(row=>row.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\\r\\n');
  const blob=new Blob(['\\ufeff'+csv],{type:'text/csv;charset=utf-8;'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='QAQC-'+String(data.kind||'Report').replace(/[^a-z0-9]+/gi,'-')+'.csv';a.click();URL.revokeObjectURL(url);
 }
-function backToQaqcReports(){el('qaqcReportDetail').style.display='none';el('qaqcReportDetail').innerHTML='';el('reportCatalog').style.display='block';const intro=document.querySelector('.intro');if(intro)intro.style.display='';}
+function backToQaqcReports(){el('qaqcReportDetail').style.display='none';el('qaqcReportDetail').innerHTML='';el('reportCatalog').style.display='block';const intro=document.querySelector('.intro');if(intro){intro.style.removeProperty('display');intro.style.display='';}}
 function qaqcReportDate(r){for(const k of ['Date','Date Received','Date Finish','Date of PDI','Date Reported','Date Closed','Timestamp','Issue Date']){if(r&&r[k]){const d=new Date(r[k]);if(!isNaN(d))return d;}}return null;}
 function qaqcReportStatus(r){return String(r.Status||r['QC Status']||r.Classification||'Recorded').trim()||'Recorded';}
 function loadQaqcReport(kind){
@@ -6425,8 +6425,8 @@ function qaqcReportTable(rows){
  return '<div class="qaqc-report-table-wrap"><table class="qaqc-report-table"><thead><tr>'+cols.map(c=>'<th>'+c+'</th>').join('')+'</tr></thead><tbody>'+rows.map(x=>'<tr>'+cols.map(c=>'<td>'+String(cell(x,c)||'—').replace(/[&<>"]/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch]))+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';
 }
 
-function openFgtsReport(){document.body.classList.add('fgts-report-open');el('reportCatalog').style.display='none';el('fgtsReportView').style.display='block';const intro=document.querySelector('.intro');if(intro)intro.style.display='none';loadFgtsReport();}
-function backToReportCatalog(){document.body.classList.remove('fgts-report-open');el('fgtsReportView').style.display='none';el('reportCatalog').style.display='block';const intro=document.querySelector('.intro');if(intro)intro.style.display='';}
+function openFgtsReport(){document.body.classList.add('fgts-report-open');el('reportCatalog').style.display='none';el('fgtsReportView').style.display='block';const intro=document.querySelector('.intro');if(intro)intro.style.setProperty('display','none','important');loadFgtsReport();}
+function backToReportCatalog(){document.body.classList.remove('fgts-report-open');el('fgtsReportView').style.display='none';el('reportCatalog').style.display='block';const intro=document.querySelector('.intro');if(intro){intro.style.removeProperty('display');intro.style.display='';}}
 function updateFgtsReportMode(){
  const mode=el('fgtsReportMode')?.value||'SINGLE',yearB=el('fgtsCompareYear')?.closest('.report-year-field'),periodB=el('fgtsComparePeriod')?.closest('.report-year-field');
  if(yearB)yearB.style.display=mode==='COMPARE'?'':'none';if(periodB)periodB.style.display=mode==='COMPARE'?'':'none';
