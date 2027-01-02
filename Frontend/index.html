@@ -6333,10 +6333,10 @@ function reportNumber(v){return (Number(v)||0).toLocaleString('en-US',{maximumFr
 function reportEscape(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 
 const qaqcReportModules=['FGTS Monitoring','NCR Monitoring','Complaint Monitoring','Rework Monitoring','PDI Monitoring','J.O Register','Transfer Monitoring'];
-let qaqcReportCache={};
+let qaqcReportCache={},activeQaqcReportKind='SUMMARY';
 function openQaqcReport(kind){
  const catalog=el('reportCatalog'),fgts=el('fgtsReportView'),detail=el('qaqcReportDetail');
- catalog.style.display='none';fgts.style.display='none';detail.style.display='block';document.body.classList.remove('fgts-report-open');
+ catalog.style.display='none';fgts.style.display='none';detail.style.display='block';document.body.classList.remove('fgts-report-open');activeQaqcReportKind=kind;
  const title=kind==='SUMMARY'?'QAQC Summary Report':kind==='DETAILS'?'Detailed Record Report':kind.replace(' Monitoring','')+' Report';
  const subtitle=kind==='SUMMARY'?'Overall performance summary across all modules.':kind==='DETAILS'?'View and print detailed records.':({ 'FGTS Monitoring':'FGTS monitoring report with detailed breakdown.','NCR Monitoring':'Non-Conformance Report details and statistics.','Complaint Monitoring':'Customer complaint summary and details.','J.O Register':'Job Order register report with detailed records.','Punchlist Monitoring':'Punchlist items, classification and progress.','Rework Monitoring':'Rework activities and completion summary.','PDI Monitoring':'PDI requests summary and details.'}[kind]||'Monitoring report with detailed breakdown.');
  detail.innerHTML='<div class="qaqc-report-head"><div><h3>'+title+'</h3><p>'+subtitle+'</p></div><button type="button" onclick="exportQaqcReport()">▦ &nbsp;Export to Excel</button></div><div class="qaqc-report-filter"><label>Date Range<input type="date" id="qaqcReportFrom"></label><label>To<input type="date" id="qaqcReportTo"></label><label>Status<select id="qaqcReportStatusFilter"><option value="ALL">All Statuses</option></select></label><label>Client<select id="qaqcReportClientFilter"><option value="ALL">All Clients</option></select></label><button type="button" onclick="loadQaqcReport()">⌕ &nbsp;Generate Report</button></div><div id="qaqcReportBody" class="qaqc-report-empty">Loading report records…</div>';
@@ -6354,8 +6354,8 @@ function backToQaqcReports(){el('qaqcReportDetail').style.display='none';el('qaq
 function qaqcReportDate(r){for(const k of ['Date','Date Received','Date Finish','Date of PDI','Date Reported','Date Closed','Timestamp','Issue Date']){if(r&&r[k]){const d=new Date(r[k]);if(!isNaN(d))return d;}}return null;}
 function qaqcReportStatus(r){return String(r.Status||r['QC Status']||r.Classification||'Recorded').trim()||'Recorded';}
 function loadQaqcReport(kind){
- const body=el('qaqcReportBody');if(!body)return;body.innerHTML='<div class="qaqc-report-empty">Loading report records…</div>';
- const module=el('qaqcReportModule')?.value||'ALL',mods=module==='ALL'?qaqcReportModules:[module],jobs=mods.map(m=>new Promise(resolve=>callServer('getModuleData',[m,'',1,100,true,false],d=>resolve({module:m,records:d&&d.ok?d.records||[]:[],ok:!!(d&&d.ok)}),()=>resolve({module:m,records:[],ok:false}))));
+ kind=kind||activeQaqcReportKind;const body=el('qaqcReportBody');if(!body)return;body.innerHTML='<div class="qaqc-report-empty">Loading report records…</div>';
+ const mods=kind==='SUMMARY'||kind==='DETAILS'?qaqcReportModules:[kind],jobs=mods.map(m=>new Promise(resolve=>callServer('getModuleData',[m,'',1,100,true,false],d=>resolve({module:m,records:d&&d.ok?d.records||[]:[],ok:!!(d&&d.ok)}),()=>resolve({module:m,records:[],ok:false}))));
  Promise.all(jobs).then(results=>{
   const from=new Date((el('qaqcReportFrom')?.value||'1900-01-01')+'T00:00:00'),to=new Date((el('qaqcReportTo')?.value||'2999-12-31')+'T23:59:59');
   let rows=results.flatMap(x=>x.records.map(r=>({module:x.module,record:r}))).filter(x=>{const d=qaqcReportDate(x.record);return !d||(d>=from&&d<=to)});
