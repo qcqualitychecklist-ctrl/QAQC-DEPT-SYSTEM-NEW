@@ -4176,7 +4176,7 @@ function renderPagination(filteredCount){
 
 function addTransferDraftRow(){
  if(currentPage!=='Transfer Monitoring')return;
- transferDraftRows.push({key:'draft-'+(++transferDraftCounter),values:{}});
+ transferDraftRows.unshift({key:'draft-'+(++transferDraftCounter),values:{}});
  renderTable();
  const first=el('tbody').querySelector('.transfer-draft-row input');
  if(first)first.focus();
