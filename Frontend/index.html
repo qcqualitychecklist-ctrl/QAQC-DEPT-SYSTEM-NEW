@@ -3847,7 +3847,7 @@ body.reports-active main>.intro #pageDescription{font-size:14px!important;line-h
 </div></div>
 <div id="qaqcReportDetail" class="qaqc-report-detail" style="display:none"></div>
 <div id="fgtsReportView" style="display:none"><button type="button" class="report-back" onclick="backToReportCatalog()">← Back to Reports</button>
-<div class="fgts-report-banner"><div class="fgts-report-brand"><span class="fgts-brand-icon"><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="5" y="40" width="12" height="19" rx="4"/><rect x="23" y="25" width="12" height="34" rx="4"/><rect x="41" y="8" width="12" height="51" rx="4"/></svg></span><div><h3 class="fgts-report-title">FGTS Report</h3><p>Final Goods Test Summary</p></div></div><div class="fgts-report-banner-meta"><div class="fgts-overview-mode-tabs"><button type="button" data-mode="MONTH" onclick="setFgtsReportMode('MONTH')">Per Month</button><button type="button" data-mode="QUARTER" onclick="setFgtsReportMode('QUARTER')">Per Quarter</button><button type="button" data-mode="HALF" onclick="setFgtsReportMode('HALF')">Per Half-Year</button><button type="button" data-mode="YEAR" onclick="setFgtsReportMode('YEAR')">Per Year</button></div><button type="button" class="fgts-export-btn" onclick="exportFgtsReportPdf()">↓ &nbsp;Export Report</button></div></div>
+<div class="qaqc-report-head fgts-report-head"><div><h3>FGTS Report</h3><p>Final Goods Test Summary</p></div><div class="fgts-report-banner-meta"><div class="fgts-overview-mode-tabs"><button type="button" data-mode="MONTH" onclick="setFgtsReportMode('MONTH')">Per Month</button><button type="button" data-mode="QUARTER" onclick="setFgtsReportMode('QUARTER')">Per Quarter</button><button type="button" data-mode="HALF" onclick="setFgtsReportMode('HALF')">Per Half-Year</button><button type="button" data-mode="YEAR" onclick="setFgtsReportMode('YEAR')">Per Year</button></div><button type="button" class="fgts-export-btn" onclick="exportFgtsReportPdf()">↓ &nbsp;Export Report</button></div></div>
 <div class="fgts-period-panel"><div class="fgts-period-heading"><span class="fgts-filter-icon">▼</span> REPORT PERIOD SELECTION</div><div class="fgts-period-controls fgts-view-controls">
 <div class="report-year-field"><label for="fgtsReportMode">Report View</label><select id="fgtsReportMode" onchange="updateFgtsReportMode()"><option value="SINGLE_YEAR">Single Year</option><option value="YEAR">Year</option><option value="MONTH">Month</option><option value="QUARTER">Quarter</option><option value="HALF">Half Year</option></select></div>
 <div class="report-year-field fgts-view-year-a"><label id="fgtsYearALabel" for="fgtsReportYear">Year</label><select id="fgtsReportYear" onchange="loadFgtsReport()"></select></div>
@@ -16204,5 +16204,42 @@ body.reports-active main>.intro #pageDescription{
   body.reports-active main>.intro #pageHeading,
   body.reports-active main>.intro h2#pageHeading{font-size:27px!important}
   body.reports-active main>.intro #pageDescription{font-size:15px!important}
+}
+/* Align every report title with the Reports catalog header; use one shared header treatment. */
+body.reports-active #reportPanel.report-shell{padding:0!important;border:0!important;background:transparent!important}
+body.reports-active #qaqcReportDetail .qaqc-report-head,
+body.reports-active #fgtsReportView .fgts-report-head{
+  box-sizing:border-box!important;
+  min-height:58px!important;
+  margin:0 0 14px!important;
+  padding:2px 0 2px 16px!important;
+  border:0!important;
+  border-left:6px solid #20a85a!important;
+  border-radius:0!important;
+  background:transparent!important;
+  box-shadow:none!important;
+  color:#142b4a!important;
+  display:flex!important;
+  align-items:center!important;
+  justify-content:space-between!important;
+  gap:12px!important;
+}
+body.reports-active #qaqcReportDetail .qaqc-report-head h3,
+body.reports-active #fgtsReportView .fgts-report-head h3{
+  margin:0!important;color:#142b4a!important;font-size:27px!important;font-weight:800!important;line-height:1.2!important;letter-spacing:normal!important;
+}
+body.reports-active #qaqcReportDetail .qaqc-report-head p,
+body.reports-active #fgtsReportView .fgts-report-head p{
+  margin:4px 0 0!important;color:#53647a!important;font-size:15px!important;line-height:1.35!important;
+}
+body.reports-active #fgtsReportView .fgts-report-head .fgts-report-banner-meta{display:flex!important;align-items:center!important;justify-content:flex-end!important;gap:12px!important;flex-wrap:wrap!important}
+@media(max-width:700px){
+ body.reports-active #qaqcReportDetail .qaqc-report-head,
+ body.reports-active #fgtsReportView .fgts-report-head{align-items:flex-start!important;flex-wrap:wrap!important}
+ body.reports-active #qaqcReportDetail .qaqc-report-head h3,
+ body.reports-active #fgtsReportView .fgts-report-head h3{font-size:23px!important}
+ body.reports-active #qaqcReportDetail .qaqc-report-head p,
+ body.reports-active #fgtsReportView .fgts-report-head p{font-size:13px!important}
+ body.reports-active #fgtsReportView .fgts-report-head .fgts-report-banner-meta{width:100%;justify-content:flex-start!important}
 }
 </style>
