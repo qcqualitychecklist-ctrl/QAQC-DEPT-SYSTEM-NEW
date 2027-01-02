@@ -2963,7 +2963,173 @@ body:has(#recordFilters.rework-filterbar) #dashboardCards.rework-dashboard .dash
     line-height:1.2!important;
   }
 }
-</style></head><body>
+</style><style id="restored-global-header-and-shared-styles">
+/* Transfer Monitoring: compact spreadsheet-style editing of existing rows. */
+#monitoringPanel table.transfer-monitoring-table .transfer-inline-edit-row td{height:auto!important;min-height:54px!important;padding:5px 4px!important;background:#f3f7ff!important;vertical-align:middle!important}
+#monitoringPanel table.transfer-monitoring-table .transfer-inline-edit-input{display:block;width:100%;min-width:74px;max-width:190px;min-height:32px;padding:5px 6px;border:1px solid #9db6d8;border-radius:5px;background:#fff;color:#142b4a;font:11px Arial,sans-serif;box-sizing:border-box}
+#monitoringPanel table.transfer-monitoring-table textarea.transfer-inline-edit-input{min-height:42px;resize:vertical}
+#monitoringPanel table.transfer-monitoring-table .transfer-inline-edit-input:focus{outline:2px solid #78a8eb;outline-offset:1px}
+#monitoringPanel table.transfer-monitoring-table .transfer-inline-edit-actions{min-width:118px!important}
+#monitoringPanel table.transfer-monitoring-table .transfer-inline-edit-actions button{margin:2px!important}
+.system-topbar{height:48px!important;min-height:48px!important;padding:1px 16px!important;gap:10px!important}
+.system-topbar-logo{height:32px!important;max-height:32px!important;width:148px!important}
+.system-brand-divider{height:27px!important}
+.system-topbar-title h1{font-size:17px!important;line-height:1.05!important}
+.system-topbar-title p{font-size:9px!important;line-height:1.1!important;margin-top:2px!important}
+.system-topbar-right{gap:9px!important}
+.system-global-search{height:31px!important}
+.system-notification-button{width:31px!important;height:31px!important}
+.system-account-trigger,.system-account-avatar{width:32px!important;height:32px!important;min-width:32px!important;max-width:32px!important;flex-basis:32px!important}
+@media(max-width:700px){
+ .system-topbar{height:auto!important;min-height:48px!important;padding:3px 8px!important}
+ .system-topbar-logo{width:112px!important;height:29px!important;max-height:29px!important}
+ .system-topbar-title h1{font-size:14px!important}
+ .system-topbar-title p{font-size:8px!important}
+ .system-global-search{height:29px!important}
+ .system-account-trigger,.system-account-avatar{width:30px!important;height:30px!important;min-width:30px!important;max-width:30px!important;flex-basis:30px!important}
+}
+
+
+/* Transfer Monitoring follow-up refinement: header height, spacing, filters and compact controls. */
+:root{--system-header-height:82px!important}
+.system-topbar{height:82px!important;min-height:82px!important;padding:7px 24px!important;gap:22px!important}
+.system-topbar-brand{gap:17px!important}
+.system-topbar-logo{width:190px!important;height:55px!important;max-height:55px!important}
+.system-brand-divider{height:48px!important}
+.system-topbar-title h1{font-size:21px!important;line-height:1.12!important}
+.system-topbar-title p{font-size:12px!important;line-height:1.2!important;margin-top:4px!important}
+.system-topbar-right{gap:25px!important}
+.system-global-search{width:clamp(280px,27vw,420px)!important;height:44px!important;margin-right:5px!important}
+.system-notification{margin-left:7px!important;margin-right:7px!important}
+.system-notification-button{width:44px!important;height:44px!important}
+.system-notification-button svg{width:30px!important;height:30px!important}
+.system-account{margin-left:7px!important}
+.system-account-trigger,.system-account-avatar{width:46px!important;height:46px!important;min-width:46px!important;max-width:46px!important;flex-basis:46px!important}
+@media(max-width:900px){
+ .system-topbar{height:auto!important;min-height:76px!important;padding:8px 14px!important}
+ .system-topbar-right{gap:17px!important}
+ .system-global-search{width:clamp(190px,28vw,300px)!important}
+ .system-account-trigger,.system-account-avatar{width:42px!important;height:42px!important;min-width:42px!important;max-width:42px!important;flex-basis:42px!important}
+}
+@media(max-width:600px){
+ .system-topbar{min-height:82px!important;padding:7px 10px!important}
+ .system-topbar-right{gap:12px!important}
+ .system-global-search{width:auto!important;min-width:0!important;flex:1 1 auto!important}
+ .system-notification,.system-account{margin:0!important}
+}
+body.transfer-monitoring-active #dashboardCards.transfer-dashboard{
+ position:relative!important;z-index:1!important;transform:translateY(-3px)!important;
+ margin-top:0!important;margin-bottom:18px!important;overflow:visible!important
+}
+body.transfer-monitoring-active #recordFilters{
+ position:relative!important;z-index:2!important;clear:both!important;
+ margin-top:0!important;margin-bottom:12px!important;transform:none!important
+}
+body.transfer-monitoring-active #monitoringPanel>.toolbar .actions{gap:6px!important}
+body.transfer-monitoring-active #monitoringPanel>.toolbar button{
+ height:34px!important;min-height:34px!important;padding:6px 10px!important;
+ font-size:11px!important;border-radius:7px!important
+}
+body.transfer-monitoring-active #monitoringPanel>.toolbar .refresh-btn{width:38px!important;min-width:38px!important;height:34px!important}
+body.transfer-monitoring-active #monitoringPanel>.toolbar #setupBtn,
+body.transfer-monitoring-active #monitoringPanel>.toolbar #addTransferRowBtn,
+body.transfer-monitoring-active #monitoringPanel>.toolbar #saveTransferRowsBtn{height:34px!important;min-height:34px!important;padding:6px 10px!important;font-size:11px!important}
+#monitoringPanel table.transfer-monitoring-table .transfer-inline-edit-actions{min-width:82px!important;width:82px!important}
+#monitoringPanel table.transfer-monitoring-table .transfer-inline-edit-actions button.inline-save-icon,
+#monitoringPanel table.transfer-monitoring-table .transfer-inline-edit-actions button.inline-cancel-icon{
+ display:inline-grid!important;place-items:center!important;width:29px!important;height:29px!important;
+ min-width:29px!important;max-width:29px!important;padding:0!important;margin:0 3px!important;
+ border:0!important;border-radius:50%!important;cursor:pointer!important;vertical-align:middle!important;
+ transition:transform .12s ease,opacity .12s ease,filter .12s ease!important
+}
+#monitoringPanel table.transfer-monitoring-table .transfer-inline-edit-actions button.inline-save-icon{background:#16a34a!important;color:#fff!important;box-shadow:0 1px 3px #16653435!important}
+#monitoringPanel table.transfer-monitoring-table .transfer-inline-edit-actions button.inline-cancel-icon{background:#dc2626!important;color:#fff!important;box-shadow:0 1px 3px #991b1b30!important}
+#monitoringPanel table.transfer-monitoring-table .transfer-inline-edit-actions button svg{width:16px!important;height:16px!important;fill:none!important;stroke:currentColor!important;stroke-width:2.6!important;stroke-linecap:round!important;stroke-linejoin:round!important}
+#monitoringPanel table.transfer-monitoring-table .transfer-inline-edit-actions button:hover{transform:scale(1.08)!important;filter:brightness(.96)!important}
+#monitoringPanel table.transfer-monitoring-table .transfer-inline-edit-actions button:disabled{opacity:.48!important;cursor:wait!important;transform:none!important}
+#monitoringPanel table.transfer-monitoring-table .transfer-inline-edit-actions button.is-saving{animation:transferSavePulse .8s ease-in-out infinite alternate}
+@keyframes transferSavePulse{from{opacity:.55}to{opacity:1}}
+
+
+body.transfer-monitoring-active #status.show{
+ display:flex!important;top:auto!important;left:auto!important;right:18px!important;bottom:18px!important;
+ z-index:10000!important;max-width:min(390px,calc(100vw - 36px))!important;
+ padding:10px 14px!important;border-radius:10px!important;
+ transform:translateY(10px)!important;box-shadow:0 8px 24px #0b172833!important
+}
+body.transfer-monitoring-active #status.show.show{transform:translateY(0)!important}
+
+
+/* Transfer Monitoring interaction polish and keyboard flow */
+body.transfer-monitoring-active .transfer-copy-icon{display:inline-flex!important;align-items:center!important;justify-content:center!important;width:29px!important;height:29px!important;min-width:29px!important;padding:0!important;border:1px solid #cbd8e8!important;border-radius:50%!important;background:#eff6ff!important;color:#2459a9!important;vertical-align:middle!important;transition:transform .12s ease,background .12s ease,box-shadow .12s ease!important}
+body.transfer-monitoring-active .transfer-copy-icon svg{width:15px!important;height:15px!important;fill:none!important;stroke:currentColor!important;stroke-width:1.9!important;stroke-linecap:round!important;stroke-linejoin:round!important}
+body.transfer-monitoring-active .transfer-copy-icon:hover{transform:scale(1.08)!important;background:#dbeafe!important;box-shadow:0 2px 6px #2459a933!important}
+body.transfer-monitoring-active .transfer-draft-actions{display:flex;align-items:center;justify-content:center;gap:5px}
+body.transfer-monitoring-active .transfer-draft-actions button{min-width:29px;height:29px;padding:0 7px}
+.system-account-trigger{background:#08a84f!important;border-color:#08a84f!important;color:#fff!important}
+.system-account-trigger:hover{background:#079447!important}
+body.transfer-monitoring-active button{transition:filter .12s ease,transform .12s ease,box-shadow .12s ease}
+body.transfer-monitoring-active button:not(:disabled):active{transform:translateY(1px) scale(.98)}
+body.transfer-monitoring-active button:focus-visible{outline:2px solid #60a5fa!important;outline-offset:2px!important}
+.transfer-sort-control{display:inline-flex;align-items:center;gap:6px;color:#64748b;font-size:11px;font-weight:700}.transfer-sort-control select{height:32px;border:1px solid #d6deea;border-radius:7px;background:#fff;color:#23364f;padding:0 8px;font-size:11px;font-weight:600}
+
+/* Global header: compact 75px height; keep navigation and content aligned below it. */
+:root{--system-header-height:75px!important}
+.system-topbar{
+  height:75px!important;min-height:75px!important;max-height:75px!important;
+  box-sizing:border-box!important;display:flex!important;align-items:center!important;
+}
+.app>.sidebar,.app.sidebar-collapsed>.sidebar{
+  grid-row:2!important;top:0!important;margin-top:0!important;
+  height:calc(100vh - 75px)!important;min-height:calc(100vh - 75px)!important;
+  padding-top:8px!important;
+}
+.app>main{grid-row:2!important;margin-top:0!important;padding-top:0!important}
+.intro{top:75px!important}
+@media(max-width:900px){
+  .system-topbar{height:75px!important;min-height:75px!important;max-height:75px!important}
+  .app>.sidebar,.app.sidebar-collapsed>.sidebar{height:calc(100vh - 75px)!important;min-height:calc(100vh - 75px)!important}
+  .intro{top:75px!important}
+}
+@media(max-width:600px){
+  .system-topbar{height:75px!important;min-height:75px!important;max-height:75px!important}
+  .app>.sidebar,.app.sidebar-collapsed>.sidebar{height:calc(100vh - 75px)!important;min-height:calc(100vh - 75px)!important}
+  .intro{top:75px!important}
+}
+
+/* Global search: compact white oval, 175px x 32px; use the existing SVG icon only. */
+.system-global-search{
+  width:175px!important;min-width:175px!important;max-width:175px!important;
+  height:32px!important;min-height:32px!important;max-height:32px!important;
+  box-sizing:border-box!important;padding:0 11px!important;
+  border:1px solid #d6e0ec!important;border-radius:999px!important;
+  background:#fff!important;box-shadow:none!important;
+  display:flex!important;align-items:center!important;gap:7px!important;
+}
+.system-global-search>.system-search-icon{
+  display:flex!important;align-items:center!important;justify-content:center!important;
+  width:14px!important;height:14px!important;min-width:14px!important;flex:0 0 14px!important;
+  position:static!important;font-size:0!important;color:#64748b!important;
+}
+.system-global-search>.system-search-icon:before,
+.system-global-search>.system-search-icon:after{content:none!important;display:none!important}
+.system-global-search>.system-search-icon svg{
+  display:block!important;width:14px!important;height:14px!important;
+  fill:none!important;stroke:#64748b!important;stroke-width:2!important;
+  stroke-linecap:round!important;stroke-linejoin:round!important;
+}
+.system-global-search input{
+  min-width:0!important;width:100%!important;height:22px!important;
+  padding:0!important;margin:0!important;font-size:11px!important;line-height:22px!important;
+  color:#18365e!important;
+}
+.system-global-search input::placeholder{color:#94a3b8!important}
+@media(max-width:700px){
+  .system-global-search{width:175px!important;min-width:175px!important;max-width:175px!important;height:32px!important}
+}
+
+</style>
+</head><body>
 
 <section id="publicPdiPage" class="pdi-request-page" style="display:none">
  <div class="pdi-request-card">
