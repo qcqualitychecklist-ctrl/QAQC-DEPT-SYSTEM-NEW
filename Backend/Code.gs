@@ -1300,12 +1300,11 @@ function normalizePdiRequestDate_(value,fallbackDate){
 }
 function nextPdiReferenceNoFromValues_(referenceValues,requestDate){
  const dateKey=normalizePdiRequestDate_(requestDate).replace(/-/g,'');
- const year=dateKey.slice(0,4);
  let sequence=0;
  (referenceValues||[]).forEach(value=>{
   const ref=String(Array.isArray(value)?value[0]:value||'').trim();
   const match=ref.match(/^PDI-(\d{8})-(\d{3})$/i);
-  if(match&&match[1].slice(0,4)===year)sequence=Math.max(sequence,Number(match[2])||0);
+  if(match&&match[1]===dateKey)sequence=Math.max(sequence,Number(match[2])||0);
  });
  return 'PDI-'+dateKey+'-'+String(sequence+1).padStart(3,'0');
 }
@@ -1336,13 +1335,13 @@ function ensurePdiTrackingColumns_(sh){
  const requestDates=rowCount?sh.getRange(2,dateCol,rowCount,1).getValues():[];
  const pdiDates=rowCount&&pdiDateCol>0?sh.getRange(2,pdiDateCol,rowCount,1).getValues():[];
  const pending=[];
- const maxByYear={};
+ const maxByDate={};
  for(let i=0;i<refs.length;i++){
   const current=String(refs[i][0]||'').trim();
   const valid=current.match(/^PDI-(\d{8})-(\d{3})$/i);
   if(valid){
-   const yr=valid[1].slice(0,4);
-   maxByYear[yr]=Math.max(maxByYear[yr]||0,Number(valid[2])||0);
+   const dateKey=valid[1];
+   maxByDate[dateKey]=Math.max(maxByDate[dateKey]||0,Number(valid[2])||0);
   }else{
    const date=normalizePdiRequestDate_(requestDates[i]&&requestDates[i][0],pdiDates[i]&&pdiDates[i][0]);
    pending.push({index:i,date:date});
@@ -1351,9 +1350,8 @@ function ensurePdiTrackingColumns_(sh){
  pending.sort((a,b)=>a.date.localeCompare(b.date)||a.index-b.index);
  pending.forEach(item=>{
   const dateKey=item.date.replace(/-/g,'');
-  const yr=dateKey.slice(0,4);
-  maxByYear[yr]=(maxByYear[yr]||0)+1;
-  refs[item.index][0]='PDI-'+dateKey+'-'+String(maxByYear[yr]).padStart(3,'0');
+  maxByDate[dateKey]=(maxByDate[dateKey]||0)+1;
+  refs[item.index][0]='PDI-'+dateKey+'-'+String(maxByDate[dateKey]).padStart(3,'0');
  });
  const refsChanged=pending.length>0;
  if(refsChanged)sh.getRange(2,refCol,refs.length,1).setValues(refs);
@@ -2681,7 +2679,7 @@ function reserveTransferIds_(count,sh) {
  try{
   const current=Number(props.getProperty(propertyKey)||0)||0,max=Math.max(current,sheetMax),first=max+1;
   props.setProperty(propertyKey,String(max+count));
-  return Array.from({length:count},(_,i)=>'TID-'+year+'-'+String(first+i).padStart(2,'0'));
+  return Array.from({length:count},(_,i)=>'TID-'+year+'-'+String(first+i));
  }finally{lock.releaseLock();}
 }
 
